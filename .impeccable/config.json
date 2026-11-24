@@ -20,6 +20,24 @@
         ],
         "createdAt": "2026-11-24T17:02:21.556Z",
         "reason": "README describes Acrylic Sand and Warm Espresso as the existing Homework Solver aesthetic"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "files": [
+          "options.html"
+        ],
+        "createdAt": "2026-11-24T17:15:55.617Z",
+        "reason": "README documents Plus Jakarta Sans as the existing Homework Solver visual style"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "options.html"
+        ],
+        "createdAt": "2026-11-24T17:15:59.252Z",
+        "reason": "README documents Acrylic Sand and Warm Espresso as the existing Homework Solver palette"
       }
     ]
   }
