@@ -1,4 +1,5 @@
 importScripts("updater.js");
+importScripts("usage-config.js", "usage.js");
 try {
   importScripts("keys.local.js");
 } catch (e) {}
@@ -32,10 +33,12 @@ chrome.runtime.onInstalled.addListener((details) => {
 
 chrome.runtime.onStartup.addListener(() => {
   initDefaultKeys();
+  retryUsageDeletion().catch(() => {});
   checkForExtensionUpdates().catch(() => {});
 });
 
 initDefaultKeys();
+retryUsageDeletion().catch(() => {});
 
 let keyIndexQueue = Promise.resolve();
 function reserveGroqKeyIndex(total) {
@@ -97,6 +100,16 @@ chrome.commands.onCommand.addListener((command) => {
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg.action === "recordUsage") {
+    recordUsage().then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
+    return true;
+  }
+  if (msg.action === "setUsageConsent") {
+    setUsageConsent(msg.enabled === true)
+      .then(() => sendResponse({ ok: true }))
+      .catch(error => sendResponse({ error: error.message }));
+    return true;
+  }
   if (msg.action === "reserveGroqKeyIndex") {
     reserveGroqKeyIndex(msg.total)
       .then(index => sendResponse({ index }))

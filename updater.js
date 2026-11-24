@@ -194,6 +194,10 @@ async function restoreExtensionSettings(jsonContent) {
   delete sanitized._app;
   delete sanitized._version;
   delete sanitized._exportedAt;
+  delete sanitized.usageConsent;
+  delete sanitized.usageId;
+  delete sanitized.usagePendingDeleteId;
+  delete sanitized.usageLastSentAt;
   sanitized.api = "Groq";
 
   await chrome.storage.local.set(sanitized);

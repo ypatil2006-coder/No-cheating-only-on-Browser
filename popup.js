@@ -13,11 +13,12 @@ function initDefaults() {
 
 // Load and restore quick toggles
 function loadSettings() {
-  chrome.storage.local.get(["style", "subject", "autoSelect", "quickApproach"], (data) => {
+  chrome.storage.local.get(["style", "subject", "autoSelect", "quickApproach", "usageConsent"], (data) => {
     const savedSubject = data.subject === "logical-reasoning" ? "aptitude-reasoning" : (data.subject || "auto");
     document.getElementById("subjectSelect").value = savedSubject;
     document.getElementById("styleSelect").value = data.style || "detailed";
     document.getElementById("autoSelectCb").checked = !!data.autoSelect;
+    document.getElementById("usageConsentCb").checked = data.usageConsent === true;
     const approachEl = document.getElementById("approachSelect");
     if (approachEl) approachEl.value = data.quickApproach || "global";
   });
@@ -37,6 +38,16 @@ document.getElementById("subjectSelect").addEventListener("change", saveQuickSet
 document.getElementById("approachSelect").addEventListener("change", saveQuickSettings);
 document.getElementById("styleSelect").addEventListener("change", saveQuickSettings);
 document.getElementById("autoSelectCb").addEventListener("change", saveQuickSettings);
+document.getElementById("usageConsentCb").addEventListener("change", (event) => {
+  const checkbox = event.target;
+  const enabled = checkbox.checked;
+  chrome.runtime.sendMessage({ action: "setUsageConsent", enabled }, (response) => {
+    if (chrome.runtime.lastError || !response?.ok) {
+      checkbox.checked = !enabled;
+      alert("Could not save usage preference. Please try again.");
+    }
+  });
+});
 
 // Start Snipping directly from popup
 document.getElementById("snipBtn").addEventListener("click", () => {

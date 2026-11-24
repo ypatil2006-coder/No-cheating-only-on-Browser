@@ -746,6 +746,8 @@ async function cropAndSolve(x1, y1, x2, y2) {
     return;
   }
 
+  chrome.runtime.sendMessage({ action: "recordUsage" }, () => void chrome.runtime.lastError);
+
   const img = new Image();
   img.onload = () => {
     ctx.drawImage(img,

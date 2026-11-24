@@ -89,6 +89,9 @@ Built on **Manifest V3** adhering to modern Chrome extension security and perfor
 homework-extension/
 ├── manifest.json       # Chrome MV3 manifest declaration, permissions & shortcuts
 ├── background.js       # Background service worker: Tab capture & Groq streaming
+├── usage.js            # Optional anonymous usage events
+├── usage-config.js     # URL of the owner's usage server
+├── usage-server/       # Small self-hosted counting service
 ├── content.js          # Injected script: Snipping tool, RAF throttler, Acrylic Sand UI
 ├── popup.html          # Lightweight quick-action toolbar popup
 ├── popup.js            # Subject persona & answer style quick switcher
@@ -103,11 +106,30 @@ homework-extension/
 
 ## 🔒 Privacy & Permissions
 
-- **Local Storage Only:** API keys, preferences, and positions are stored strictly inside your browser via `chrome.storage.local`. No third-party tracking servers or telemetry are used.
+- **Usage sharing is off by default:** The popup offers an opt-in **Share anonymous usage** switch. With consent and a configured server, each captured snip attempt sends only a random installation ID. The service stores that ID and its latest use time; it does not store screenshots, questions, page URLs, or Groq keys. Disabling the switch stops events and requests deletion of the stored ID; if the server is offline, deletion is retried when the extension next starts.
+- **Local settings:** API keys, preferences, and positions remain in `chrome.storage.local`. The usage ID is excluded from settings backups.
 - **Direct API Communication:** Screen captures are sent directly from your browser to Groq's official API (`api.groq.com`) using your own keys.
 - **Minimal Required Permissions:**
   - `activeTab` & `scripting`: Needed to capture the selected screen region and render the solver overlay.
   - `storage`: Needed to persist your API keys and UI preferences across browser sessions.
+
+---
+
+## 📊 Optional usage counts for the owner
+
+No server URL is configured in this repository, so no usage event is sent by a fresh checkout. To enable counts for distributed copies:
+
+1. Run the Node service on a host with persistent disk storage. Set a long private `USAGE_ADMIN_TOKEN` and, if needed, `USAGE_DATA_FILE`, `HOST`, and `PORT`:
+   ```bash
+   USAGE_ADMIN_TOKEN='replace-with-a-long-random-secret' node usage-server/server.js
+   ```
+   It listens on `127.0.0.1:8787` by default. Put an HTTPS reverse proxy in front of it for remote extensions, and keep `usage-data.json` on persistent storage. Node's built-in modules are sufficient; no `npm install` is needed for this service.
+2. Put that public HTTPS base URL in `usage-config.js` as `USAGE_ENDPOINT`, then reload and distribute the extension. The popup switch is off until each user enables it.
+3. Read the protected counts from a terminal:
+   ```bash
+   curl -H "Authorization: Bearer $USAGE_ADMIN_TOKEN" https://your-usage-host.example/stats
+   ```
+   The JSON contains `last5Minutes`, `last24Hours`, and `last30Days`. These count distinct opted-in installations that snipped in each window. Five minutes means recent use, not confirmed live presence. Counts are approximate because users can opt out, uninstall, reinstall, or block the endpoint; public event requests can also be spoofed.
 
 ---
 
