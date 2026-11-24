@@ -106,28 +106,68 @@ function colorWithAlpha(colorStr, alpha) {
   return colorStr;
 }
 
+function getPageBackgroundIsDark(element) {
+  const layers = [];
+  for (let node = element; node; node = node.parentElement) {
+    const color = getComputedStyle(node).backgroundColor;
+    if (!/^rgba?\(/.test(color)) continue;
+    const channels = color.match(/[\d.]+/g)?.map(Number);
+    if (channels?.length >= 3) layers.push([channels[0], channels[1], channels[2], channels[3] ?? 1]);
+  }
+  let rgb = [255, 255, 255];
+  for (const [red, green, blue, alpha] of layers.reverse()) {
+    rgb = [red, green, blue].map((value, index) => value * alpha + rgb[index] * (1 - alpha));
+  }
+  const linear = value => value <= 10.314 ? value / 3294.6 : ((value / 255 + 0.055) / 1.055) ** 2.4;
+  return 0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2]) < 0.35;
+}
+
+function applyStealthPalette(box) {
+  if (!currentAnswerStealthMode || !box) return;
+  const rect = box.getBoundingClientRect();
+  const oldVisibility = box.style.visibility;
+  box.style.visibility = "hidden";
+  const element = document.elementFromPoint(rect.left + rect.width / 2, rect.top + Math.min(rect.height / 2, 80));
+  box.style.visibility = oldVisibility;
+  const dark = getPageBackgroundIsDark(element || document.documentElement);
+  const palette = dark ? {
+    bg: "rgba(15, 18, 24, 0.84)", fg: "#f8fafc", secondary: "#e5e7eb", muted: "#cbd5e1",
+    border: "rgba(255, 255, 255, 0.55)", tint: "rgba(255, 255, 255, 0.1)", active: "#f8fafc",
+    "active-text": "#111827", success: "#86efac", warning: "#fcd34d"
+  } : {
+    bg: "rgba(255, 255, 255, 0.84)", fg: "#111827", secondary: "#273244", muted: "#465569",
+    border: "rgba(0, 0, 0, 0.42)", tint: "rgba(0, 0, 0, 0.06)", active: "#111827",
+    "active-text": "#ffffff", success: "#166534", warning: "#92400e"
+  };
+  for (const [name, value] of Object.entries(palette)) box.style.setProperty(`--hs-stealth-${name}`, value);
+  box.style.colorScheme = dark ? "dark" : "light";
+}
+
 function getAnswerEffectiveInp() {
   const base = activeAnswerConfig.inpage;
   if (currentAnswerStealthMode) {
     return {
       ...base,
-      overlayBg: "transparent",
-      overlayBorder: "transparent",
+      overlayBg: "var(--hs-stealth-bg)",
+      overlayBorder: "var(--hs-stealth-border)",
       overlayShadow: "none",
-      overlayTextPrimary: "#000000",
-      overlayTextSecondary: "#111111",
-      overlayTextMuted: "#333333",
-      cardBg: "transparent",
-      cardBorder: "transparent",
-      cardLabel: "#000000",
-      cardValue: "#000000",
-      buttonBg: "transparent",
-      buttonBorder: "transparent",
-      buttonText: "#000000",
-      buttonHoverBg: "transparent",
-      buttonHoverBorder: "transparent",
-      buttonHoverText: "#000000",
-      spinnerColor: "#000000"
+      overlayTextPrimary: "var(--hs-stealth-fg)",
+      overlayTextSecondary: "var(--hs-stealth-secondary)",
+      overlayTextMuted: "var(--hs-stealth-muted)",
+      cardBg: "var(--hs-stealth-tint)",
+      cardBorder: "var(--hs-stealth-border)",
+      cardLabel: "var(--hs-stealth-fg)",
+      cardValue: "var(--hs-stealth-fg)",
+      buttonBg: "var(--hs-stealth-tint)",
+      buttonBorder: "var(--hs-stealth-border)",
+      buttonText: "var(--hs-stealth-fg)",
+      buttonHoverBg: "var(--hs-stealth-tint)",
+      buttonHoverBorder: "var(--hs-stealth-border)",
+      buttonHoverText: "var(--hs-stealth-fg)",
+      spinnerColor: "var(--hs-stealth-fg)",
+      badgeSuccess: "var(--hs-stealth-success)",
+      badgeWarning: "var(--hs-stealth-warning)",
+      copySuccess: "var(--hs-stealth-success)"
     };
   }
   if (currentAnswerCustomColorEnabled) {
@@ -170,7 +210,7 @@ function getAnswerBoxBorderCss(inp) {
 
 function getAnswerBoxBg(inp) {
   if (currentAnswerStealthMode) {
-    return "transparent";
+    return inp.overlayBg;
   }
   const bgAlpha = Math.max(0, Math.min(100, currentAnswerOpacity)) / 100;
   return (bgAlpha < 1.0) ? colorWithAlpha(inp.overlayBg, bgAlpha) : inp.overlayBg;
@@ -261,16 +301,18 @@ function rethemeLiveAnswerOverlay() {
   box.style.border = getAnswerBoxBorderCss(inp);
   box.style.boxShadow = inp.overlayShadow;
   box.style.color = inp.overlayTextPrimary;
+  if (!currentAnswerStealthMode) box.style.colorScheme = "";
+  applyStealthPalette(box);
 
   const closeBtn = document.getElementById("hs-close");
   if (closeBtn) {
     closeBtn.style.color = inp.overlayTextMuted;
-    closeBtn.style.opacity = currentAnswerStealthMode ? "0.6" : "0.75";
+    closeBtn.style.opacity = currentAnswerStealthMode ? "0.95" : "0.75";
   }
   const copyBtn = document.getElementById("hs-copy");
   if (copyBtn) {
     copyBtn.style.color = inp.overlayTextMuted;
-    copyBtn.style.opacity = currentAnswerStealthMode ? "0.6" : "0.75";
+    copyBtn.style.opacity = currentAnswerStealthMode ? "0.95" : "0.75";
   }
   const dragBar = document.getElementById("hs-drag-bar");
   if (dragBar) dragBar.style.display = currentAnswerDragBar ? "block" : "none";
@@ -2274,6 +2316,7 @@ function applyOverlayPosition(box) {
   box.style.top = `${pos.top}px`;
   box.style.bottom = "auto";
   box.style.right = "auto";
+  applyStealthPalette(box);
 }
 
 function makeDraggable(box) {
@@ -2345,6 +2388,7 @@ function makeDraggable(box) {
       box.style.willChange = "auto";
       document.body.style.userSelect = "";
       saveCurrentOverlayPosition(box);
+      applyStealthPalette(box);
       document.removeEventListener("mousemove", onMouseMove);
       document.removeEventListener("mouseup", onMouseUp);
     };
@@ -2745,7 +2789,7 @@ function updateStreamingOverlay(partialText, style) {
           background: transparent; color: ${inp.overlayTextMuted}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)};
           border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: 700;
           display: flex; align-items: center; justify-content: center;
-          padding: 0; opacity: ${currentAnswerStealthMode ? '0.6' : '0.75'};
+          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'};
           transition: opacity 0.12s ease, transform 0.1s ease;
         ">✕</button>
       </div>
@@ -2757,6 +2801,8 @@ function updateStreamingOverlay(partialText, style) {
       #hs-close:active, #hs-stream-back-btn:active { transform: scale(0.92); }
     </style>
   `;
+
+  applyStealthPalette(box);
 
   makeDraggable(box);
   const streamCloseBtn = document.getElementById("hs-close");
@@ -3150,7 +3196,7 @@ function showLoadingOverlay(statusText = "Solving question...") {
         background: transparent; color: ${inp.overlayTextMuted}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)};
         border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: 700;
         display: flex; align-items: center; justify-content: center;
-        padding: 0; opacity: ${currentAnswerStealthMode ? '0.6' : '0.75'};
+        padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'};
         transition: opacity 0.12s ease, transform 0.1s ease;
       ">✕</button>
     </div>
@@ -3542,9 +3588,9 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
         const selRes = selectOptionOnPage(parts.correct);
         if (selRes && selRes.success) {
           const detail = (selRes.total > 1) ? ` ${selRes.count}/${selRes.total}` : "";
-          autoSelectStatus = ` <span style="font-size: 10px; color: #059669; font-weight: 700;">✓${detail}</span>`;
+          autoSelectStatus = ` <span style="font-size: 10px; color: ${inp.badgeSuccess}; font-weight: 700;">✓${detail}</span>`;
         } else {
-          autoSelectStatus = ` <span style="font-size: 10px; color: #d97706; font-weight: 700;">⚠️</span>`;
+          autoSelectStatus = ` <span style="font-size: 10px; color: ${inp.badgeWarning}; font-weight: 700;">⚠️</span>`;
         }
       }
       formattedHtml += `
@@ -3639,7 +3685,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       expandStepBtnHtml = `
         <div style="margin-top: 6px; padding-top: 4px;">
           <button id="hs-expand-step" style="
-            background: transparent; color: ${inp.cardLabel || inp.overlayTextPrimary || '#111111'};
+            background: transparent; color: ${inp.cardLabel};
             border: 1px dashed ${colorWithAlpha(inp.cardLabel || inp.overlayTextMuted, 0.45)}; border-radius: 4px; padding: 2px 6px; font-size: 11px;
             cursor: pointer; opacity: 0.85; font-family: inherit;
           ">[💻 Code Solution]</button>
@@ -3672,7 +3718,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       expandStepBtnHtml = `
         <div style="margin-top: 6px; padding-top: 4px;">
           <button id="hs-btn-bottom-back-history" style="
-            background: transparent; color: ${inp.cardLabel || inp.overlayTextPrimary || '#111111'};
+            background: transparent; color: ${inp.cardLabel};
             border: 1px dashed ${colorWithAlpha(inp.cardLabel || inp.overlayTextMuted, 0.45)}; border-radius: 4px; padding: 2px 6px; font-size: 11px;
             cursor: pointer; opacity: 0.85; font-family: inherit;
           ">[← Back to Previous Solution]</button>
@@ -3720,9 +3766,9 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
     const isActive = (pillStyle === activeStyle);
     if (isStealth) {
       return {
-        bg: isActive ? "#111111" : "rgba(0, 0, 0, 0.03)",
-        color: isActive ? "#ffffff" : "#555555",
-        border: isActive ? "1.5px solid #111111" : "1px solid rgba(0, 0, 0, 0.22)",
+        bg: isActive ? "var(--hs-stealth-active)" : inp.cardBg,
+        color: isActive ? "var(--hs-stealth-active-text)" : inp.overlayTextMuted,
+        border: isActive ? `1.5px solid ${inp.cardBorder}` : `1px solid ${inp.cardBorder}`,
         weight: isActive ? "700" : "500",
         shadow: isActive ? "0 1px 3px rgba(0, 0, 0, 0.2)" : "none"
       };
@@ -3741,28 +3787,28 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
   const detailedPill = getStylePillStyles("detailed", answerStyle);
 
   const styleGroupContainerStyle = isStealth
-    ? "display: flex; gap: 4px; padding: 2px; border-radius: 6px; background: rgba(0, 0, 0, 0.04); border: 1px solid rgba(0, 0, 0, 0.12);"
+    ? `display: flex; gap: 4px; padding: 2px; border-radius: 6px; background: ${inp.cardBg}; border: 1px solid ${inp.cardBorder};`
     : "display: flex; gap: 4px;";
 
-  const settingLabelColor = isStealth ? "#000000" : inp.cardLabel;
+  const settingLabelColor = inp.cardLabel;
   const selectBoxStyle = isStealth
-    ? "width: 100%; padding: 5px 8px; font-size: 11.5px; border-radius: 5px; background: rgba(0, 0, 0, 0.04); color: #111111; border: 1px solid rgba(0, 0, 0, 0.28); outline: none; font-weight: 600; font-family: inherit;"
+    ? `width: 100%; padding: 5px 8px; font-size: 11.5px; border-radius: 5px; background: ${inp.cardBg}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder}; outline: none; font-weight: 600; font-family: inherit;`
     : `width: 100%; padding: 4px 7px; font-size: 11.5px; border-radius: 5px; background: ${inp.cardBg}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder}; outline: none; font-family: inherit;`;
 
   const dynamicCardStyle = isStealth
-    ? "margin-bottom: 9px; padding: 8px 10px; border-radius: 0 6px 6px 0; background: rgba(0, 0, 0, 0.04); border-left: 3px solid #111111; display: none;"
+    ? `margin-bottom: 9px; padding: 8px 10px; border-radius: 6px; background: ${inp.cardBg}; border: 1px solid ${inp.cardBorder}; display: none;`
     : `margin-bottom: 9px; padding: 8px 10px; border-radius: 6px; background: ${inp.cardBg}; border-left: 2.5px solid ${inp.cardBorder}; display: none;`;
 
   const backBottomBtnStyle = isStealth
-    ? "padding: 6px 10px; font-size: 11.5px; font-weight: 600; border-radius: 6px; border: 1px solid rgba(0, 0, 0, 0.25); background: transparent; color: #333333; cursor: pointer; font-family: inherit;"
+    ? `padding: 6px 10px; font-size: 11.5px; font-weight: 600; border-radius: 6px; border: 1px solid ${inp.cardBorder}; background: transparent; color: ${inp.overlayTextPrimary}; cursor: pointer; font-family: inherit;`
     : `padding: 6px 10px; font-size: 11.5px; font-weight: 600; border-radius: 6px; border: 1px solid ${inp.cardBorder}; background: transparent; color: ${inp.overlayTextMuted}; cursor: pointer; font-family: inherit;`;
 
   const saveBtnStyle = isStealth
-    ? "flex: 1; padding: 6px 10px; font-size: 11.5px; font-weight: 700; border-radius: 6px; border: 1px solid #111111; background: rgba(0, 0, 0, 0.06); color: #111111; cursor: pointer; font-family: inherit;"
+    ? `flex: 1; padding: 6px 10px; font-size: 11.5px; font-weight: 700; border-radius: 6px; border: 1px solid ${inp.cardBorder}; background: ${inp.cardBg}; color: ${inp.overlayTextPrimary}; cursor: pointer; font-family: inherit;`
     : `flex: 1; padding: 6px 10px; font-size: 11.5px; font-weight: 600; border-radius: 6px; border: 1px solid ${inp.buttonBorder}; background: ${inp.buttonBg}; color: ${inp.buttonText}; cursor: pointer; font-family: inherit;`;
 
   const resolveBtnStyle = isStealth
-    ? "flex: 1; padding: 6px 10px; font-size: 11.5px; font-weight: 700; border-radius: 6px; border: 1px solid #111111; background: #111111; color: #ffffff; cursor: pointer; font-family: inherit; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);"
+    ? `flex: 1; padding: 6px 10px; font-size: 11.5px; font-weight: 700; border-radius: 6px; border: 1px solid ${inp.cardBorder}; background: var(--hs-stealth-active); color: var(--hs-stealth-active-text); cursor: pointer; font-family: inherit;`
     : `flex: 1; padding: 6px 10px; font-size: 11.5px; font-weight: 600; border-radius: 6px; border: 1px solid ${inp.buttonBorder}; background: ${inp.buttonBg}; color: ${inp.buttonText}; cursor: pointer; font-family: inherit;`;
 
   box.innerHTML = `
@@ -3796,25 +3842,25 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
           width: 26px; height: 26px; background: transparent; color: ${inp.overlayTextMuted};
           border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)}; border-radius: 5px;
           cursor: pointer; font-size: 12.5px; display: flex; align-items: center; justify-content: center;
-          padding: 0; opacity: ${currentAnswerStealthMode ? '0.6' : '0.75'}; transition: all 0.12s ease;
+          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: all 0.12s ease;
         ">⚙</button>
         <button id="hs-copy" title="Copy clean answer" style="
           width: 26px; height: 26px; background: transparent; color: ${inp.overlayTextMuted};
           border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)}; border-radius: 5px;
           cursor: pointer; font-size: 12.5px; display: flex; align-items: center; justify-content: center;
-          padding: 0; opacity: ${currentAnswerStealthMode ? '0.6' : '0.75'}; transition: all 0.12s ease;
+          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: all 0.12s ease;
         ">⎘</button>
         <button id="hs-minimize" title="Minimize to Floating Dot (Alt+D)" style="
           width: 26px; height: 26px; background: transparent; color: ${inp.overlayTextMuted};
           border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)}; border-radius: 5px;
           cursor: pointer; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-          padding: 0; opacity: ${currentAnswerStealthMode ? '0.6' : '0.75'}; transition: all 0.12s ease;
+          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: all 0.12s ease;
         ">—</button>
         <button id="hs-close" title="Close" style="
           width: 26px; height: 26px; background: transparent; color: ${inp.overlayTextMuted};
           border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)}; border-radius: 5px;
           cursor: pointer; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-          padding: 0; opacity: ${currentAnswerStealthMode ? '0.6' : '0.75'}; transition: all 0.12s ease;
+          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: all 0.12s ease;
         ">✕</button>
       </div>
     </div>
@@ -3900,8 +3946,8 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
 
       <!-- 5. Auto-Select on Webpage DOM -->
       <div style="margin-bottom: 10px; display: flex; align-items: center; gap: 7px;">
-        <input type="checkbox" id="hs-setting-autoselect" ${currentQuickSettings.autoSelect ? 'checked' : ''} style="cursor: pointer; width: 14px; height: 14px; ${isStealth ? 'accent-color: #111111;' : ''}">
-        <label for="hs-setting-autoselect" style="font-size: 11.5px; cursor: pointer; color: ${isStealth ? '#111111' : inp.cardValue}; font-weight: ${isStealth ? '600' : 'normal'}; user-select: none;">Auto-click detected MCQ/MSQ option on page</label>
+        <input type="checkbox" id="hs-setting-autoselect" ${currentQuickSettings.autoSelect ? 'checked' : ''} style="cursor: pointer; width: 14px; height: 14px; ${isStealth ? 'accent-color: var(--hs-stealth-active);' : ''}">
+        <label for="hs-setting-autoselect" style="font-size: 11.5px; cursor: pointer; color: ${inp.cardValue}; font-weight: ${isStealth ? '600' : 'normal'}; user-select: none;">Auto-click detected MCQ/MSQ option on page</label>
       </div>
 
       <!-- Actions -->
@@ -3927,7 +3973,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       #hs-expand-step:active { transform: scale(0.96); }
       #hs-setting-save-btn:hover { filter: brightness(0.92); }
       #hs-setting-resolve-btn:hover { filter: brightness(1.15); }
-      #hs-setting-back-bottom-btn:hover { background: rgba(0, 0, 0, 0.05) !important; }
+      #hs-setting-back-bottom-btn:hover { background: ${inp.cardBg} !important; }
       .hs-setting-style-pill:hover { filter: brightness(0.96); }
     </style>
   `;
@@ -4114,7 +4160,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
           if (copyBtn) {
             copyBtn.textContent = "⎘";
             copyBtn.style.color = inp.overlayTextMuted;
-            copyBtn.style.opacity = currentAnswerStealthMode ? "0.4" : "0.75";
+            copyBtn.style.opacity = currentAnswerStealthMode ? "0.95" : "0.75";
           }
         }, 1500);
       }
@@ -4138,7 +4184,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
             if (copyBtn) {
               copyBtn.textContent = "⎘";
               copyBtn.style.color = inp.overlayTextMuted;
-              copyBtn.style.opacity = currentAnswerStealthMode ? "0.4" : "0.75";
+              copyBtn.style.opacity = currentAnswerStealthMode ? "0.95" : "0.75";
             }
           }, 1500);
         }
@@ -4215,7 +4261,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
     const card = box.querySelector("#hs-dynamic-subject-card");
     if (!card) return;
     const dsaSubSelectStyle = isStealth
-      ? "width: 100%; padding: 4px 6px; font-size: 11px; border-radius: 4px; background: rgba(0, 0, 0, 0.03); color: #111111; border: 1px solid rgba(0, 0, 0, 0.25); outline: none; font-weight: 500;"
+      ? `width: 100%; padding: 4px 6px; font-size: 11px; border-radius: 4px; background: ${inp.cardBg}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder}; outline: none; font-weight: 500;`
       : `width: 100%; padding: 3px 6px; font-size: 11px; border-radius: 4px; background: ${colorWithAlpha(inp.cardBg, 0.9)}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder}; outline: none;`;
 
     if (subjVal === "dsa") {
@@ -4223,7 +4269,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       card.innerHTML = `
         <div style="font-size: 11px; font-weight: 700; color: ${settingLabelColor}; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;">⚡ DSA Configuration</div>
         <div style="margin-bottom: 6px;">
-          <label style="display: block; font-size: 10px; color: ${isStealth ? '#555555' : inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Target Language</label>
+          <label style="display: block; font-size: 10px; color: ${inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Target Language</label>
           <select id="hs-dsa-lang" style="${dsaSubSelectStyle}">
             <option value="Python" ${currentQuickSettings.dsaLanguage === "Python" ? "selected" : ""}>Python</option>
             <option value="C++" ${currentQuickSettings.dsaLanguage === "C++" ? "selected" : ""}>C++</option>
@@ -4235,7 +4281,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
           </select>
         </div>
         <div style="margin-bottom: 6px;">
-          <label style="display: block; font-size: 10px; color: ${isStealth ? '#555555' : inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Optimization Target</label>
+          <label style="display: block; font-size: 10px; color: ${inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Optimization Target</label>
           <select id="hs-dsa-opt" style="${dsaSubSelectStyle}">
             <option value="Optimal Time & Space" ${currentQuickSettings.dsaOptimize === "Optimal Time & Space" ? "selected" : ""}>Optimal Time & Space</option>
             <option value="Minimal Code / Clean" ${currentQuickSettings.dsaOptimize === "Minimal Code / Clean" ? "selected" : ""}>Minimal Code / Clean</option>
@@ -4243,7 +4289,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
           </select>
         </div>
         <div>
-          <label style="display: block; font-size: 10px; color: ${isStealth ? '#555555' : inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Solution Format</label>
+          <label style="display: block; font-size: 10px; color: ${inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Solution Format</label>
           <select id="hs-dsa-fmt" style="${dsaSubSelectStyle}">
             <option value="Function Solution" ${currentQuickSettings.dsaFormat === "Function Solution" ? "selected" : ""}>Function Solution (LeetCode / Platform)</option>
             <option value="Complete Executable Script" ${currentQuickSettings.dsaFormat === "Complete Executable Script" ? "selected" : ""}>Complete Executable Script (stdin/stdout)</option>
@@ -4257,7 +4303,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       card.style.display = "block";
       card.innerHTML = `
         <div style="font-size: 11px; font-weight: 700; color: ${settingLabelColor}; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px;">📁 Backend Architecture Mode</div>
-        <div style="font-size: 10.5px; line-height: 1.4; color: ${isStealth ? '#111111' : inp.cardValue};">
+        <div style="font-size: 10.5px; line-height: 1.4; color: ${inp.cardValue};">
           All databases, models, schemas, and framework choices are extracted <strong>directly from your README context or search input</strong>.
           Outputs production-ready files viewable under <strong>📑 Files</strong> or <strong>💻 Terminal Script</strong>.
         </div>
@@ -4301,7 +4347,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
         }
       }
       if (settingsBtn) {
-        settingsBtn.style.opacity = currentAnswerStealthMode ? "0.6" : "0.75";
+        settingsBtn.style.opacity = currentAnswerStealthMode ? "0.95" : "0.75";
         settingsBtn.style.color = inp.overlayTextMuted;
       }
     }

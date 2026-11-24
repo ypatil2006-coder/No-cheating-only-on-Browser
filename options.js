@@ -222,7 +222,7 @@ function updateThemeUI() {
 
   if (stealthToggle) stealthToggle.checked = answerStealthMode;
   if (stealthNotice) stealthNotice.style.display = answerStealthMode ? "block" : "none";
-  if (stealthBadge) stealthBadge.innerText = answerStealthMode ? "Ghost Active 🥷" : "Ghost Watermark";
+  if (stealthBadge) stealthBadge.innerText = answerStealthMode ? "Adaptive Active" : "Adaptive Stealth";
   if (customWrapper) {
     customWrapper.style.opacity = answerStealthMode ? "0.4" : "1";
     customWrapper.style.pointerEvents = answerStealthMode ? "none" : "auto";
@@ -350,12 +350,12 @@ function updateLiveThemePreview(snipTheme, answerTheme) {
       ansContainer.classList.add("stealth-sim");
       ansContainer.style.width = `${Math.min(answerWidth, 340)}px`;
       ansContainer.style.borderRadius = "8px";
-      ansContainer.style.background = "transparent";
+      ansContainer.style.background = "rgba(255, 255, 255, 0.84)";
       ansContainer.style.backdropFilter = "blur(2px)";
       ansContainer.style.webkitBackdropFilter = "blur(2px)";
       ansContainer.style.border = "none";
       ansContainer.style.boxShadow = "none";
-      ansContainer.style.color = "#000000";
+      ansContainer.style.color = "#111827";
     }
     if (ansDragHead) ansDragHead.style.display = "none";
     if (ansWhyBox) {
@@ -364,12 +364,12 @@ function updateLiveThemePreview(snipTheme, answerTheme) {
       ansWhyBox.style.padding = "4px 0";
     }
     if (ansWhyTag) {
-      ansWhyTag.style.color = "#000000";
+      ansWhyTag.style.color = "#111827";
       ansWhyTag.style.textShadow = "none";
       ansWhyTag.innerText = "Why:";
     }
     if (ansWhyContent) {
-      ansWhyContent.style.color = "#000000";
+      ansWhyContent.style.color = "#111827";
       ansWhyContent.style.textShadow = "none";
       ansWhyContent.style.fontSize = "11.5px";
     }
@@ -379,12 +379,12 @@ function updateLiveThemePreview(snipTheme, answerTheme) {
       ansCorrectBox.style.padding = "4px 0";
     }
     if (ansCorrectTag) {
-      ansCorrectTag.style.color = "#000000";
+      ansCorrectTag.style.color = "#111827";
       ansCorrectTag.style.textShadow = "none";
       ansCorrectTag.innerText = "Correct:";
     }
     if (ansCorrectVal) {
-      ansCorrectVal.style.color = "#000000";
+      ansCorrectVal.style.color = "#111827";
       ansCorrectVal.style.textShadow = "none";
       ansCorrectVal.style.fontSize = "12px";
     }
@@ -394,9 +394,9 @@ function updateLiveThemePreview(snipTheme, answerTheme) {
       ansAutoBadge.innerText = "(✓)";
     }
     if (ansCopyBtn) {
-      ansCopyBtn.style.background = "transparent";
-      ansCopyBtn.style.color = "#000000";
-      ansCopyBtn.style.border = "none";
+      ansCopyBtn.style.background = "rgba(0, 0, 0, 0.06)";
+      ansCopyBtn.style.color = "#111827";
+      ansCopyBtn.style.border = "1px solid rgba(0, 0, 0, 0.42)";
     }
   } else {
     let effectiveBg = aInp.overlayBg;

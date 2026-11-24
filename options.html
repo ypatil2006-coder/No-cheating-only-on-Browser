@@ -27,7 +27,7 @@
       /* Brown Typography Palette */
       --text-primary: #26160d;     /* Deep roasted espresso / darkest warm walnut */
       --text-secondary: #523c2e;   /* Rich warm hazelnut brown */
-      --text-muted: #7e6754;       /* Toasted sand mocha */
+      --text-muted: #694d3c;       /* Toasted sand mocha */
       --text-faint: #a38e7e;       /* Soft warm taupe */
 
       /* Warm Terracotta Bronze Accents */
@@ -2235,17 +2235,17 @@
                 <span>🥷 Stealth Mode</span>
                 <span class="card-subtitle-flourish">Modalità Invisibile</span>
               </div>
-              <span class="badge-tag" id="stealthActiveBadge" style="background: rgba(139, 92, 246, 0.15); color: #7c3aed; border-color: rgba(139, 92, 246, 0.3); font-size: 11px;">Ghost Watermark</span>
+              <span class="badge-tag" id="stealthActiveBadge" style="background: rgba(139, 92, 246, 0.15); color: #53239a; border-color: rgba(139, 92, 246, 0.3); font-size: 11px;">Adaptive Stealth</span>
             </div>
 
-            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-top: -6px;">
-              Forces a completely transparent background with a minimal 2px blur and zero borders, glow, or hover effects. Completely discreet and undetectable to bystanders or screen sharing.
+            <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-top: -6px;">
+              Uses a subtle translucent surface and automatically switches text and controls for light or dark page backgrounds.
             </p>
 
             <label class="switch-row" for="answerStealthToggle" style="margin-bottom: 0;">
               <div class="switch-info">
-                <h4>Activate Stealth Ghost Mode</h4>
-                <p>Locks standard popup styling into an ultra-subtle, undetectable transparent overlay with 2px blur.</p>
+                <h4>Activate Adaptive Stealth Mode</h4>
+                <p>Keeps the answer compact while adapting its colors to the page beneath it.</p>
               </div>
               <span class="switch">
                 <input type="checkbox" id="answerStealthToggle">
@@ -2253,8 +2253,8 @@
               </span>
             </label>
 
-            <div id="stealthNotice" style="display: none; margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: rgba(124, 58, 237, 0.08); border-left: 3px solid #7c3aed; font-size: 12.5px; color: #6d28d9; line-height: 1.45;">
-              🔒 <strong>Stealth Mode is Active:</strong> All styling and color customizations below are bypassed. The pop-up is rendered transparent with 2px blur, zero borders, and zero hover or glow effects.
+            <div id="stealthNotice" style="display: none; margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: rgba(124, 58, 237, 0.08); border: 1px solid rgba(124, 58, 237, 0.45); font-size: 12.5px; color: #4c1d95; line-height: 1.45;">
+              🔒 <strong>Stealth Mode is Active:</strong> The answer uses a translucent surface and adapts its text and controls to light or dark pages. Color customizations below are bypassed.
             </div>
           </div>
 
