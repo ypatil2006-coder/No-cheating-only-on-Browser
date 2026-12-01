@@ -1,3 +1,12 @@
+## ⚠️ Disclaimer
+
+This extension is built for personal productivity and learning purposes only.
+I do **not** endorse, promote, or condone the use of this tool during exams,
+assessments, or any academic evaluation. If you're using it to cheat — that's
+on you, not me.
+
+
+
 # 📚 Homework Solver — AI-Powered Problem Solving Chrome Extension
 
 [![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/)
