@@ -159,6 +159,14 @@ function renderAllThemeGrids() {
     updateThemeUI();
     persistThemeSettings();
   });
+
+  if (document.getElementById("looperThemeGrid")) {
+    renderThemeGrid("looperThemeGrid", looperCustomThemeVal, (id) => {
+      looperCustomThemeVal = id;
+      syncLooperConditionalUI();
+      chrome.storage.local.set({ looperCustomTheme: id });
+    });
+  }
 }
 
 function updateThemeUI() {
@@ -795,7 +803,11 @@ function loadSettings() {
     "tabThemeMode", "tabCustomTheme", "themeMode", "customTheme", "themeScope",
     "snipDimming", "snipBorderThickness", "snipFillOpacity", "snipBorderStyle", "snipBorderGlow", "snipShowHint",
     "answerStealthMode", "answerBorderThickness", "answerBorderRadius", "answerWidth", "answerOpacity", "answerBlur", "answerFontSize", "answerBorderStyle", "answerDragBar", "answerAutoCopy",
-    "answerCustomColorEnabled", "answerCustomBgColor", "answerCustomTextColor", "answerCustomBorderColor"
+    "answerCustomColorEnabled", "answerCustomBgColor", "answerCustomTextColor", "answerCustomBorderColor",
+    "looperEnabled", "looperMode", "looperCaptureMode", "looperViewportScale", "looperViewportQuality", "looperSolveStrategy", "looperNextStrategy",
+    "looperAdvanceFlow", "looperAllowSubmit", "looperApproach", "looperPacingMode", "looperDelayMs", "looperPostSelectDelayMs",
+    "looperPostSubmitDelayMs", "looperMaxQuestions", "looperAutoWait429", "looperPauseUnchanged", "looperForceOption", "looperForceFallback",
+    "looperStealthMode", "looperThemeMode", "looperCustomTheme"
   ], (data) => {
     const keys = data.keys || {};
     const models = data.models || {};
@@ -954,6 +966,8 @@ function loadSettings() {
     renderAllThemeGrids();
     updateThemeUI();
 
+    loadLooperSettingsToUI(data);
+
     updateKeyCountHint();
   });
 }
@@ -1042,6 +1056,7 @@ function saveSettings(callback) {
       answerCustomBgColor,
       answerCustomTextColor,
       answerCustomBorderColor,
+      ...readLooperSettingsFromUI(),
       themeMode: snipThemeMode,
       customTheme: snipCustomTheme
     }, () => {
@@ -1271,6 +1286,7 @@ document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
         answerCustomBgColor: "#181825",
         answerCustomTextColor: "#cdd6f4",
         answerCustomBorderColor: "#89b4fa",
+        ...LOOPER_DEFAULTS,
         themeMode: "default",
         customTheme: "catppuccin-mocha"
       }, () => {
@@ -1359,6 +1375,252 @@ document.getElementById("openShortcutsBtn").addEventListener("click", (e) => {
   e.preventDefault();
   chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
 });
+
+const openLooperShortcutsBtn = document.getElementById("openLooperShortcutsBtn");
+if (openLooperShortcutsBtn) {
+  openLooperShortcutsBtn.addEventListener("click", (e) => {
+    e.preventDefault();
+    chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
+  });
+}
+
+// ── Isolated MCQ Looper Settings Controller ─────────────────
+let looperCustomThemeVal = "catppuccin-mocha";
+
+const LOOPER_DEFAULTS = {
+  looperEnabled: true,
+  looperMode: "hands-free",
+  looperCaptureMode: "viewport",
+  looperViewportScale: "native",
+  looperViewportQuality: 0.85,
+  looperSolveStrategy: "vision",
+  looperNextStrategy: "pick",
+  looperAdvanceFlow: "auto",
+  looperAllowSubmit: true,
+  looperApproach: "normal",
+  looperPacingMode: "auto",
+  looperDelayMs: 1500,
+  looperPostSelectDelayMs: 600,
+  looperPostSubmitDelayMs: 800,
+  looperMaxQuestions: 30,
+  looperAutoWait429: true,
+  looperPauseUnchanged: true,
+  looperForceOption: false,
+  looperForceFallback: false,
+  looperStealthMode: false,
+  looperThemeMode: "follow-answer",
+  looperCustomTheme: "catppuccin-mocha"
+};
+
+function syncLooperConditionalUI() {
+  const capEl = document.getElementById("looperCaptureModeSelect");
+  const vpBox = document.getElementById("looperViewportQualityBox");
+  const scaleEl = document.getElementById("looperViewportScaleSelect");
+  const qualEl = document.getElementById("looperViewportQualitySlider");
+  const capBadge = document.getElementById("looperCaptureBadge");
+  const isViewport = !capEl || capEl.value === "viewport";
+  if (vpBox) {
+    vpBox.style.display = isViewport ? "grid" : "none";
+  }
+  if (capBadge) {
+    const scaleVal = scaleEl ? scaleEl.value : "native";
+    const qualVal = qualEl ? Number(qualEl.value) : 0.85;
+    if (!isViewport) {
+      capBadge.textContent = "Native Crop (0.85)";
+    } else if (scaleVal === "native" && qualVal >= 0.85) {
+      capBadge.textContent = "Native Quality";
+    } else {
+      capBadge.textContent = "Token Saver";
+    }
+  }
+
+  const pacingEl = document.getElementById("looperPacingModeSelect");
+  const delayField = document.getElementById("looperDelayField");
+  if (pacingEl && delayField) {
+    delayField.style.opacity = pacingEl.value === "custom" ? "1" : "0.55";
+  }
+
+  const forceEl = document.getElementById("looperForceOptionToggle");
+  const fallbackEl = document.getElementById("looperForceFallbackToggle");
+  const fallbackRow = document.getElementById("looperForceFallbackRow");
+  if (forceEl && fallbackEl) {
+    const enabled = forceEl.checked;
+    fallbackEl.disabled = !enabled;
+    if (!enabled) fallbackEl.checked = false;
+    if (fallbackRow) fallbackRow.style.opacity = enabled ? "1" : "0.55";
+  }
+
+  const stealthEl = document.getElementById("looperStealthToggle");
+  const themeModeEl = document.getElementById("looperThemeModeSelect");
+  const themeSection = document.getElementById("looperThemeSection");
+  const themeWrapper = document.getElementById("looperThemeModeWrapper");
+  const badgeEl = document.getElementById("looperThemeBadge");
+  const isStealth = stealthEl ? stealthEl.checked : false;
+  const themeMode = themeModeEl ? themeModeEl.value : "follow-answer";
+
+  if (themeWrapper) themeWrapper.style.opacity = isStealth ? "0.5" : "1";
+  if (themeSection) {
+    themeSection.style.display = (themeMode === "customized" && !isStealth) ? "flex" : "none";
+  }
+
+  if (badgeEl) {
+    if (isStealth) {
+      badgeEl.textContent = "Stealth Active 🥷";
+    } else if (themeMode === "customized" && typeof HS_THEMES !== "undefined" && HS_THEMES[looperCustomThemeVal]) {
+      badgeEl.textContent = `${HS_THEMES[looperCustomThemeVal].name} ✦`;
+    } else if (themeMode === "default") {
+      badgeEl.textContent = "Atelier Sand (Default)";
+    } else {
+      badgeEl.textContent = "Follow Answer Pop-up";
+    }
+  }
+
+  document.querySelectorAll("#looperThemeGrid .theme-flow-entry, #looperThemeGrid .theme-card").forEach(c => {
+    const isAct = (c.dataset.themeId === looperCustomThemeVal);
+    c.classList.toggle("active", isAct);
+    const ind = c.querySelector(".theme-flow-indicator");
+    if (ind) ind.innerText = isAct ? "✦" : "•";
+  });
+}
+
+function loadLooperSettingsToUI(data = {}) {
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+  const setChk = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+
+  setChk("looperEnabledToggle", data.looperEnabled !== undefined ? data.looperEnabled : LOOPER_DEFAULTS.looperEnabled);
+  setVal("looperModeSelect", data.looperMode || LOOPER_DEFAULTS.looperMode);
+  setVal("looperCaptureModeSelect", data.looperCaptureMode || LOOPER_DEFAULTS.looperCaptureMode);
+  setVal("looperViewportScaleSelect", data.looperViewportScale || LOOPER_DEFAULTS.looperViewportScale);
+  const vpQual = Number(data.looperViewportQuality ?? LOOPER_DEFAULTS.looperViewportQuality);
+  setVal("looperViewportQualitySlider", vpQual.toFixed(2));
+  const vpQualBadge = document.getElementById("looperViewportQualityVal");
+  if (vpQualBadge) vpQualBadge.textContent = vpQual.toFixed(2);
+  setVal("looperSolveStrategySelect", data.looperSolveStrategy || LOOPER_DEFAULTS.looperSolveStrategy);
+  setVal("looperNextStrategySelect", data.looperNextStrategy || LOOPER_DEFAULTS.looperNextStrategy);
+  setVal("looperAdvanceFlowSelect", data.looperAdvanceFlow || LOOPER_DEFAULTS.looperAdvanceFlow);
+  setChk("looperAllowSubmitToggle", data.looperAllowSubmit !== undefined ? data.looperAllowSubmit : LOOPER_DEFAULTS.looperAllowSubmit);
+  setVal("looperApproachSelect", data.looperApproach || LOOPER_DEFAULTS.looperApproach);
+  setVal("looperPacingModeSelect", data.looperPacingMode || LOOPER_DEFAULTS.looperPacingMode);
+
+  const delayMs = Number(data.looperDelayMs ?? LOOPER_DEFAULTS.looperDelayMs);
+  const postMs = Number(data.looperPostSelectDelayMs ?? LOOPER_DEFAULTS.looperPostSelectDelayMs);
+  const postSubmitMs = Number(data.looperPostSubmitDelayMs ?? LOOPER_DEFAULTS.looperPostSubmitDelayMs);
+  const maxQ = Number(data.looperMaxQuestions ?? LOOPER_DEFAULTS.looperMaxQuestions);
+
+  setVal("looperDelaySlider", delayMs);
+  setVal("looperPostSelectSlider", postMs);
+  setVal("looperPostSubmitSlider", postSubmitMs);
+  setVal("looperMaxQuestionsSlider", maxQ);
+
+  const delayBadge = document.getElementById("looperDelayVal");
+  if (delayBadge) delayBadge.textContent = `${delayMs}ms`;
+  const postBadge = document.getElementById("looperPostSelectVal");
+  if (postBadge) postBadge.textContent = `${postMs}ms`;
+  const postSubmitBadge = document.getElementById("looperPostSubmitVal");
+  if (postSubmitBadge) postSubmitBadge.textContent = `${postSubmitMs}ms`;
+  const maxBadge = document.getElementById("looperMaxQuestionsVal");
+  if (maxBadge) maxBadge.textContent = `${maxQ}`;
+
+  setChk("looperAutoWait429Toggle", data.looperAutoWait429 !== undefined ? data.looperAutoWait429 : LOOPER_DEFAULTS.looperAutoWait429);
+  setChk("looperPauseUnchangedToggle", data.looperPauseUnchanged !== undefined ? data.looperPauseUnchanged : LOOPER_DEFAULTS.looperPauseUnchanged);
+
+  const forceOn = data.looperForceOption !== undefined ? !!data.looperForceOption : LOOPER_DEFAULTS.looperForceOption;
+  setChk("looperForceOptionToggle", forceOn);
+  setChk("looperForceFallbackToggle", forceOn && !!(data.looperForceFallback ?? LOOPER_DEFAULTS.looperForceFallback));
+
+  setChk("looperStealthToggle", data.looperStealthMode !== undefined ? data.looperStealthMode : LOOPER_DEFAULTS.looperStealthMode);
+  setVal("looperThemeModeSelect", data.looperThemeMode || LOOPER_DEFAULTS.looperThemeMode);
+  looperCustomThemeVal = data.looperCustomTheme || LOOPER_DEFAULTS.looperCustomTheme;
+
+  if (document.getElementById("looperThemeGrid") && typeof renderThemeGrid === "function") {
+    renderThemeGrid("looperThemeGrid", looperCustomThemeVal, (id) => {
+      looperCustomThemeVal = id;
+      syncLooperConditionalUI();
+      chrome.storage.local.set({ looperCustomTheme: id });
+    });
+  }
+
+  syncLooperConditionalUI();
+}
+
+function readLooperSettingsFromUI() {
+  const getVal = (id, def) => { const el = document.getElementById(id); return el ? el.value : def; };
+  const getChk = (id, def) => { const el = document.getElementById(id); return el ? !!el.checked : def; };
+  const forceOn = getChk("looperForceOptionToggle", LOOPER_DEFAULTS.looperForceOption);
+
+  return {
+    looperEnabled: getChk("looperEnabledToggle", LOOPER_DEFAULTS.looperEnabled),
+    looperMode: getVal("looperModeSelect", LOOPER_DEFAULTS.looperMode),
+    looperCaptureMode: getVal("looperCaptureModeSelect", LOOPER_DEFAULTS.looperCaptureMode),
+    looperViewportScale: getVal("looperViewportScaleSelect", LOOPER_DEFAULTS.looperViewportScale),
+    looperViewportQuality: Number(getVal("looperViewportQualitySlider", LOOPER_DEFAULTS.looperViewportQuality)),
+    looperSolveStrategy: getVal("looperSolveStrategySelect", LOOPER_DEFAULTS.looperSolveStrategy),
+    looperNextStrategy: getVal("looperNextStrategySelect", LOOPER_DEFAULTS.looperNextStrategy),
+    looperAdvanceFlow: getVal("looperAdvanceFlowSelect", LOOPER_DEFAULTS.looperAdvanceFlow),
+    looperAllowSubmit: getChk("looperAllowSubmitToggle", LOOPER_DEFAULTS.looperAllowSubmit),
+    looperApproach: getVal("looperApproachSelect", LOOPER_DEFAULTS.looperApproach),
+    looperPacingMode: getVal("looperPacingModeSelect", LOOPER_DEFAULTS.looperPacingMode),
+    looperDelayMs: Number(getVal("looperDelaySlider", LOOPER_DEFAULTS.looperDelayMs)),
+    looperPostSelectDelayMs: Number(getVal("looperPostSelectSlider", LOOPER_DEFAULTS.looperPostSelectDelayMs)),
+    looperPostSubmitDelayMs: Number(getVal("looperPostSubmitSlider", LOOPER_DEFAULTS.looperPostSubmitDelayMs)),
+    looperMaxQuestions: Number(getVal("looperMaxQuestionsSlider", LOOPER_DEFAULTS.looperMaxQuestions)),
+    looperAutoWait429: getChk("looperAutoWait429Toggle", LOOPER_DEFAULTS.looperAutoWait429),
+    looperPauseUnchanged: getChk("looperPauseUnchangedToggle", LOOPER_DEFAULTS.looperPauseUnchanged),
+    looperForceOption: forceOn,
+    looperForceFallback: forceOn && getChk("looperForceFallbackToggle", LOOPER_DEFAULTS.looperForceFallback),
+    looperStealthMode: getChk("looperStealthToggle", LOOPER_DEFAULTS.looperStealthMode),
+    looperThemeMode: getVal("looperThemeModeSelect", LOOPER_DEFAULTS.looperThemeMode),
+    looperCustomTheme: looperCustomThemeVal || LOOPER_DEFAULTS.looperCustomTheme
+  };
+}
+
+function initLooperSettingsEvents() {
+  const autoSaveIds = [
+    "looperEnabledToggle", "looperModeSelect", "looperCaptureModeSelect", "looperViewportScaleSelect",
+    "looperSolveStrategySelect", "looperNextStrategySelect", "looperAdvanceFlowSelect", "looperAllowSubmitToggle",
+    "looperApproachSelect", "looperPacingModeSelect", "looperAutoWait429Toggle",
+    "looperPauseUnchangedToggle", "looperForceOptionToggle", "looperForceFallbackToggle",
+    "looperStealthToggle", "looperThemeModeSelect"
+  ];
+  autoSaveIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("change", () => {
+        syncLooperConditionalUI();
+        chrome.storage.local.set(readLooperSettingsFromUI());
+      });
+    }
+  });
+
+  const bindSlider = (sliderId, badgeId, suffix, key) => {
+    const s = document.getElementById(sliderId);
+    const b = document.getElementById(badgeId);
+    if (s) {
+      s.addEventListener("input", () => {
+        const val = Number(s.value);
+        if (b) b.textContent = `${val}${suffix}`;
+        chrome.storage.local.set({ [key]: val });
+      });
+    }
+  };
+  bindSlider("looperDelaySlider", "looperDelayVal", "ms", "looperDelayMs");
+  bindSlider("looperPostSelectSlider", "looperPostSelectVal", "ms", "looperPostSelectDelayMs");
+  bindSlider("looperPostSubmitSlider", "looperPostSubmitVal", "ms", "looperPostSubmitDelayMs");
+  bindSlider("looperMaxQuestionsSlider", "looperMaxQuestionsVal", "", "looperMaxQuestions");
+
+  const vpQualSlider = document.getElementById("looperViewportQualitySlider");
+  const vpQualBadge = document.getElementById("looperViewportQualityVal");
+  if (vpQualSlider) {
+    vpQualSlider.addEventListener("input", () => {
+      const val = Number(vpQualSlider.value);
+      if (vpQualBadge) vpQualBadge.textContent = val.toFixed(2);
+      syncLooperConditionalUI();
+      chrome.storage.local.set({ looperViewportQuality: val });
+    });
+  }
+}
+
+initLooperSettingsEvents();
 
 // ── Release Updates & Config Portability Controller ────────
 async function initUpdateAndBackupUI() {

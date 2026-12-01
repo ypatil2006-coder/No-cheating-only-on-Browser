@@ -141,6 +141,10 @@ async function exportExtensionSettings({ download = true } = {}) {
     "answerStealthMode", "answerBorderThickness", "answerBorderRadius", "answerWidth", "answerOpacity",
     "answerBlur", "answerFontSize", "answerBorderStyle", "answerDragBar", "answerAutoCopy",
     "answerCustomColorEnabled", "answerCustomBgColor", "answerCustomTextColor", "answerCustomBorderColor",
+    "looperEnabled", "looperMode", "looperCaptureMode", "looperViewportScale", "looperViewportQuality", "looperSolveStrategy", "looperNextStrategy",
+    "looperAdvanceFlow", "looperAllowSubmit", "looperApproach", "looperPacingMode", "looperDelayMs", "looperPostSelectDelayMs",
+    "looperPostSubmitDelayMs", "looperMaxQuestions", "looperAutoWait429", "looperPauseUnchanged", "looperForceOption", "looperForceFallback",
+    "looperStealthMode", "looperThemeMode", "looperCustomTheme",
     "lastGood", "providerKeyIndices", "dsaLanguage", "dsaOptimize", "dsaFormat", "hsOverlayPos"
   ];
 

@@ -24,8 +24,8 @@ chrome.runtime.onInstalled.addListener((details) => {
     if (chrome.action && chrome.action.setBadgeText) {
       chrome.action.setBadgeText({ text: "" });
     }
-    // Flag to show v1.6.2 notification toast on next active page
-    chrome.storage.local.set({ hs_just_updated: "1.6.2", hs_rate_limited_keys: {} });
+    // Flag to show v1.7.0 notification toast on next active page
+    chrome.storage.local.set({ hs_just_updated: "1.7.0", hs_rate_limited_keys: {} });
   }
   // Check for updates on extension installation or refresh
   checkForExtensionUpdates().catch(() => {});
@@ -96,10 +96,39 @@ chrome.commands.onCommand.addListener((command) => {
         });
       }
     });
+  } else if (command === "toggle-looper") {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs && tabs[0]) {
+        const tabId = tabs[0].id;
+        chrome.tabs.sendMessage(tabId, { action: "toggleLooper" }, () => {
+          if (chrome.runtime.lastError) {
+            chrome.scripting.executeScript({
+              target: { tabId },
+              files: ["themes.js", "content.js", "looper.js"]
+            }, () => {
+              if (!chrome.runtime.lastError) {
+                chrome.tabs.sendMessage(tabId, { action: "toggleLooper" }, () => {
+                  if (chrome.runtime.lastError) {
+                    chrome.scripting.executeScript({
+                      target: { tabId },
+                      func: () => { window.dispatchEvent(new CustomEvent("hs-toggle-looper")); }
+                    }).catch(() => {});
+                  }
+                });
+              }
+            });
+          }
+        });
+      }
+    });
   }
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg.action === "getTabId") {
+    sendResponse({ tabId: (sender && sender.tab && typeof sender.tab.id === "number") ? sender.tab.id : null });
+    return true;
+  }
   if (msg.action === "recordUsage") {
     recordUsage().then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
     return true;
@@ -184,9 +213,34 @@ chrome.runtime.onConnect.addListener((port) => {
         if (!res.ok) {
           const errJson = await res.json().catch(() => ({}));
           const apiMsg = errJson?.error?.message || "";
+          let retryAfterMs = 0;
+          const retryHeader = res.headers.get("retry-after");
+          if (retryHeader) {
+            const sec = Number(retryHeader);
+            if (!Number.isNaN(sec) && sec > 0) {
+              retryAfterMs = Math.round(sec * 1000);
+            } else {
+              const dt = Date.parse(retryHeader);
+              if (!Number.isNaN(dt)) retryAfterMs = Math.max(0, dt - Date.now());
+            }
+          }
+          if (!retryAfterMs && apiMsg) {
+            const minSec = apiMsg.match(/try again in\s+(?:(\d+)m\s*)?([\d.]+)s/i);
+            const msOnly = apiMsg.match(/try again in\s+([\d.]+)ms/i);
+            if (minSec) {
+              retryAfterMs = Math.round(((Number(minSec[1] || 0) * 60) + Number(minSec[2] || 0)) * 1000);
+            } else if (msOnly) {
+              retryAfterMs = Math.round(Number(msOnly[1] || 0));
+            }
+          }
           // Include the status code so 401 (bad key), 403 (blocked region/network),
           // and 429 (rate limit) are distinguishable in the overlay.
-          send({ type: "error", error: `HTTP ${res.status}${apiMsg ? ` — ${apiMsg}` : ""}` });
+          send({
+            type: "error",
+            error: `HTTP ${res.status}${apiMsg ? ` — ${apiMsg}` : ""}`,
+            status: res.status,
+            retryAfterMs
+          });
           return;
         }
 

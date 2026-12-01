@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Homework Solver",
-  "version": "1.6.2",
+  "version": "1.7.0",
   "description": "Created by Yash Patil • Vibe Coded with Anthropic",
   "permissions": [
     "activeTab",
@@ -34,6 +34,12 @@
         "default": "Alt+D"
       },
       "description": "Close answer panel and overlay"
+    },
+    "toggle-looper": {
+      "suggested_key": {
+        "default": "Alt+L"
+      },
+      "description": "Start or stop MCQ Looper"
     }
   },
   "content_scripts": [
@@ -43,7 +49,8 @@
       ],
       "js": [
         "themes.js",
-        "content.js"
+        "content.js",
+        "looper.js"
       ]
     }
   ]

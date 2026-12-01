@@ -13,7 +13,7 @@ function initDefaults() {
 
 // Load and restore quick toggles
 function loadSettings() {
-  chrome.storage.local.get(["style", "subject", "autoSelect", "quickApproach", "usageConsent"], (data) => {
+  chrome.storage.local.get(["style", "subject", "autoSelect", "quickApproach", "usageConsent", "looperEnabled"], (data) => {
     const savedSubject = data.subject === "logical-reasoning" ? "aptitude-reasoning" : (data.subject || "auto");
     document.getElementById("subjectSelect").value = savedSubject;
     document.getElementById("styleSelect").value = data.style || "detailed";
@@ -21,6 +21,10 @@ function loadSettings() {
     document.getElementById("usageConsentCb").checked = data.usageConsent === true;
     const approachEl = document.getElementById("approachSelect");
     if (approachEl) approachEl.value = data.quickApproach || "global";
+    const looperBtn = document.getElementById("looperBtn");
+    if (looperBtn) {
+      looperBtn.style.display = (data.looperEnabled !== false) ? "flex" : "none";
+    }
   });
 }
 
@@ -92,6 +96,52 @@ document.getElementById("snipBtn").addEventListener("click", () => {
     }
   });
 });
+
+// Toggle MCQ Looper directly from popup
+const looperBtnEl = document.getElementById("looperBtn");
+if (looperBtnEl) {
+  looperBtnEl.addEventListener("click", () => {
+    saveQuickSettings();
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (tabs && tabs[0]) {
+        const tabId = tabs[0].id;
+        let closed = false;
+        const doClose = () => {
+          if (!closed) {
+            closed = true;
+            try { window.close(); } catch (e) {}
+          }
+        };
+
+        chrome.tabs.sendMessage(tabId, { action: "toggleLooper" }, () => {
+          if (chrome.runtime.lastError) {
+            chrome.scripting.executeScript({
+              target: { tabId },
+              files: ["themes.js", "content.js", "looper.js"]
+            }, () => {
+              if (!chrome.runtime.lastError) {
+                chrome.tabs.sendMessage(tabId, { action: "toggleLooper" }, () => {
+                  if (chrome.runtime.lastError) {
+                    chrome.scripting.executeScript({
+                      target: { tabId },
+                      func: () => { window.dispatchEvent(new CustomEvent("hs-toggle-looper")); }
+                    }).catch(() => {});
+                  }
+                  doClose();
+                });
+              } else {
+                doClose();
+              }
+            });
+          } else {
+            doClose();
+          }
+        });
+        setTimeout(doClose, 800);
+      }
+    });
+  });
+}
 
 // Launch More Settings Tab
 document.getElementById("openSettingsBtn").addEventListener("click", () => {

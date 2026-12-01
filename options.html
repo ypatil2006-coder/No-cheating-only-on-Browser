@@ -1288,6 +1288,10 @@
         <span class="tab-icon">💬</span>
         <span class="tab-label">Answer Pop-up</span>
       </button>
+      <button class="nav-tab-btn" data-tab="tab-looper" role="tab" aria-selected="false">
+        <span class="tab-icon">🔁</span>
+        <span class="tab-label">Looper</span>
+      </button>
       <button class="nav-tab-btn" data-tab="tab-interface" role="tab" aria-selected="false">
         <span class="tab-icon">🌐</span>
         <span class="tab-label">Themes</span>
@@ -1327,15 +1331,68 @@
           </div>
         </div>
 
-        <!-- Release v1.6.2 (Final Release) -->
+        <!-- Release v1.7.0 (Beta) -->
         <div class="release-card latest-card">
           <div class="release-card-header">
             <div class="release-meta-left">
-              <span class="release-badge-pill" style="background: rgba(154, 52, 18, 0.12); color: #9a3412; border-color: rgba(154, 52, 18, 0.35);">v1.6.2</span>
-              <h3 class="release-heading">🚀 Final Release: Stealth Mode Selection, Dot Color Precision & Production Hardening</h3>
-              <span class="release-flourish">Versione Finale • Stable Production</span>
+              <span class="release-badge-pill" style="background: rgba(180, 83, 9, 0.14); color: #92400e; border-color: rgba(180, 83, 9, 0.35);">v1.7.0 (Beta)</span>
+              <h3 class="release-heading">🔁 MCQ Looper (Beta), Two-Step Submit Flow &amp; Adaptive Stealth</h3>
+              <span class="release-flourish">Aggiornamento Beta • Nuove Funzioni</span>
             </div>
-            <span class="release-status-badge current" style="background: rgba(22, 101, 52, 0.1); color: #166534; border-color: rgba(22, 101, 52, 0.3);">✅ Stable • Latest Release</span>
+            <span class="release-status-badge current" style="background: rgba(180, 83, 9, 0.12); color: #92400e; border-color: rgba(180, 83, 9, 0.35);">🧪 Beta • Latest Update</span>
+          </div>
+
+          <p style="margin-bottom: 10px; padding: 10px 14px; border-radius: 8px; background: rgba(245, 158, 11, 0.1); font-size: 12.5px; line-height: 1.5; color: var(--text-primary);">
+            🧪 <strong>Beta Release Notice:</strong> This update introduces the brand-new <strong>MCQ Looper</strong> automation engine in <strong>Beta</strong> while keeping all standard <code>Alt+C</code> snipping and <code>Alt+D</code> features isolated and stable. Report bugs at <a href="https://github.com/ypatil2006-coder/No-cheating-only-on-Browser/issues" target="_blank" style="color: #6b2d0c; font-weight: 700;">GitHub Issues ↗</a>.
+          </p>
+
+          <p style="margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: rgba(155, 83, 41, 0.08); font-size: 12.5px; line-height: 1.5; color: var(--text-secondary);">
+            ⚠️ <strong>Disclaimer:</strong> This extension is built for personal productivity and learning purposes only. I do <strong>not</strong> endorse, promote, or condone the use of this tool during exams, assessments, or any academic evaluation. If you're using it to cheat — that's on you, not me.
+          </p>
+
+          <ul class="release-feature-list">
+            <li class="release-feature-row">
+              <span class="release-bullet-icon">🔁</span>
+              <div class="release-feature-content">
+                <strong>Isolated MCQ Looper Engine (<code>Alt+L</code> &amp; Popup Button):</strong> Dedicated <code>looper.js</code> workflow with an on-page pill controller (<code>#hs-looper-pill</code>) supporting <strong>Hands-Free</strong> and <strong>Semi-Auto</strong> modes without affecting standard <code>Alt+C</code> snipping.
+              </div>
+            </li>
+            <li class="release-feature-row">
+              <span class="release-bullet-icon">📤</span>
+              <div class="release-feature-content">
+                <strong>Two-Step <code>Submit ➔ Next</code> &amp; Smart Auto Flow:</strong> Supports single-step (<code>Next</code> or <code>Submit</code>), explicit two-step (<code>Select ➔ Submit ➔ Wait ➔ Next</code>), and Smart Auto chaining when <code>Next</code> activates after <code>Submit</code>—while blocking destructive exits like <code>Finish Test</code>, <code>End Exam</code>, and <code>Reset</code>.
+              </div>
+            </li>
+            <li class="release-feature-row">
+              <span class="release-bullet-icon">📷</span>
+              <div class="release-feature-content">
+                <strong>Flexible Capture, Fullscreen Scaling &amp; DOM-First Mode:</strong> Choose <strong>Full Visible Viewport</strong> (with optional max-width scaling &amp; JPEG quality slider to save Groq vision tokens) or <strong>Locked Snip Region</strong> (native quality), plus <strong>DOM Text First + Vision Fallback</strong>.
+              </div>
+            </li>
+            <li class="release-feature-row">
+              <span class="release-bullet-icon">🛡️</span>
+              <div class="release-feature-content">
+                <strong>HTTP 429 Cooldown Persistence, Uncertainty Guard &amp; MSQ Fixes:</strong> Persists key cooldowns across page reloads, auto-waits &amp; resumes on rate limits, pauses safely when the AI is unsure (unless opt-in <strong>Force Option</strong> is enabled), and fixes multi-select checkbox matching &amp; deduplication.
+              </div>
+            </li>
+            <li class="release-feature-row">
+              <span class="release-bullet-icon">🥷</span>
+              <div class="release-feature-content">
+                <strong>Looper Pill Theme &amp; Stealth + Adaptive Stealth Contrast:</strong> Dedicated <strong>🔁 Looper</strong> settings tab with Pill Theme &amp; Stealth Ghost Mode, alongside adaptive light/dark Stealth contrast for the answer pop-up and opt-in anonymous usage sharing.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Release v1.6.2 (Prior Stable Release) -->
+        <div class="release-card">
+          <div class="release-card-header">
+            <div class="release-meta-left">
+              <span class="release-badge-pill" style="background: rgba(154, 52, 18, 0.12); color: #9a3412; border-color: rgba(154, 52, 18, 0.35);">v1.6.2</span>
+              <h3 class="release-heading">🚀 Stealth Mode Selection, Dot Color Precision & Production Hardening</h3>
+              <span class="release-flourish">Versione Precedente • Stable Production</span>
+            </div>
+            <span class="release-status-badge stable">Prior Stable Release</span>
           </div>
 
           <div style="margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: rgba(22, 101, 52, 0.08); border-left: 3px solid #166534; font-size: 12px; line-height: 1.5; color: var(--text-primary);">
@@ -2506,6 +2563,323 @@
     </div>
 
     <!-- ══════════════════════════════════════════════════════════════ -->
+    <!-- Tab: MCQ Looper Automation & Rate-Limit Controls               -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <div id="tab-looper" class="tab-pane" role="tabpanel">
+      <div class="grid-2col-equal">
+
+        <!-- Left Column: Engine, Capture & Force Option -->
+        <div class="grid-col-stack">
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span>🔁 MCQ Looper Engine (Beta)</span>
+                <span class="card-subtitle-flourish">Ciclo Automatico MCQ</span>
+              </div>
+              <span class="badge-tag">Shortcut: Alt + L</span>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-top: -6px;">
+              Isolated MCQ loop workflow that captures, solves, selects options, and optionally advances questions—completely separate from standard <code>Alt+C</code> snipping.
+            </p>
+
+            <label class="switch-row" for="looperEnabledToggle">
+              <div class="switch-info">
+                <h4>Enable MCQ Looper</h4>
+                <p>Allow launching Looper via <kbd>Alt</kbd> + <kbd>L</kbd> or the toolbar popup button.</p>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="looperEnabledToggle" checked>
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <div class="controls-grid">
+              <div class="field">
+                <label for="looperModeSelect">Loop Mode</label>
+                <select id="looperModeSelect">
+                  <option value="hands-free">🔁 Hands-Free (Auto-Next & Repeat)</option>
+                  <option value="semi-auto">⚡ Semi-Auto (Solve on Next / Alt+L)</option>
+                </select>
+                <p class="field-hint">Hands-Free clicks Next automatically; Semi-Auto solves each new question while you click Next.</p>
+              </div>
+
+              <div class="field">
+                <label for="looperNextStrategySelect">Next / Submit Button Strategy</label>
+                <select id="looperNextStrategySelect">
+                  <option value="pick">🎯 1-Click Pick Button(s)</option>
+                  <option value="auto">🧠 Smart Text Match (Next / Submit / Continue)</option>
+                </select>
+                <p class="field-hint">Destructive exits like Finish Test, End Exam, and Reset remain blocked.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="looperAdvanceFlowSelect">Advance Flow (After Selecting Option)</label>
+              <select id="looperAdvanceFlowSelect">
+                <option value="auto">⚡ Smart Auto (Next, or Submit ➔ Next)</option>
+                <option value="submit-then-next">🔁 Two-Step (Always Submit ➔ Next)</option>
+                <option value="single">➡️ Single Step (Next or Submit only)</option>
+              </select>
+              <p class="field-hint">Use Two-Step for portals that require clicking Submit first, then Next to load the next question.</p>
+            </div>
+
+            <label class="switch-row" for="looperAllowSubmitToggle">
+              <div class="switch-info">
+                <h4>Allow Clicking "Submit" / "Check" Buttons</h4>
+                <p>Clicks per-question Submit, Submit Answer, Save &amp; Submit, and Check buttons alongside Next.</p>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="looperAllowSubmitToggle" checked>
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span>📷 Capture & Solve Strategy</span>
+                <span class="card-subtitle-flourish">Cattura & Risoluzione</span>
+              </div>
+              <span class="badge-tag" id="looperCaptureBadge">Native Quality</span>
+            </div>
+
+            <div class="controls-grid">
+              <div class="field">
+                <label for="looperCaptureModeSelect">Capture Region</label>
+                <select id="looperCaptureModeSelect">
+                  <option value="viewport">🖥️ Full Visible Viewport (Fullscreen)</option>
+                  <option value="region">📐 Locked Snip Region (Draw Once)</option>
+                </select>
+                <p class="field-hint">Choose Fullscreen or a fixed crop box; Fullscreen offers optional downscaling below to save tokens.</p>
+              </div>
+
+              <div class="field">
+                <label for="looperSolveStrategySelect">Input Mode (Rate-Limit Saver)</label>
+                <select id="looperSolveStrategySelect">
+                  <option value="vision">👁️ Always Vision (Screenshot)</option>
+                  <option value="dom-first">📝 DOM Text First + Vision Fallback</option>
+                </select>
+                <p class="field-hint">DOM Text extracts HTML questions to save vision TPM/RPM and auto-falls back to screenshot for diagrams/canvas.</p>
+              </div>
+            </div>
+
+            <div id="looperViewportQualityBox" class="controls-grid" style="margin-top: 2px;">
+              <div class="field">
+                <label for="looperViewportScaleSelect">Fullscreen Image Scaling</label>
+                <select id="looperViewportScaleSelect">
+                  <option value="native">🖥️ Native 100% (No Downgrade)</option>
+                  <option value="1600">📐 1600px Max Width (Balanced)</option>
+                  <option value="1280">⚡ 1280px Max Width (Token Saver)</option>
+                  <option value="960">🪶 960px Max Width (Max Token Saver)</option>
+                </select>
+                <p class="field-hint">Downscale wide viewports to cut Groq vision TPM usage without affecting MCQ readability.</p>
+              </div>
+
+              <div class="range-field" style="align-self: start;">
+                <div class="range-header">
+                  <label for="looperViewportQualitySlider">Fullscreen JPEG Quality</label>
+                  <span class="range-val-badge" id="looperViewportQualityVal">0.85</span>
+                </div>
+                <input type="range" id="looperViewportQualitySlider" min="0.40" max="0.90" step="0.05" value="0.85">
+                <p class="field-hint">0.85 = Crisp Default • Lower (0.60–0.75) saves tokens on large screens.</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="looperApproachSelect">Looper Reasoning Effort</label>
+              <select id="looperApproachSelect">
+                <option value="normal">⚡ Normal Single-Pass (Recommended — 1 API call/MCQ)</option>
+                <option value="follow">🌐 Follow Global / Domain Setting</option>
+              </select>
+              <p class="field-hint">Single-Pass avoids 2x–3x API request burn per question during loops.</p>
+            </div>
+          </div>
+
+          <div class="card" style="border: 1px solid rgba(180, 83, 9, 0.4);">
+            <div class="card-header">
+              <div class="card-title">
+                <span>🎯 Force Option Selection</span>
+                <span class="card-subtitle-flourish">Selezione Forzata</span>
+              </div>
+              <span class="badge-tag" style="background: rgba(180, 83, 9, 0.12); color: #92400e; border-color: rgba(180, 83, 9, 0.3);">Opt-In</span>
+            </div>
+
+            <p style="background: rgba(245, 158, 11, 0.08); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; color: var(--text-secondary);">
+              <strong style="color: #92400e;">⚠️ Disclaimer — Forced Selection Mode:</strong>
+              When enabled, the AI is instructed to always commit to its highest-probability option even on ambiguous, cut-off, or uncertain questions. Wrong answers <em>will</em> still be clicked automatically on the page. Intended for practice/ungraded flows only—use at your own risk.
+            </p>
+
+            <label class="switch-row" for="looperForceOptionToggle">
+              <div class="switch-info">
+                <h4>Force AI Commitment + Scored DOM Disambiguation</h4>
+                <p>Forbids "cannot determine" responses in Looper and resolves multi-match elements by best score instead of skipping.</p>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="looperForceOptionToggle">
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row" for="looperForceFallbackToggle" id="looperForceFallbackRow">
+              <div class="switch-info">
+                <h4>Hard Fallback: Click First Unselected Option on Failure</h4>
+                <p>Only active when Force AI Commitment is on. If option matching still fails, clicks the first visible unselected choice so the loop never stalls.</p>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="looperForceFallbackToggle">
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Rate-Limit Protection, Pacing & Theme/Stealth -->
+        <div class="grid-col-stack">
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span>🛡️ Rate-Limit & Pacing Guards</span>
+                <span class="card-subtitle-flourish">Protezione Quota 429</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="looperPacingModeSelect">Inter-Question Pacing</label>
+              <select id="looperPacingModeSelect">
+                <option value="auto">⚖️ Auto-Pace by Key Count (Recommended)</option>
+                <option value="custom">⏱️ Custom Delay Between Questions</option>
+              </select>
+              <p class="field-hint">Auto-Pace spaces requests based on your healthy Groq key count to avoid sudden HTTP 429 bursts.</p>
+            </div>
+
+            <div class="range-field" id="looperDelayField">
+              <div class="range-header">
+                <label for="looperDelaySlider">Custom Loop Delay</label>
+                <span class="range-val-badge" id="looperDelayVal">1500ms</span>
+              </div>
+              <input type="range" id="looperDelaySlider" min="500" max="8000" step="250" value="1500">
+              <p class="field-hint">Pause before starting the next question solve cycle.</p>
+            </div>
+
+            <div class="range-field">
+              <div class="range-header">
+                <label for="looperPostSelectSlider">Post-Select Settle Delay</label>
+                <span class="range-val-badge" id="looperPostSelectVal">600ms</span>
+              </div>
+              <input type="range" id="looperPostSelectSlider" min="250" max="3000" step="250" value="600">
+              <p class="field-hint">Wait after clicking an option before clicking Next or Submit so the site saves the answer.</p>
+            </div>
+
+            <div class="range-field">
+              <div class="range-header">
+                <label for="looperPostSubmitSlider">Post-Submit Wait (Before Next)</label>
+                <span class="range-val-badge" id="looperPostSubmitVal">800ms</span>
+              </div>
+              <input type="range" id="looperPostSubmitSlider" min="300" max="4000" step="100" value="800">
+              <p class="field-hint">Wait after clicking Submit before clicking Next in Submit ➔ Next flows.</p>
+            </div>
+
+            <div class="range-field">
+              <div class="range-header">
+                <label for="looperMaxQuestionsSlider">Max Questions Per Run</label>
+                <span class="range-val-badge" id="looperMaxQuestionsVal">30</span>
+              </div>
+              <input type="range" id="looperMaxQuestionsSlider" min="5" max="100" step="5" value="30">
+              <p class="field-hint">Hard safety cap before Looper pauses automatically.</p>
+            </div>
+
+            <label class="switch-row" for="looperAutoWait429Toggle">
+              <div class="switch-info">
+                <h4>Auto-Wait & Resume on HTTP 429</h4>
+                <p>If all Groq keys hit rate limits, show a live cooldown countdown and automatically resume instead of failing.</p>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="looperAutoWait429Toggle" checked>
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="switch-row" for="looperPauseUnchangedToggle">
+              <div class="switch-info">
+                <h4>Auto-Pause if Question Unchanged</h4>
+                <p>Compares page/question signature after clicking Next and pauses if the question didn't advance.</p>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="looperPauseUnchangedToggle" checked>
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span>🎨 Looper Pill Theme &amp; Stealth</span>
+                <span class="card-subtitle-flourish">Aspetto &amp; Invisibilità</span>
+              </div>
+              <span class="badge-tag" id="looperThemeBadge">Follow Answer Pop-up</span>
+            </div>
+
+            <label class="switch-row" for="looperStealthToggle">
+              <div class="switch-info">
+                <h4>🥷 Looper Stealth Ghost Mode</h4>
+                <p>Renders the floating Looper pill transparent with minimal 2px blur and no borders or shadows.</p>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="looperStealthToggle">
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <div class="field" id="looperThemeModeWrapper">
+              <label for="looperThemeModeSelect">Pill Theme Source</label>
+              <select id="looperThemeModeSelect">
+                <option value="follow-answer">🔗 Match Answer Pop-up Theme &amp; Stealth</option>
+                <option value="default">🏜️ Atelier Sand (Default)</option>
+                <option value="customized">🎨 Custom Looper Palette</option>
+              </select>
+              <p class="field-hint">Choose whether the Looper pill follows your Answer Pop-up theme or uses its own palette.</p>
+            </div>
+
+            <div id="looperThemeSection" style="display: none; flex-direction: column; gap: 12px; margin-top: 8px;">
+              <div class="field">
+                <label>
+                  <span>Select Looper Pill Palette</span>
+                  <span class="field-hint">Pure Typography • Curated Themes</span>
+                </label>
+                <div class="theme-flow-list" id="looperThemeGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">
+                <span>⌨️ Looper Controls & Safety</span>
+                <span class="card-subtitle-flourish">Guida Rapida</span>
+              </div>
+              <a id="openLooperShortcutsBtn" class="link-btn" href="#">
+                <span>Customize Shortcut ↗</span>
+              </a>
+            </div>
+            <ul style="font-size: 12.5px; color: var(--text-secondary); line-height: 1.65; padding-left: 18px; display: flex; flex-direction: column; gap: 6px;">
+              <li>Press <kbd>Alt</kbd> + <kbd>L</kbd> on any quiz tab to start or stop Looper.</li>
+              <li>Extension overlays (<code>#hs-looper-pill</code>, answer popup, dot) automatically hide during screenshots so they never block the question.</li>
+              <li><code>Next</code> and (when enabled) <code>Submit</code> / <code>Submit Answer</code> are clicked automatically, while <code>End Test</code>, <code>Finish Exam</code>, and <code>Reset</code> stay blocked.</li>
+              <li>Standard <code>Alt+C</code> snipping and <code>Alt+D</code> dot toggle remain 100% isolated and unchanged.</li>
+            </ul>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════ -->
     <!-- Tab 4: Interface & Extension Popup Themes (2D Grid, NO BOXES) -->
     <!-- ══════════════════════════════════════════════════════════════ -->
     <div id="tab-interface" class="tab-pane" role="tabpanel">
@@ -2649,6 +3023,10 @@
             <tr>
               <td><kbd>Alt</kbd> + <kbd>D</kbd></td>
               <td>Close floating answer panel & in-page overlays</td>
+            </tr>
+            <tr>
+              <td><kbd>Alt</kbd> + <kbd>L</kbd></td>
+              <td>Start / stop MCQ Looper (Beta) on the active quiz tab</td>
             </tr>
             <tr>
               <td><kbd>Right-Click</kbd> or <kbd>Esc</kbd></td>

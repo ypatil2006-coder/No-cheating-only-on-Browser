@@ -105,6 +105,31 @@
     .snip-btn:active {
       transform: scale(0.96);
     }
+    .looper-btn {
+      width: 100%;
+      background: var(--glass-surface);
+      color: var(--primary);
+      border: 1px solid var(--glass-border-subtle);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+    .looper-btn:hover {
+      background: var(--input-bg);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .looper-btn:active {
+      transform: scale(0.97);
+    }
     .field-group {
       display: flex;
       flex-direction: column;
@@ -464,6 +489,10 @@
   <div class="content">
     <button id="snipBtn" class="snip-btn" type="button">
       <span>✂️ Start Snipping</span>
+    </button>
+
+    <button id="looperBtn" class="looper-btn" type="button" title="Toggle MCQ Looper (Alt+L)">
+      <span>🔁 Start / Stop Looper</span>
     </button>
 
     <div class="field-group">

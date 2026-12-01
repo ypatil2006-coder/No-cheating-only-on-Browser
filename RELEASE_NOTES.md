@@ -1,4 +1,40 @@
-### 🚀 Homework Solver v1.6.2 — Final Stable Release
+### 🚀 Homework Solver v1.7.0 (Beta) — MCQ Looper, Two-Step Submit Flow & Adaptive Stealth
+
+> 🧪 **Beta Release Notice:** This update introduces the new **MCQ Looper** automation engine in **Beta** as a normal update alongside stability, adaptive stealth, and privacy improvements. Standard `Alt+C` snipping and `Alt+D` overlays remain completely isolated and unchanged. Please report any bugs or portal-specific edge cases at [GitHub Issues](https://github.com/ypatil2006-coder/No-cheating-only-on-Browser/issues).
+
+> ⚠️ **Disclaimer:**
+> This extension is built for personal productivity and learning purposes only.
+> I do **not** endorse, promote, or condone the use of this tool during exams,
+> assessments, or any academic evaluation. If you're using it to cheat — that's
+> on you, not me.
+
+---
+
+### ⚡ Highlights & What's New in v1.7.0 (Beta)
+
+- **🔁 Isolated MCQ Looper Engine (Beta — `Alt+L` & Toolbar Popup Button):**
+  - Runs in its own isolated script (`looper.js`) with an on-page floating pill controller (`#hs-looper-pill`) for live solved counts, `Pause / Resume`, `Re-pick`, and `Stop`—zero interference with standard `Alt+C` snipping.
+  - **Hands-Free & Semi-Auto Modes:** Choose full `Capture → Solve → Select → Advance → Repeat` automation, or Semi-Auto mode that solves whenever you press `Solve` or click `Next`.
+- **📤 Two-Step `Submit ➔ Next` & Smart Auto Advance Flow:**
+  - Supports single-step (`Next` or `Submit`), explicit two-step (`Select → Submit → Post-Submit Wait → Next`), and **Smart Auto** chaining (clicks `Submit` first when `Next` is disabled or when feedback keeps options on screen, then clicks `Next`).
+  - Added **Allow Clicking "Submit" / "Check" Buttons** (enabled by default) while keeping destructive exits (`Finish Test`, `End Exam`, `Turn In`, `Reset`, `Clear`) blocked.
+- **📷 Flexible Capture, Fullscreen Scaling & DOM Text Saver:**
+  - Choose **Full Visible Viewport (Fullscreen)** or **Locked Snip Region**.
+  - When **Fullscreen** is selected, optional **Image Scaling** (`Native 100%`, `1600px`, `1280px`, `960px`) and **JPEG Quality** (`0.40–0.90`, default `0.85`) let you reduce Groq vision TPM consumption or keep full crisp native quality.
+  - **DOM Text First + Vision Fallback:** Extracts clean HTML MCQ text when no diagrams/canvas/large SVGs are present, automatically falling back to Vision screenshots for visual questions.
+- **🛡️ Rate-Limit (`HTTP 429`) Persistence & Auto-Wait:**
+  - Parses `Retry-After` headers and Groq retry messages, persists cooldowns across page reloads (`hs_rate_limited_keys`), auto-paces requests by healthy key count, and shows a live countdown to auto-resume on `429`.
+- **🎯 Accuracy, Uncertainty Guard, MSQ Fixes & Opt-In Force Option:**
+  - **Uncertainty Guard:** When Force Option is off and the AI responds `UNSURE`, `"cannot determine"`, or hedges between options, Looper pauses safely instead of clicking random letters from the explanation.
+  - **MSQ (Multi-Select) Fixes:** Improved parsing for `A–H` / `1–8` and multi-option formats, fixed `"A <word>"` false letter matches, added hidden `opacity: 0` checkbox support, deduplicated `<label>`/`<input>` pairs so checkboxes are never double-toggled/unchecked, and added positional (`A=0, B=1...`) fallback.
+  - **Force Option (Opt-In with Disclaimer):** Optional Force AI Commitment + Scored DOM Disambiguation + optional Hard Fallback.
+- **🎨 Looper Pill Theme & Stealth + Adaptive Stealth Contrast:**
+  - Dedicated **🔁 Looper** settings tab (`options.html`) with **Looper Pill Theme & Stealth Ghost Mode** (match Answer Pop-up, Atelier Sand, or custom palette) plus full JSON backup/restore support.
+  - **Adaptive Stealth Contrast & Opt-In Usage Sharing:** Stealth Mode answer overlays automatically adapt text/controls to light or dark page backgrounds, and an off-by-default **Share anonymous usage** toggle is available in the popup.
+
+---
+
+### 🚀 Homework Solver v1.6.2 — Prior Stable Release
 
 A high-speed, unobtrusive screen-snipping browser assistant for students, developers, and test-takers powered by Groq LPU vision inference (`qwen/qwen3.8-27b`).
 

@@ -4751,8 +4751,8 @@ function checkUpdateAndConfigNotifications() {
         chrome.storage.local.remove(["hs_just_updated"]);
         setTimeout(() => {
           showGitHubNotificationToast({
-            title: `⚡ Homework Solver v${ver} Active`,
-            message: "Temperature set to 0 for 100% deterministic solutions. 'Detailed' mode upgraded to 💻 Code Only mode!",
+            title: `⚡ Homework Solver v${ver} (Beta) Active`,
+            message: "MCQ Looper (Beta) added via Alt+L with two-step Submit ➔ Next flow, Fullscreen scaling, and Adaptive Stealth!",
             status: "update"
           });
         }, 800);

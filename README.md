@@ -16,7 +16,15 @@ on you, not me.
 
 > **Homework Solver** is a high-speed, unobtrusive screen-snipping browser assistant engineered for students, engineers, and competitive test-takers. Snip any question or diagram directly off your screen with `Alt+C` and receive instant, streaming visual solutions powered by Groq's high-throughput LPU inference (`qwen/qwen3.8-27b`).
 
+> 🧪 **v1.7.0 Beta Notice:** The new **MCQ Looper (`Alt+L`)** automation feature is currently in **Beta** while standard `Alt+C` snipping and `Alt+D` workflows remain stable and isolated. Please report any bugs at [GitHub Issues](https://github.com/ypatil2006-coder/No-cheating-only-on-Browser/issues).
+
 ---
+
+- **🔁 MCQ Looper (Beta — `Alt+L`):** Isolated loop workflow (`looper.js`) with an on-page floating pill controller (`#hs-looper-pill`) supporting **Hands-Free** (auto-advance) and **Semi-Auto** (solve on Next/hotkey) modes without affecting standard `Alt+C` snipping.
+  - **Two-Step `Submit ➔ Next` & Smart Auto Flow:** Supports single-step (`Next` or `Submit`), explicit two-step (`Select ➔ Submit ➔ Wait ➔ Next`), and Smart Auto chaining, while blocking destructive exits (`Finish Test`, `End Exam`, `Turn In`, `Reset`).
+  - **Flexible Capture & Token Saver Options:** Choose **Full Visible Viewport** (with optional Fullscreen max-width scaling & JPEG quality `0.40–0.90` slider) or **Locked Snip Region** (native quality), plus **DOM Text First + Vision Fallback**.
+  - **HTTP 429 Cooldown Persistence & Auto-Wait:** Persists rate-limit cooldowns across reloads, paces requests by healthy Groq key count, and auto-resumes after countdowns.
+  - **Force Option (Opt-In) & Pill Theme / Stealth:** Optional Force AI Commitment + Scored DOM Disambiguation + Hard Fallback under an explicit opt-in disclaimer, plus independent Pill Theme & Stealth Ghost Mode.
 
 - **🔍 Inline Step-by-Step Derivations:** Click `🔍 Explain Step-by-Step` directly on MCQ or Short answers to deep-dive into complete mathematical derivations without re-snipping the question.
 - **⚡ Display-Synced Streaming (requestAnimationFrame):** Renders high-speed (300+ token/s) Groq inference with 60Hz/120Hz V-Sync throttling, completely preventing DOM micro-stutters and layout thrashing.
@@ -57,6 +65,7 @@ on you, not me.
 | :--- | :--- |
 | <kbd>Alt</kbd> + <kbd>C</kbd> | Activate drag-and-crop snipping tool on any active tab |
 | <kbd>Alt</kbd> + <kbd>D</kbd> | Close active answer overlay and floating widget |
+| <kbd>Alt</kbd> + <kbd>L</kbd> | Start or stop MCQ Looper (Beta) on the active quiz tab |
 | <kbd>Right-Click</kbd> | Cancel snipping mode immediately |
 | <kbd>Esc</kbd> | Cancel snipping mode or close overlay |
 
@@ -102,6 +111,9 @@ homework-extension/
 ├── usage-config.js     # URL of the owner's usage server
 ├── usage-server/       # Small self-hosted counting service
 ├── content.js          # Injected script: Snipping tool, RAF throttler, Acrylic Sand UI
+├── looper.js           # Isolated MCQ Looper (Beta) automation & rate-limit controller
+├── themes.js           # Theme presets & CSS variable resolver
+├── updater.js          # Release checker & 1-click JSON backup/restore
 ├── popup.html          # Lightweight quick-action toolbar popup
 ├── popup.js            # Subject persona & answer style quick switcher
 ├── options.html        # Comprehensive settings dashboard & live cursor previewer
