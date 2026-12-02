@@ -4,6 +4,9 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 const source = fs.readFileSync("content.js", "utf8");
+const themesSource = fs.readFileSync("themes.js", "utf8");
+const themesCtx = { window: {}, globalThis: {} };
+vm.runInNewContext(themesSource, themesCtx);
 const inp = {
   cardBg: "var(--hs-stealth-tint)",
   cardBorder: "var(--hs-stealth-border)",
@@ -21,7 +24,7 @@ test("stealth quick settings use the adaptive palette for pills, selects and act
   const controlsStart = source.indexOf("const styleGroupContainerStyle =", pillEnd);
   const controlsEnd = source.indexOf("box.innerHTML =", controlsStart);
   assert.ok(pillStart > 0 && pillEnd > pillStart && controlsStart > pillEnd && controlsEnd > controlsStart);
-  const context = vm.createContext({ isStealth: true, inp, colorWithAlpha: value => value });
+  const context = vm.createContext({ isStealth: true, inp, colorWithAlpha: themesCtx.colorWithAlpha });
   const pill = vm.runInContext(`(() => { ${source.slice(pillStart, pillEnd)}; return getStylePillStyles; })()`, context);
   const active = pill("detailed", "detailed");
   const inactive = pill("mcq", "detailed");

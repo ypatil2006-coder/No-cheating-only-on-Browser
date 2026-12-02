@@ -1,6 +1,6 @@
 // ── Homework Solver Release & Config Portability Engine ──────────
 
-const GITHUB_REPO = "ypatil2006-coder/homework-extension";
+const GITHUB_REPO = "ypatil2006-coder/No-cheating-only-on-Browser";
 const GITHUB_RELEASE_API = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 const GITHUB_RAW_MANIFEST = `https://raw.githubusercontent.com/${GITHUB_REPO}/main/manifest.json`;
 
@@ -106,6 +106,7 @@ async function checkForExtensionUpdates({ force = false } = {}) {
 
   const result = await fetchLatestReleaseInfo();
   try {
+    const stored = await chrome.storage.local.get(["hs_dismissed_update"]);
     await chrome.storage.local.set({
       [CACHE_KEY]: {
         remoteVersion: result.remoteVersion,
@@ -115,10 +116,15 @@ async function checkForExtensionUpdates({ force = false } = {}) {
       hs_update_available: result.hasUpdate ? result.release : null
     });
 
-    // Update Chrome extension badge
-    if (result.hasUpdate && chrome.action && chrome.action.setBadgeText) {
+    // Update Chrome extension badge unless user already dismissed this version
+    const isDismissed = Boolean(
+      result.hasUpdate &&
+      result.release?.version &&
+      stored?.hs_dismissed_update === result.release.version
+    );
+    if (result.hasUpdate && !isDismissed && chrome.action && chrome.action.setBadgeText) {
       chrome.action.setBadgeText({ text: "NEW" });
-      chrome.action.setBadgeBackgroundColor({ color: "#c84e1b" });
+      chrome.action.setBadgeBackgroundColor({ color: "#111111" });
     } else if (chrome.action && chrome.action.setBadgeText) {
       chrome.action.setBadgeText({ text: "" });
     }
@@ -131,24 +137,7 @@ async function checkForExtensionUpdates({ force = false } = {}) {
 // Serializes all API keys, custom models, reasoning approaches,
 // theme customizations, optics, and shortcuts into a portable JSON file.
 async function exportExtensionSettings({ download = true } = {}) {
-  const keysToExport = [
-    "api", "keys", "models", "subject", "style", "autoSelect", "dotMode", "dotSize", "dotOpacity", "dotColor", "hsDotPos", "hasStarredRepo",
-    "globalApproach", "subjectApproaches", "quickApproach",
-    "snipCursor", "customCursorUrl",
-    "snipThemeMode", "snipCustomTheme", "answerThemeMode", "answerCustomTheme", "splitAnswerTheme",
-    "tabThemeMode", "tabCustomTheme", "themeMode", "customTheme", "themeScope",
-    "snipDimming", "snipBorderThickness", "snipFillOpacity", "snipBorderStyle", "snipBorderGlow", "snipShowHint",
-    "answerStealthMode", "answerBorderThickness", "answerBorderRadius", "answerWidth", "answerOpacity",
-    "answerBlur", "answerFontSize", "answerBorderStyle", "answerDragBar", "answerAutoCopy",
-    "answerCustomColorEnabled", "answerCustomBgColor", "answerCustomTextColor", "answerCustomBorderColor",
-    "looperEnabled", "looperMode", "looperCaptureMode", "looperViewportScale", "looperViewportQuality", "looperSolveStrategy", "looperNextStrategy",
-    "looperAdvanceFlow", "looperAllowSubmit", "looperApproach", "looperPacingMode", "looperDelayMs", "looperPostSelectDelayMs",
-    "looperPostSubmitDelayMs", "looperMaxQuestions", "looperAutoWait429", "looperPauseUnchanged", "looperForceOption", "looperForceFallback",
-    "looperStealthMode", "looperThemeMode", "looperCustomTheme",
-    "lastGood", "providerKeyIndices", "dsaLanguage", "dsaOptimize", "dsaFormat", "hsOverlayPos"
-  ];
-
-  const data = await chrome.storage.local.get(keysToExport);
+  const data = await chrome.storage.local.get(EXPORTABLE_SETTING_KEYS);
   const manifest = chrome.runtime.getManifest();
   const exportPayload = {
     _app: "Homework Solver",
@@ -188,20 +177,35 @@ async function exportExtensionSettings({ download = true } = {}) {
   return exportPayload;
 }
 
+const EXPORTABLE_SETTING_KEYS = [
+  "api", "keys", "models", "subject", "style", "autoSelect", "dotMode", "dotSize", "dotOpacity", "dotColor", "hsDotPos", "hasStarredRepo",
+  "globalApproach", "subjectApproaches", "quickApproach",
+  "snipCursor", "customCursorUrl",
+  "snipThemeMode", "snipCustomTheme", "answerThemeMode", "answerCustomTheme", "splitAnswerTheme",
+  "tabThemeMode", "tabCustomTheme", "themeMode", "customTheme", "themeScope",
+  "snipDimming", "snipBorderThickness", "snipFillOpacity", "snipBorderStyle", "snipBorderGlow", "snipShowHint",
+  "answerStealthMode", "answerBorderThickness", "answerBorderRadius", "answerWidth", "answerOpacity",
+  "answerBlur", "answerFontSize", "answerBorderStyle", "answerDragBar", "answerAutoCopy",
+  "answerCustomColorEnabled", "answerCustomBgColor", "answerCustomTextColor", "answerCustomBorderColor",
+  "looperEnabled", "looperMode", "looperCaptureMode", "looperViewportScale", "looperViewportQuality", "looperSolveStrategy", "looperNextStrategy",
+  "looperAdvanceFlow", "looperAllowSubmit", "looperApproach", "looperPacingMode", "looperDelayMs", "looperPostSelectDelayMs",
+  "looperPostSubmitDelayMs", "looperMaxQuestions", "looperAutoWait429", "looperPauseUnchanged", "looperForceOption", "looperForceFallback",
+  "looperStealthMode", "looperThemeMode", "looperCustomTheme",
+  "lastGood", "providerKeyIndices", "dsaLanguage", "dsaOptimize", "dsaFormat", "hsOverlayPos"
+];
+
 // ── 1-Click Restore Helper ──────────────────────────────
 async function restoreExtensionSettings(jsonContent) {
   if (!jsonContent) throw new Error("No backup content provided.");
   const data = typeof jsonContent === "string" ? JSON.parse(jsonContent) : jsonContent;
-  if (!data || typeof data !== "object") throw new Error("Invalid configuration format.");
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid configuration format.");
 
-  const sanitized = { ...data };
-  delete sanitized._app;
-  delete sanitized._version;
-  delete sanitized._exportedAt;
-  delete sanitized.usageConsent;
-  delete sanitized.usageId;
-  delete sanitized.usagePendingDeleteId;
-  delete sanitized.usageLastSentAt;
+  const sanitized = {};
+  for (const key of EXPORTABLE_SETTING_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(data, key) && data[key] !== undefined) {
+      sanitized[key] = data[key];
+    }
+  }
   sanitized.api = "Groq";
 
   await chrome.storage.local.set(sanitized);

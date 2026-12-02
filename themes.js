@@ -8,91 +8,92 @@
  * and fuzzy glows. Clean, solid, opaque surfaces with high-contrast typography.
  */
 
-const HS_THEMES = {
+var HS_THEMES = (typeof globalThis !== "undefined" && globalThis.HS_THEMES) || {
   "default": {
     id: "default",
-    name: "Atelier Sand",
-    italianMood: "Classico • Crema e Terracotta",
-    subtitle: "Warm Roasted Terracotta & Acrylic Sand (Default)",
-    type: "light",
-    swatches: ["#f8f3ec", "#ede3d4", "#9b5329", "#26160d"],
-    silkGradient: "linear-gradient(90deg, #ede3d4 0%, #d8c2aa 35%, #9b5329 70%, #26160d 100%)",
+    name: "Pure Monochrome",
+    italianMood: "Essenziale • Nero e Bianco",
+    subtitle: "Pitch Black Surface & Crisp White Buttons (Default)",
+    type: "dark",
+    swatches: ["#000000", "#141414", "#e4e4e7", "#ffffff"],
+    silkGradient: "linear-gradient(90deg, #000000 0%, #27272a 35%, #a1a1aa 70%, #ffffff 100%)",
     inpage: {
-      snipOverlayBg: "rgba(0, 0, 0, 0.12)",
-      snipBorder: "#9b5329",
-      snipSelectionBg: "rgba(155, 83, 41, 0.12)",
+      snipOverlayBg: "rgba(0, 0, 0, 0.45)",
+      snipBorder: "#ffffff",
+      snipSelectionBg: "rgba(255, 255, 255, 0.08)",
       snipBoxShadow: "none",
-      snipHintBg: "rgba(255, 252, 248, 0.98)",
-      snipHintBorder: "rgba(184, 158, 134, 0.65)",
-      snipHintShadow: "0 4px 14px rgba(92, 65, 43, 0.15)",
-      snipHintText: "#26160d",
+      snipHintBg: "#000000",
+      snipHintBorder: "rgba(255, 255, 255, 0.25)",
+      snipHintShadow: "none",
+      snipHintText: "#ffffff",
       
-      overlayBg: "rgba(252, 248, 242, 0.98)",
-      overlayBorder: "rgba(184, 158, 134, 0.5)",
-      overlayShadow: "0 8px 24px rgba(92, 65, 43, 0.12)",
-      overlayTextPrimary: "#1f120a",
-      overlayTextSecondary: "#4f382a",
-      overlayTextMuted: "#7a6250",
+      overlayBg: "#000000",
+      overlayBorder: "rgba(255, 255, 255, 0.22)",
+      overlayShadow: "none",
+      overlayTextPrimary: "#ffffff",
+      overlayTextSecondary: "#d4d4d8",
+      overlayTextMuted: "#a1a1aa",
       
-      cardBg: "rgba(238, 229, 218, 0.85)",
-      cardBorder: "#9b5329",
-      cardLabel: "#83421d",
-      cardValue: "#1f120a",
+      cardBg: "#111111",
+      cardBorder: "rgba(255, 255, 255, 0.3)",
+      cardLabel: "#ffffff",
+      cardValue: "#ffffff",
       
-      spinnerColor: "#9b5329",
+      spinnerColor: "#ffffff",
       buttonBg: "#ffffff",
-      buttonBorder: "rgba(184, 158, 134, 0.6)",
-      buttonText: "#83421d",
-      buttonHoverBg: "#f8f3ec",
-      buttonHoverBorder: "#9b5329",
-      buttonHoverText: "#5c2a0f",
+      buttonBorder: "#ffffff",
+      buttonText: "#000000",
+      buttonHoverBg: "#e4e4e7",
+      buttonHoverBorder: "#ffffff",
+      buttonHoverText: "#000000",
       
-      badgeSuccess: "#1d6638",
-      badgeWarning: "#b45309",
-      copySuccess: "#1d6638"
+      badgeSuccess: "#6ee7b7",
+      badgeWarning: "#fbbf24",
+      copySuccess: "#6ee7b7"
     },
     vars: {
-      "--sand-bg-start": "#f8f3ec",
-      "--sand-bg-mid": "#ede3d4",
-      "--sand-bg-end": "#e3d4c0",
-      "--glass-surface": "rgba(255, 252, 248, 0.98)",
-      "--glass-surface-subtle": "rgba(246, 240, 230, 0.94)",
-      "--glass-border": "rgba(184, 158, 134, 0.35)",
-      "--glass-border-subtle": "rgba(184, 158, 134, 0.22)",
-      "--glass-shadow": "0 4px 18px rgba(0, 0, 0, 0.05)",
+      "--sand-bg-start": "#000000",
+      "--sand-bg-mid": "#000000",
+      "--sand-bg-end": "#000000",
+      "--glass-surface": "#0a0a0a",
+      "--glass-surface-subtle": "#141414",
+      "--glass-border": "rgba(255, 255, 255, 0.16)",
+      "--glass-border-subtle": "rgba(255, 255, 255, 0.1)",
+      "--glass-shadow": "none",
+      "--glass-blur": "none",
       "--glass-inset": "none",
-      "--text-primary": "#26160d",
-      "--text-secondary": "#523c2e",
-      "--text-muted": "#7e6754",
-      "--text-faint": "#a38e7e",
-      "--primary": "#9b5329",
-      "--primary-hover": "#83421d",
+      "--text-primary": "#ffffff",
+      "--text-secondary": "#d4d4d8",
+      "--text-muted": "#a1a1aa",
+      "--text-faint": "#8a8a8a",
+      "--primary": "#ffffff",
+      "--primary-hover": "#e4e4e7",
       "--primary-glow": "transparent",
-      "--groq-pill-bg": "rgba(205, 82, 30, 0.1)",
-      "--groq-pill-text": "#9e3d17",
-      "--groq-pill-border": "rgba(205, 82, 30, 0.28)",
-      "--input-bg": "#ffffff",
-      "--input-text": "#26160d",
-      "--input-border": "rgba(184, 158, 134, 0.45)",
-      "--input-placeholder": "#a38e7e",
-      "--btn-sec-bg": "rgba(255, 255, 255, 0.9)",
-      "--btn-sec-text": "#473224",
-      "--btn-sec-border": "rgba(184, 158, 134, 0.5)",
-      "--btn-sec-hover": "#ffffff",
-      "--card-bg-hover": "rgba(255, 255, 255, 0.9)",
-      "--save-bar-bg": "rgba(247, 241, 233, 0.98)",
-      "--save-bar-border": "rgba(184, 158, 134, 0.35)",
-      "--kbd-bg": "#ffffff",
-      "--kbd-text": "#9b5329",
-      "--kbd-border": "rgba(184, 158, 134, 0.5)",
-      "--tab-active-bg": "rgba(255, 255, 255, 0.96)",
-      "--tab-active-text": "#9b5329",
-      "--tab-active-border": "rgba(184, 158, 134, 0.45)",
-      "--theme-active-wash": "rgba(155, 83, 41, 0.08)",
-      "--popup-btn-grad": "linear-gradient(135deg, #a45a2a 0%, #87431b 100%)",
-      "--popup-btn-hover": "linear-gradient(135deg, #b3632e 0%, #94491d 100%)",
-      "--popup-btn-text": "#ffffff",
-      "--color-scheme": "light"
+      "--groq-pill-bg": "rgba(255, 255, 255, 0.08)",
+      "--groq-pill-text": "#ffffff",
+      "--groq-pill-border": "rgba(255, 255, 255, 0.22)",
+      "--input-bg": "#0a0a0a",
+      "--input-text": "#ffffff",
+      "--input-border": "rgba(255, 255, 255, 0.2)",
+      "--input-placeholder": "#a1a1aa",
+      "--btn-sec-bg": "#121212",
+      "--btn-sec-text": "#ffffff",
+      "--btn-sec-border": "rgba(255, 255, 255, 0.24)",
+      "--btn-sec-hover": "#1e1e1e",
+      "--card-bg-hover": "#161616",
+      "--save-bar-bg": "#000000",
+      "--save-bar-border": "rgba(255, 255, 255, 0.16)",
+      "--kbd-bg": "#141414",
+      "--kbd-text": "#ffffff",
+      "--kbd-border": "rgba(255, 255, 255, 0.24)",
+      "--tab-active-bg": "#ffffff",
+      "--tab-active-text": "#000000",
+      "--tab-active-border": "#ffffff",
+      "--theme-active-wash": "rgba(255, 255, 255, 0.08)",
+      "--popup-btn-grad": "#ffffff",
+      "--popup-btn-hover": "#e4e4e7",
+      "--popup-btn-text": "#000000",
+      "--color-scheme": "dark"
     }
   },
 
@@ -151,13 +152,14 @@ const HS_THEMES = {
       "--primary": "#d4a373",
       "--primary-hover": "#e2b88f",
       "--primary-glow": "transparent",
+    "--glass-blur": "blur(8px)",
       "--groq-pill-bg": "rgba(212, 163, 115, 0.12)",
       "--groq-pill-text": "#d4a373",
       "--groq-pill-border": "rgba(212, 163, 115, 0.3)",
       "--input-bg": "rgba(38, 31, 26, 0.95)",
       "--input-text": "#ffffff",
       "--input-border": "rgba(212, 163, 115, 0.35)",
-      "--input-placeholder": "#8a7c6f",
+      "--input-placeholder": "#9e8e7e",
       "--btn-sec-bg": "rgba(50, 41, 35, 0.85)",
       "--btn-sec-text": "#fcf8f2",
       "--btn-sec-border": "rgba(212, 163, 115, 0.3)",
@@ -234,13 +236,14 @@ const HS_THEMES = {
       "--primary": "#cba6f7",
       "--primary-hover": "#b4befe",
       "--primary-glow": "transparent",
+    "--glass-blur": "blur(8px)",
       "--groq-pill-bg": "rgba(250, 179, 135, 0.12)",
       "--groq-pill-text": "#fab387",
       "--groq-pill-border": "rgba(250, 179, 135, 0.3)",
       "--input-bg": "rgba(24, 24, 37, 0.92)",
       "--input-text": "#cdd6f4",
       "--input-border": "rgba(69, 71, 90, 0.65)",
-      "--input-placeholder": "#6c7086",
+      "--input-placeholder": "#8d93ad",
       "--btn-sec-bg": "rgba(49, 50, 68, 0.8)",
       "--btn-sec-text": "#cdd6f4",
       "--btn-sec-border": "rgba(203, 166, 247, 0.3)",
@@ -317,13 +320,14 @@ const HS_THEMES = {
       "--primary": "#8839ef",
       "--primary-hover": "#7287fd",
       "--primary-glow": "transparent",
+    "--glass-blur": "blur(8px)",
       "--groq-pill-bg": "rgba(136, 57, 239, 0.1)",
       "--groq-pill-text": "#7025d4",
       "--groq-pill-border": "rgba(136, 57, 239, 0.28)",
       "--input-bg": "#ffffff",
       "--input-text": "#1e2030",
       "--input-border": "rgba(180, 185, 200, 0.6)",
-      "--input-placeholder": "#8c8fa1",
+      "--input-placeholder": "#646782",
       "--btn-sec-bg": "#ffffff",
       "--btn-sec-text": "#2a2c3d",
       "--btn-sec-border": "rgba(180, 185, 200, 0.6)",
@@ -373,7 +377,7 @@ const HS_THEMES = {
       cardLabel: "#bb9af7",
       cardValue: "#ffffff",
       spinnerColor: "#7aa2f7",
-      buttonBg: "rgba(65, 72, 104, 0.8)",
+      buttonBg: "rgba(45, 50, 75, 0.9)",
       buttonBorder: "rgba(122, 162, 247, 0.45)",
       buttonText: "#7aa2f7",
       buttonHoverBg: "rgba(122, 162, 247, 0.2)",
@@ -400,13 +404,14 @@ const HS_THEMES = {
       "--primary": "#7aa2f7",
       "--primary-hover": "#bb9af7",
       "--primary-glow": "transparent",
+    "--glass-blur": "blur(8px)",
       "--groq-pill-bg": "rgba(247, 118, 142, 0.12)",
       "--groq-pill-text": "#f7768e",
       "--groq-pill-border": "rgba(247, 118, 142, 0.3)",
       "--input-bg": "rgba(36, 40, 59, 0.92)",
       "--input-text": "#c0caf5",
       "--input-border": "rgba(65, 72, 104, 0.65)",
-      "--input-placeholder": "#565f89",
+      "--input-placeholder": "#8a94bf",
       "--btn-sec-bg": "rgba(45, 50, 75, 0.85)",
       "--btn-sec-text": "#c0caf5",
       "--btn-sec-border": "rgba(122, 162, 247, 0.35)",
@@ -458,7 +463,7 @@ const HS_THEMES = {
       spinnerColor: "#bd93f9",
       buttonBg: "rgba(68, 71, 90, 0.9)",
       buttonBorder: "rgba(189, 147, 249, 0.45)",
-      buttonText: "#bd93f9",
+      buttonText: "#d2b4ff",
       buttonHoverBg: "rgba(189, 147, 249, 0.2)",
       buttonHoverBorder: "#bd93f9",
       buttonHoverText: "#8be9fd",
@@ -483,13 +488,14 @@ const HS_THEMES = {
       "--primary": "#bd93f9",
       "--primary-hover": "#ff79c6",
       "--primary-glow": "transparent",
+    "--glass-blur": "blur(8px)",
       "--groq-pill-bg": "rgba(255, 121, 198, 0.12)",
       "--groq-pill-text": "#ff79c6",
       "--groq-pill-border": "rgba(255, 121, 198, 0.3)",
       "--input-bg": "rgba(68, 71, 90, 0.9)",
       "--input-text": "#f8f8f2",
       "--input-border": "rgba(98, 114, 164, 0.6)",
-      "--input-placeholder": "#6272a4",
+      "--input-placeholder": "#aeb8da",
       "--btn-sec-bg": "rgba(68, 71, 90, 0.85)",
       "--btn-sec-text": "#f8f8f2",
       "--btn-sec-border": "rgba(189, 147, 249, 0.35)",
@@ -501,7 +507,7 @@ const HS_THEMES = {
       "--kbd-text": "#bd93f9",
       "--kbd-border": "rgba(189, 147, 249, 0.4)",
       "--tab-active-bg": "rgba(68, 71, 90, 0.92)",
-      "--tab-active-text": "#bd93f9",
+      "--tab-active-text": "#d2b4ff",
       "--tab-active-border": "rgba(189, 147, 249, 0.45)",
       "--theme-active-wash": "rgba(189, 147, 249, 0.12)",
       "--popup-btn-grad": "linear-gradient(135deg, #bd93f9 0%, #ff79c6 100%)",
@@ -566,13 +572,14 @@ const HS_THEMES = {
       "--primary": "#88c0d0",
       "--primary-hover": "#81a1c1",
       "--primary-glow": "transparent",
+    "--glass-blur": "blur(8px)",
       "--groq-pill-bg": "rgba(136, 192, 208, 0.12)",
       "--groq-pill-text": "#88c0d0",
       "--groq-pill-border": "rgba(136, 192, 208, 0.3)",
       "--input-bg": "rgba(59, 66, 82, 0.92)",
       "--input-text": "#eceff4",
       "--input-border": "rgba(76, 86, 106, 0.65)",
-      "--input-placeholder": "#76819a",
+      "--input-placeholder": "#a4b0ca",
       "--btn-sec-bg": "rgba(67, 76, 94, 0.85)",
       "--btn-sec-text": "#eceff4",
       "--btn-sec-border": "rgba(136, 192, 208, 0.35)",
@@ -649,13 +656,14 @@ const HS_THEMES = {
       "--primary": "#00f0ff",
       "--primary-hover": "#ffe600",
       "--primary-glow": "transparent",
+    "--glass-blur": "blur(8px)",
       "--groq-pill-bg": "rgba(255, 230, 0, 0.12)",
       "--groq-pill-text": "#ffe600",
       "--groq-pill-border": "rgba(255, 230, 0, 0.35)",
       "--input-bg": "rgba(21, 27, 40, 0.94)",
       "--input-text": "#f0f6fc",
       "--input-border": "rgba(45, 60, 92, 0.7)",
-      "--input-placeholder": "#4d5b77",
+      "--input-placeholder": "#7d92b8",
       "--btn-sec-bg": "rgba(25, 34, 52, 0.9)",
       "--btn-sec-text": "#00f0ff",
       "--btn-sec-border": "rgba(0, 240, 255, 0.4)",
@@ -732,13 +740,14 @@ const HS_THEMES = {
       "--primary": "#38bdf8",
       "--primary-hover": "#7dd3fc",
       "--primary-glow": "transparent",
+    "--glass-blur": "blur(8px)",
       "--groq-pill-bg": "rgba(56, 189, 248, 0.12)",
       "--groq-pill-text": "#38bdf8",
       "--groq-pill-border": "rgba(56, 189, 248, 0.35)",
       "--input-bg": "rgba(18, 18, 24, 0.96)",
       "--input-text": "#ffffff",
       "--input-border": "rgba(56, 189, 248, 0.3)",
-      "--input-placeholder": "#6b7280",
+      "--input-placeholder": "#848b99",
       "--btn-sec-bg": "rgba(26, 26, 34, 0.9)",
       "--btn-sec-text": "#38bdf8",
       "--btn-sec-border": "rgba(56, 189, 248, 0.35)",
@@ -815,13 +824,14 @@ const HS_THEMES = {
       "--primary": "#ebbcba",
       "--primary-hover": "#f6c177",
       "--primary-glow": "transparent",
+    "--glass-blur": "blur(8px)",
       "--groq-pill-bg": "rgba(246, 193, 119, 0.12)",
       "--groq-pill-text": "#f6c177",
       "--groq-pill-border": "rgba(246, 193, 119, 0.3)",
       "--input-bg": "rgba(38, 35, 58, 0.92)",
       "--input-text": "#e0def4",
       "--input-border": "rgba(64, 61, 82, 0.65)",
-      "--input-placeholder": "#6e6a86",
+      "--input-placeholder": "#9490b0",
       "--btn-sec-bg": "rgba(49, 45, 75, 0.85)",
       "--btn-sec-text": "#e0def4",
       "--btn-sec-border": "rgba(235, 188, 186, 0.35)",
@@ -871,7 +881,7 @@ const HS_THEMES = {
       cardLabel: "#ffd866",
       cardValue: "#ffffff",
       spinnerColor: "#ff6188",
-      buttonBg: "rgba(58, 54, 60, 0.88)",
+      buttonBg: "rgba(45, 42, 46, 0.94)",
       buttonBorder: "rgba(255, 97, 136, 0.45)",
       buttonText: "#ff6188",
       buttonHoverBg: "rgba(255, 97, 136, 0.2)",
@@ -898,13 +908,14 @@ const HS_THEMES = {
       "--primary": "#ff6188",
       "--primary-hover": "#ffd866",
       "--primary-glow": "transparent",
+    "--glass-blur": "blur(8px)",
       "--groq-pill-bg": "rgba(255, 216, 102, 0.12)",
       "--groq-pill-text": "#ffd866",
       "--groq-pill-border": "rgba(255, 216, 102, 0.35)",
       "--input-bg": "rgba(45, 42, 46, 0.94)",
       "--input-text": "#fcfcfa",
       "--input-border": "rgba(72, 70, 74, 0.7)",
-      "--input-placeholder": "#727072",
+      "--input-placeholder": "#9e9c9e",
       "--btn-sec-bg": "rgba(58, 54, 60, 0.88)",
       "--btn-sec-text": "#ff6188",
       "--btn-sec-border": "rgba(255, 97, 136, 0.4)",
@@ -954,7 +965,7 @@ const HS_THEMES = {
       cardLabel: "#fabd2f",
       cardValue: "#ffffff",
       spinnerColor: "#fe8019",
-      buttonBg: "rgba(80, 73, 69, 0.88)",
+      buttonBg: "rgba(50, 48, 47, 0.94)",
       buttonBorder: "rgba(254, 128, 25, 0.45)",
       buttonText: "#fe8019",
       buttonHoverBg: "rgba(254, 128, 25, 0.2)",
@@ -981,13 +992,14 @@ const HS_THEMES = {
       "--primary": "#fe8019",
       "--primary-hover": "#fabd2f",
       "--primary-glow": "transparent",
+    "--glass-blur": "blur(8px)",
       "--groq-pill-bg": "rgba(254, 128, 25, 0.12)",
       "--groq-pill-text": "#fe8019",
       "--groq-pill-border": "rgba(254, 128, 25, 0.35)",
       "--input-bg": "rgba(50, 48, 47, 0.94)",
       "--input-text": "#ebdbb2",
       "--input-border": "rgba(80, 73, 69, 0.7)",
-      "--input-placeholder": "#7c6f64",
+      "--input-placeholder": "#a89984",
       "--btn-sec-bg": "rgba(60, 56, 54, 0.88)",
       "--btn-sec-text": "#ebdbb2",
       "--btn-sec-border": "rgba(254, 128, 25, 0.35)",
@@ -1026,20 +1038,87 @@ function HS_applyThemeVariables(targetElement, theme) {
   for (const [prop, val] of Object.entries(theme.vars)) {
     targetElement.style.setProperty(prop, val);
   }
+  const isDark = theme.type === "dark";
+  const semantic = {
+    "--success": (theme.inpage && theme.inpage.badgeSuccess) || (isDark ? "#6ee7b7" : "#1d6638"),
+    "--warning": (theme.inpage && theme.inpage.badgeWarning) || (isDark ? "#fbbf24" : "#8f3f06"),
+    "--danger": isDark ? "#fca5a5" : "#9e3d17",
+    "--star-fg": isDark ? "#fcd34d" : "#773307",
+    "--star-bg": isDark
+      ? "rgba(251, 191, 36, 0.14)"
+      : "linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(200, 78, 27, 0.1) 100%)",
+    "--star-border": isDark ? "rgba(251, 191, 36, 0.38)" : "rgba(245, 158, 11, 0.4)",
+    "--star-btn-grad": "linear-gradient(135deg, #a34707, #843204)",
+    "--star-btn-hover": "linear-gradient(135deg, #b45309, #92400e)",
+    "--star-btn-text": "#ffffff",
+    "--badge-amber-bg": isDark ? "rgba(251, 191, 36, 0.16)" : "rgba(180, 83, 9, 0.14)",
+    "--badge-amber-fg": isDark ? "#fcd34d" : "#852e0d",
+    "--badge-amber-border": isDark ? "rgba(251, 191, 36, 0.35)" : "rgba(180, 83, 9, 0.35)",
+    "--badge-slate-bg": isDark ? "rgba(148, 163, 184, 0.16)" : "rgba(100, 116, 139, 0.15)",
+    "--badge-slate-fg": isDark ? "#cbd5e1" : "#334155",
+    "--badge-slate-border": isDark ? "rgba(148, 163, 184, 0.35)" : "rgba(100, 116, 139, 0.3)",
+    "--badge-purple-bg": isDark ? "rgba(167, 139, 250, 0.18)" : "rgba(139, 92, 246, 0.15)",
+    "--badge-purple-fg": isDark ? "#ddd6fe" : "#53239a",
+    "--badge-purple-border": isDark ? "rgba(167, 139, 250, 0.38)" : "rgba(139, 92, 246, 0.3)",
+    "--notice-info-bg": theme.vars["--primary"] ? colorWithAlpha(theme.vars["--primary"], isDark ? 0.12 : 0.06) : (isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.06)"),
+    "--notice-success-bg": isDark ? "rgba(74, 222, 128, 0.12)" : "rgba(22, 101, 52, 0.08)"
+  };
+  for (const [prop, val] of Object.entries(semantic)) {
+    targetElement.style.setProperty(prop, val);
+  }
   if (theme.vars["--color-scheme"]) {
     targetElement.style.colorScheme = theme.vars["--color-scheme"];
   }
 }
 
+function colorWithAlpha(colorStr, alpha) {
+  if (alpha <= 0) return "transparent";
+  if (!colorStr) return `rgba(0, 0, 0, ${alpha})`;
+  colorStr = colorStr.trim();
+  if (colorStr.startsWith("#")) {
+    let hex = colorStr.slice(1);
+    if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
+    const r = parseInt(hex.slice(0, 2), 16) || 0;
+    const g = parseInt(hex.slice(2, 4), 16) || 0;
+    const b = parseInt(hex.slice(4, 6), 16) || 0;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+  if (colorStr.startsWith("rgb")) {
+    const parts = colorStr.match(/[\d.]+/g);
+    if (parts && parts.length >= 3) {
+      return `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, ${alpha})`;
+    }
+  }
+  return colorStr;
+}
+
+function normalizeHexColor(c) {
+  if (!c || typeof c !== "string") return "#1e293b";
+  let str = c.trim();
+  if (!str.startsWith("#")) {
+    str = `#${str}`;
+  }
+  if (/^#[0-9a-fA-F]{3}$/i.test(str)) {
+    str = `#${str[1]}${str[1]}${str[2]}${str[2]}${str[3]}${str[3]}`;
+  }
+  return /^#[0-9a-fA-F]{6}$/i.test(str) ? str.toLowerCase() : "#1e293b";
+}
+
 if (typeof window !== "undefined") {
+  window.__hsThemesLoaded = true;
   window.HS_THEMES = HS_THEMES;
   window.HS_getTheme = HS_getTheme;
   window.HS_resolveActiveTheme = HS_resolveActiveTheme;
   window.HS_applyThemeVariables = HS_applyThemeVariables;
+  window.colorWithAlpha = colorWithAlpha;
+  window.normalizeHexColor = normalizeHexColor;
 }
 if (typeof globalThis !== "undefined") {
+  globalThis.__hsThemesLoaded = true;
   globalThis.HS_THEMES = HS_THEMES;
   globalThis.HS_getTheme = HS_getTheme;
   globalThis.HS_resolveActiveTheme = HS_resolveActiveTheme;
   globalThis.HS_applyThemeVariables = HS_applyThemeVariables;
+  globalThis.colorWithAlpha = colorWithAlpha;
+  globalThis.normalizeHexColor = normalizeHexColor;
 }

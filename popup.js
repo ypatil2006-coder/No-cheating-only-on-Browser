@@ -1,24 +1,12 @@
-const DEFAULT_GROQ_KEYS = "";
-
-// Ensure default Groq keys exist in storage
-function initDefaults() {
-  chrome.storage.local.get(["keys", "api"], (data) => {
-    const keys = data.keys || {};
-    if (!keys.Groq && DEFAULT_GROQ_KEYS) {
-      keys.Groq = DEFAULT_GROQ_KEYS;
-      chrome.storage.local.set({ keys, api: "Groq" });
-    }
-  });
-}
-
 // Load and restore quick toggles
 function loadSettings() {
-  chrome.storage.local.get(["style", "subject", "autoSelect", "quickApproach", "usageConsent", "looperEnabled"], (data) => {
+  chrome.storage.local.get([
+    "style", "subject", "autoSelect", "quickApproach", "looperEnabled"
+  ], (data) => {
     const savedSubject = data.subject === "logical-reasoning" ? "aptitude-reasoning" : (data.subject || "auto");
     document.getElementById("subjectSelect").value = savedSubject;
-    document.getElementById("styleSelect").value = data.style || "detailed";
+    document.getElementById("styleSelect").value = data.style || "mcq";
     document.getElementById("autoSelectCb").checked = !!data.autoSelect;
-    document.getElementById("usageConsentCb").checked = data.usageConsent === true;
     const approachEl = document.getElementById("approachSelect");
     if (approachEl) approachEl.value = data.quickApproach || "global";
     const looperBtn = document.getElementById("looperBtn");
@@ -29,117 +17,71 @@ function loadSettings() {
 }
 
 // Auto-save changes immediately when toggles change
-function saveQuickSettings() {
+function saveQuickSettings(callback) {
   const subject = document.getElementById("subjectSelect").value;
   const style = document.getElementById("styleSelect").value;
   const autoSelect = document.getElementById("autoSelectCb").checked;
   const approachEl = document.getElementById("approachSelect");
   const quickApproach = approachEl ? approachEl.value : "global";
-  chrome.storage.local.set({ subject, style, autoSelect, quickApproach, api: "Groq" });
+  const payload = { subject, style, autoSelect, quickApproach, api: "Groq" };
+  let called = false;
+  const done = () => {
+    if (!called) {
+      called = true;
+      if (typeof callback === "function") callback();
+    }
+  };
+  try {
+    const res = chrome.storage.local.set(payload, done);
+    if (chrome.storage.local.set.length < 2 && res && typeof res.then === "function") {
+      res.then(done, done);
+    } else if (chrome.storage.local.set.length < 2) {
+      done();
+    }
+  } catch (e) {
+    done();
+  }
 }
 
 document.getElementById("subjectSelect").addEventListener("change", saveQuickSettings);
 document.getElementById("approachSelect").addEventListener("change", saveQuickSettings);
 document.getElementById("styleSelect").addEventListener("change", saveQuickSettings);
 document.getElementById("autoSelectCb").addEventListener("change", saveQuickSettings);
-document.getElementById("usageConsentCb").addEventListener("change", (event) => {
-  const checkbox = event.target;
-  const enabled = checkbox.checked;
-  chrome.runtime.sendMessage({ action: "setUsageConsent", enabled }, (response) => {
-    if (chrome.runtime.lastError || !response?.ok) {
-      checkbox.checked = !enabled;
-      alert("Could not save usage preference. Please try again.");
+
+function triggerPopupTabAction(tabAction) {
+  let closed = false;
+  const doClose = () => {
+    if (!closed) {
+      closed = true;
+      try { window.close(); } catch (e) {}
     }
-  });
-});
-
-// Start Snipping directly from popup
-document.getElementById("snipBtn").addEventListener("click", () => {
-  saveQuickSettings();
-  chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-    if (tabs && tabs[0]) {
-      const tabId = tabs[0].id;
-      let closed = false;
-      const doClose = () => {
-        if (!closed) {
-          closed = true;
-          try { window.close(); } catch (e) {}
-        }
-      };
-
-      chrome.tabs.sendMessage(tabId, { action: "startSnip" }, () => {
-        if (chrome.runtime.lastError) {
-          chrome.scripting.executeScript({
-            target: { tabId },
-            files: ["themes.js", "content.js"]
-          }, () => {
-            if (!chrome.runtime.lastError) {
-              chrome.tabs.sendMessage(tabId, { action: "startSnip" }, () => {
-                if (chrome.runtime.lastError) {
-                  chrome.scripting.executeScript({
-                    target: { tabId },
-                    func: () => { window.dispatchEvent(new CustomEvent("hs-start-snip")); }
-                  }).catch(() => {});
-                }
-                doClose();
-              });
-            } else {
-              doClose();
-            }
-          });
-        } else {
-          doClose();
-        }
+  };
+  saveQuickSettings(() => {
+    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+      if (!tabs || !tabs[0]) {
+        doClose();
+        return;
+      }
+      chrome.runtime.sendMessage({ action: "triggerTabAction", tabAction, tabId: tabs[0].id }, () => {
+        void chrome.runtime.lastError;
+        doClose();
       });
       // Fallback timeout to close popup if browser tab message lags
       setTimeout(doClose, 800);
-    }
+    });
   });
+}
+
+// Start Snipping directly from popup
+document.getElementById("snipBtn").addEventListener("click", () => {
+  triggerPopupTabAction("startSnip");
 });
 
 // Toggle MCQ Looper directly from popup
 const looperBtnEl = document.getElementById("looperBtn");
 if (looperBtnEl) {
   looperBtnEl.addEventListener("click", () => {
-    saveQuickSettings();
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      if (tabs && tabs[0]) {
-        const tabId = tabs[0].id;
-        let closed = false;
-        const doClose = () => {
-          if (!closed) {
-            closed = true;
-            try { window.close(); } catch (e) {}
-          }
-        };
-
-        chrome.tabs.sendMessage(tabId, { action: "toggleLooper" }, () => {
-          if (chrome.runtime.lastError) {
-            chrome.scripting.executeScript({
-              target: { tabId },
-              files: ["themes.js", "content.js", "looper.js"]
-            }, () => {
-              if (!chrome.runtime.lastError) {
-                chrome.tabs.sendMessage(tabId, { action: "toggleLooper" }, () => {
-                  if (chrome.runtime.lastError) {
-                    chrome.scripting.executeScript({
-                      target: { tabId },
-                      func: () => { window.dispatchEvent(new CustomEvent("hs-toggle-looper")); }
-                    }).catch(() => {});
-                  }
-                  doClose();
-                });
-              } else {
-                doClose();
-              }
-            });
-          } else {
-            doClose();
-          }
-        });
-        setTimeout(doClose, 800);
-      }
-    });
+    triggerPopupTabAction("toggleLooper");
   });
 }
 
@@ -184,13 +126,14 @@ function loadTheme() {
 
 chrome.storage.onChanged?.addListener((changes, area) => {
   if (area === "local") {
-    chrome.storage.local.get(["tabThemeMode", "tabCustomTheme", "themeMode", "customTheme", "themeScope"], (data) => {
+    chrome.storage.local.get([
+      "tabThemeMode", "tabCustomTheme", "themeMode", "customTheme", "themeScope"
+    ], (data) => {
       applyActivePopupTheme(data || {});
     });
   }
 });
 
-initDefaults();
 loadSettings();
 loadTheme();
 
@@ -285,19 +228,45 @@ function initPopupStarFlow() {
     }
   });
 
-  starBtn.addEventListener("click", () => {
+  function openModal() {
     modal.style.display = "flex";
-  });
+    cancelBtn?.focus?.();
+  }
+
+  function closeModal() {
+    modal.style.display = "none";
+    starBtn?.focus?.();
+  }
+
+  starBtn.addEventListener("click", openModal);
 
   if (cancelBtn) {
-    cancelBtn.addEventListener("click", () => {
-      modal.style.display = "none";
-    });
+    cancelBtn.addEventListener("click", closeModal);
   }
 
   modal.addEventListener("click", (e) => {
-    if (e.target === modal) {
-      modal.style.display = "none";
+    if (e.target === modal) closeModal();
+  });
+
+  document.addEventListener?.("keydown", (e) => {
+    if (modal.style.display !== "flex") return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeModal();
+      return;
+    }
+    if (e.key === "Tab" && cancelBtn && confirmBtn) {
+      const active = document.activeElement;
+      if (e.shiftKey && active !== cancelBtn) {
+        e.preventDefault();
+        cancelBtn.focus?.();
+      } else if (!e.shiftKey && active === confirmBtn) {
+        e.preventDefault();
+        cancelBtn.focus?.();
+      } else if (!e.shiftKey && active !== confirmBtn && active !== cancelBtn) {
+        e.preventDefault();
+        cancelBtn.focus?.();
+      }
     }
   });
 
@@ -305,7 +274,7 @@ function initPopupStarFlow() {
     confirmBtn.addEventListener("click", () => {
       modal.style.display = "none";
       chrome.storage.local.set({ pendingStarIntent: true, starRequestedAt: Date.now() }, () => {
-        chrome.tabs.create({ url: "https://github.com/ypatil2006-coder/homework-extension#autostar=1" });
+        chrome.tabs.create({ url: "https://github.com/ypatil2006-coder/No-cheating-only-on-Browser#autostar=1" });
         window.close();
       });
     });

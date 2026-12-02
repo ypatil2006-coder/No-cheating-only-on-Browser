@@ -4,91 +4,117 @@
   <meta charset="utf-8">
   <title>Homework Solver — Studio & Configurazione</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Acrylic Sand Canvas Default Tokens */
-      --sand-bg-start: #f8f3ec;
-      --sand-bg-mid: #ede3d4;
-      --sand-bg-end: #e3d4c0;
+      /* Minimal Black + White Monochrome Canvas Default Tokens (Zero Glow) */
+      --sand-bg-start: #000000;
+      --sand-bg-mid: #000000;
+      --sand-bg-end: #000000;
       
-      /* Acrylic Glass Tokens */
-      /* Matte Surface Tokens — No Glitter, No Glow */
-      --glass-surface: rgba(255, 252, 248, 0.96);
-      --glass-surface-subtle: rgba(246, 240, 230, 0.92);
-      --glass-border: rgba(184, 158, 134, 0.35);
-      --glass-border-subtle: rgba(184, 158, 134, 0.22);
-      --glass-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+      /* Flat Matte Dark Surface Tokens */
+      --glass-surface: #0a0a0a;
+      --glass-surface-subtle: #141414;
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-border-subtle: rgba(255, 255, 255, 0.1);
+      --glass-shadow: none;
       --glass-inset: none;
-      --glass-blur: blur(8px);
+      --glass-blur: none;
 
-      /* Brown Typography Palette */
-      --text-primary: #26160d;     /* Deep roasted espresso / darkest warm walnut */
-      --text-secondary: #523c2e;   /* Rich warm hazelnut brown */
-      --text-muted: #694d3c;       /* Toasted sand mocha */
-      --text-faint: #a38e7e;       /* Soft warm taupe */
+      /* High-Contrast Ink Palette */
+      --text-primary: #ffffff;
+      --text-secondary: #d4d4d8;
+      --text-muted: #a1a1aa;
+      --text-faint: #8a8a8a;
 
-      /* Warm Terracotta Bronze Accents */
-      --primary: #9b5329;          /* Rich warm bronze terracotta */
-      --primary-hover: #83421d;
+      /* Crisp White Primary Buttons & Accents */
+      --primary: #ffffff;
+      --primary-hover: #e4e4e7;
       --primary-glow: transparent;
       
-      /* Groq Amber / Paprika Badge */
-      --groq-pill-bg: rgba(205, 82, 30, 0.1);
-      --groq-pill-text: #9e3d17;
-      --groq-pill-border: rgba(205, 82, 30, 0.28);
+      /* Groq Pill Badge */
+      --groq-pill-bg: rgba(255, 255, 255, 0.08);
+      --groq-pill-text: #ffffff;
+      --groq-pill-border: rgba(255, 255, 255, 0.22);
 
       /* Form Fields & Contrast Guarantee Tokens */
-      --input-bg: #ffffff;
-      --input-text: #26160d;
-      --input-border: rgba(184, 158, 134, 0.45);
-      --input-placeholder: #a38e7e;
-      --btn-sec-bg: rgba(255, 255, 255, 0.9);
-      --btn-sec-text: #473224;
-      --btn-sec-border: rgba(184, 158, 134, 0.5);
-      --btn-sec-hover: #ffffff;
-      --card-bg-hover: rgba(255, 255, 255, 0.9);
-      --save-bar-bg: rgba(247, 241, 233, 0.98);
-      --save-bar-border: rgba(184, 158, 134, 0.35);
-      --kbd-bg: #ffffff;
-      --kbd-text: #9b5329;
-      --kbd-border: rgba(184, 158, 134, 0.5);
-      --tab-active-bg: rgba(255, 255, 255, 0.96);
-      --tab-active-text: #9b5329;
-      --tab-active-border: rgba(184, 158, 134, 0.45);
-      --theme-active-wash: rgba(155, 83, 41, 0.08);
+      --input-bg: #0a0a0a;
+      --input-text: #ffffff;
+      --input-border: rgba(255, 255, 255, 0.2);
+      --input-placeholder: #a1a1aa;
+      --btn-sec-bg: #121212;
+      --btn-sec-text: #ffffff;
+      --btn-sec-border: rgba(255, 255, 255, 0.24);
+      --btn-sec-hover: #1e1e1e;
+      --card-bg-hover: #161616;
+      --save-bar-bg: #000000;
+      --save-bar-border: rgba(255, 255, 255, 0.16);
+      --kbd-bg: #141414;
+      --kbd-text: #ffffff;
+      --kbd-border: rgba(255, 255, 255, 0.24);
+      --tab-active-bg: #ffffff;
+      --tab-active-text: #000000;
+      --tab-active-border: #ffffff;
+      --theme-active-wash: rgba(255, 255, 255, 0.08);
+      --popup-btn-grad: #ffffff;
+      --popup-btn-hover: #e4e4e7;
+      --popup-btn-text: #000000;
 
-      /* Natural Status Colors */
-      --success: #1d6638;
-      --warning: #b45309;
-      --danger: #b91c1c;
+      /* Subtle Status & Semantic Badge Colors */
+      --success: #6ee7b7;
+      --warning: #fbbf24;
+      --danger: #fca5a5;
+      --star-fg: #fcd34d;
+      --star-bg: rgba(251, 191, 36, 0.14);
+      --star-border: rgba(251, 191, 36, 0.38);
+      --star-btn-grad: linear-gradient(135deg, #a34707, #843204);
+      --star-btn-hover: linear-gradient(135deg, #b45309, #92400e);
+      --star-btn-text: #ffffff;
+      --badge-amber-bg: rgba(251, 191, 36, 0.16);
+      --badge-amber-fg: #fcd34d;
+      --badge-amber-border: rgba(251, 191, 36, 0.35);
+      --badge-slate-bg: rgba(148, 163, 184, 0.16);
+      --badge-slate-fg: #cbd5e1;
+      --badge-slate-border: rgba(148, 163, 184, 0.35);
+      --badge-purple-bg: rgba(167, 139, 250, 0.18);
+      --badge-purple-fg: #ddd6fe;
+      --badge-purple-border: rgba(167, 139, 250, 0.38);
+      --notice-info-bg: rgba(255, 255, 255, 0.08);
+      --notice-success-bg: rgba(74, 222, 128, 0.12);
+      --color-scheme: dark;
+      color-scheme: dark;
       --radius: 14px;
       --radius-sm: 9px;
 
-      /* Authentic Italian Editorial Font Stacks */
-      --font-italian: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
-      --font-display: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
-      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      /* Editorial Local Font Stacks (Zero host network latency / CSP noise) */
+      --font-italian: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+      --font-display: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
       --font-ui: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Monaco, Consolas, monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    ::selection { background: var(--theme-active-wash); color: var(--text-primary); }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
 
     html {
-      background: var(--sand-bg-mid, #ede3d4);
-      background-color: var(--sand-bg-mid, #ede3d4);
+      background: var(--sand-bg-mid, #000000);
+      background-color: var(--sand-bg-mid, #000000);
       min-height: 100%;
+      scrollbar-width: thin;
+      scrollbar-color: var(--glass-border) transparent;
     }
+    html::-webkit-scrollbar { width: 8px; height: 8px; }
+    html::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
 
     body {
       font-family: var(--font-ui);
-      background: var(--sand-bg-mid, #ede3d4);
-      background-color: var(--sand-bg-mid, #ede3d4);
+      background: var(--sand-bg-mid, #000000);
+      background-color: var(--sand-bg-mid, #000000);
       background-image: linear-gradient(160deg, var(--sand-bg-start) 0%, var(--sand-bg-mid) 50%, var(--sand-bg-end) 100%);
-      background-attachment: fixed;
       color: var(--text-primary);
       line-height: 1.55;
       padding: 32px 28px 105px;
@@ -131,8 +157,8 @@
       width: 52px;
       height: 52px;
       border-radius: 14px;
-      background: rgba(155, 83, 41, 0.12);
-      border: 1px solid rgba(155, 83, 41, 0.25);
+      background: var(--glass-surface-subtle);
+      border: 1px solid var(--glass-border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -175,14 +201,13 @@
       letter-spacing: 0.4px;
       color: var(--groq-pill-text);
       text-transform: uppercase;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     }
 
     /* 100% Width Horizontal Navigation Tabs Bar */
     .tabs-nav-bar {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       background: var(--glass-surface);
       backdrop-filter: var(--glass-blur);
@@ -213,16 +238,15 @@
     }
     .nav-tab-btn:hover {
       color: var(--text-primary);
-      background: var(--card-bg-hover, rgba(255, 255, 255, 0.6));
+      background: var(--card-bg-hover, #161616);
     }
     .nav-tab-btn:active {
       transform: scale(0.97);
     }
     .nav-tab-btn.active {
-      color: var(--tab-active-text, var(--primary));
-      background: var(--tab-active-bg, rgba(255, 255, 255, 0.95));
-      border-color: var(--tab-active-border, rgba(184, 158, 134, 0.4));
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      color: var(--tab-active-text, #000000);
+      background: var(--tab-active-bg, #ffffff);
+      border-color: var(--tab-active-border, #ffffff);
     }
     .tab-icon {
       font-size: 16px;
@@ -238,6 +262,27 @@
     }
     .tab-label {
       letter-spacing: -0.15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-beta-badge {
+      padding: 1px 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      border-radius: 999px;
+      background: var(--badge-amber-bg);
+      color: var(--badge-amber-fg);
+      border: 1px solid var(--badge-amber-border);
+      line-height: 1.3;
+    }
+    .nav-tab-btn.active .tab-beta-badge {
+      background: transparent;
+      color: var(--tab-active-text, #000000);
+      border-color: var(--tab-active-border, currentColor);
     }
 
     /* Tab Panes */
@@ -301,7 +346,7 @@
       width: 100%;
     }
     .card:hover {
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      border-color: var(--primary);
     }
     .card-header {
       display: flex;
@@ -369,25 +414,23 @@
     }
     input[type="text"], select, textarea {
       width: 100%;
-      background: var(--input-bg, #ffffff);
-      border: 1px solid var(--input-border, rgba(184, 158, 134, 0.45));
+      background: var(--input-bg, #0a0a0a);
+      border: 1px solid var(--input-border, rgba(255, 255, 255, 0.2));
       border-radius: var(--radius-sm);
-      color: var(--input-text, #26160d);
+      color: var(--input-text, #ffffff);
       font-family: var(--font-ui);
       font-size: 13.5px;
       font-weight: 500;
       padding: 11px 14px;
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
     input[type="text"]::placeholder, textarea::placeholder {
-      color: var(--input-placeholder, #a38e7e);
+      color: var(--input-placeholder, #a1a1aa);
+      opacity: 1;
     }
     input[type="text"]:focus, select:focus, textarea:focus {
-      background: var(--input-bg, #ffffff);
+      background: var(--input-bg, #0a0a0a);
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-glow), inset 0 1px 2px rgba(0, 0, 0, 0.04);
     }
     textarea {
       resize: vertical;
@@ -411,7 +454,7 @@
       width: 100%;
     }
     .switch-row:hover {
-      background: var(--card-bg-hover, rgba(255, 255, 255, 0.9));
+      background: var(--card-bg-hover, #161616);
       border-color: var(--primary);
     }
     .switch-info h4 {
@@ -440,7 +483,8 @@
       position: absolute;
       cursor: pointer;
       top: 0; left: 0; right: 0; bottom: 0;
-      background-color: rgba(184, 158, 134, 0.38);
+      background-color: rgba(128, 128, 128, 0.35);
+      box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.28);
       transition: background-color .15s ease;
       border-radius: 24px;
     }
@@ -451,16 +495,22 @@
       width: 18px;
       left: 3px;
       bottom: 3px;
-      background-color: white;
-      transition: transform .15s cubic-bezier(0.16, 1, 0.3, 1);
+      background-color: #ffffff;
+      transition: transform .15s cubic-bezier(0.16, 1, 0.3, 1), background-color .15s ease;
       border-radius: 50%;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+      box-shadow: none;
     }
     input:checked + .slider {
       background-color: var(--primary);
+      box-shadow: none;
     }
     input:checked + .slider:before {
       transform: translateX(18px);
+      background-color: var(--popup-btn-text, #000000);
+    }
+    input:focus-visible + .slider {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
     }
 
     /* Buttons */
@@ -482,27 +532,23 @@
       transform: scale(0.96) !important;
     }
     .btn-secondary {
-      background: var(--btn-sec-bg, rgba(255, 255, 255, 0.9));
-      color: var(--btn-sec-text, #473224);
-      border: 1px solid var(--btn-sec-border, rgba(184, 158, 134, 0.5));
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      background: var(--btn-sec-bg, #121212);
+      color: var(--btn-sec-text, #ffffff);
+      border: 1px solid var(--btn-sec-border, rgba(255, 255, 255, 0.24));
     }
     .btn-secondary:hover {
-      background: var(--btn-sec-hover, #ffffff);
+      background: var(--btn-sec-hover, #1e1e1e);
       color: var(--primary);
       border-color: var(--primary);
       transform: translateY(-1px);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
     }
     .btn-primary {
-      background: linear-gradient(135deg, #a45a2a 0%, #87431b 100%);
-      color: #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      background: var(--popup-btn-grad, #ffffff);
+      color: var(--popup-btn-text, #000000);
     }
     .btn-primary:hover {
-      background: linear-gradient(135deg, #b3632e 0%, #94491d 100%);
+      background: var(--popup-btn-hover, #e4e4e7);
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
     }
 
     /* Model Quick Chips */
@@ -518,14 +564,14 @@
       font-size: 11.5px;
       font-weight: 500;
       color: var(--text-secondary);
-      background: var(--input-bg, rgba(255, 255, 255, 0.8));
+      background: var(--input-bg, #0a0a0a);
       border: 1px solid var(--glass-border-subtle);
       border-radius: 6px;
       cursor: pointer;
       transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
     }
     .chip-btn:hover {
-      background: var(--card-bg-hover, #ffffff);
+      background: var(--card-bg-hover, #161616);
       color: var(--primary);
       border-color: var(--primary);
       transform: translateY(-1px);
@@ -537,7 +583,7 @@
     /* Key Test Results Container */
     #keyTestResults {
       display: none;
-      background: var(--input-bg, #ffffff);
+      background: var(--input-bg, #0a0a0a);
       border: 1px solid var(--glass-border-subtle);
       border-radius: 9px;
       padding: 14px;
@@ -546,20 +592,20 @@
       color: var(--text-primary);
       max-height: 180px;
       overflow-y: auto;
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+      box-shadow: none;
     }
 
     /* Cursor Preview Box */
     .cursor-preview-box {
       background: var(--glass-surface-subtle);
-      border: 1.5px dashed var(--glass-border-subtle);
-      border-radius: 10px;
-      padding: 24px 16px;
+      border-top: 1.5px dashed var(--glass-border);
+      border-bottom: 1.5px dashed var(--glass-border);
+      padding: 20px 16px;
       text-align: center;
       color: var(--text-muted);
       font-size: 13px;
       font-weight: 500;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
       user-select: none;
       display: flex;
       align-items: center;
@@ -569,7 +615,7 @@
     }
     .cursor-preview-box:hover {
       border-color: var(--primary);
-      background: var(--card-bg-hover, rgba(255, 255, 255, 0.92));
+      background: var(--card-bg-hover, #161616);
       color: var(--primary);
     }
 
@@ -595,15 +641,14 @@
       border-bottom: none;
     }
     kbd {
-      background: var(--kbd-bg, #ffffff);
-      border: 1px solid var(--kbd-border, rgba(184, 158, 134, 0.5));
+      background: var(--kbd-bg, #141414);
+      border: 1px solid var(--kbd-border, rgba(255, 255, 255, 0.24));
       border-radius: 5px;
       padding: 3px 8px;
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 600;
       color: var(--kbd-text, var(--primary));
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
     }
 
     /* What's New & Release Changelog Styles */
@@ -621,16 +666,15 @@
       border-radius: var(--radius);
       padding: 24px 28px;
       box-shadow: var(--glass-shadow);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease;
       position: relative;
     }
     .release-card:hover {
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-      border-color: rgba(184, 158, 134, 0.65);
+      border-color: var(--primary);
     }
     .release-card.latest-card {
-      border: 1.5px solid rgba(200, 78, 27, 0.45);
-      background: linear-gradient(135deg, rgba(200, 78, 27, 0.04) 0%, var(--glass-surface) 60%);
+      border: 1.5px solid var(--primary);
+      background: var(--glass-surface);
     }
     .release-card-header {
       display: flex;
@@ -652,12 +696,12 @@
       font-family: var(--font-mono);
       font-size: 13.5px;
       font-weight: 700;
-      color: #ffffff;
-      background: linear-gradient(135deg, #a45a2a 0%, #87431b 100%);
+      color: var(--badge-amber-fg);
+      background: var(--badge-amber-bg);
+      border: 1px solid var(--badge-amber-border);
       padding: 4px 12px;
       border-radius: 20px;
       letter-spacing: 0.5px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
     }
     .release-badge-pill.prior {
       background: var(--glass-surface-subtle);
@@ -688,14 +732,14 @@
       letter-spacing: 0.4px;
     }
     .release-status-badge.current {
-      background: rgba(16, 185, 129, 0.15);
-      color: #065f46;
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: var(--notice-success-bg);
+      color: var(--success);
+      border: 1px solid var(--glass-border);
     }
     .release-status-badge.stable {
-      background: rgba(100, 116, 139, 0.12);
-      color: #334155;
-      border: 1px solid rgba(100, 116, 139, 0.25);
+      background: var(--badge-slate-bg);
+      color: var(--badge-slate-fg);
+      border: 1px solid var(--badge-slate-border);
     }
     .release-feature-list {
       list-style: none;
@@ -729,11 +773,10 @@
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--save-bar-bg, rgba(247, 241, 233, 0.95));
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-top: 1px solid var(--save-bar-border, rgba(255, 255, 255, 0.9));
-      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
+      background: var(--save-bar-bg, #000000);
+      backdrop-filter: var(--glass-blur, none);
+      -webkit-backdrop-filter: var(--glass-blur, none);
+      border-top: 1px solid var(--save-bar-border, rgba(255, 255, 255, 0.16));
       padding: 14px 28px;
       display: flex;
       justify-content: center;
@@ -780,6 +823,9 @@
       margin-top: 6px;
     }
     .theme-flow-entry {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -788,25 +834,24 @@
       cursor: pointer;
       transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.12s ease, border-color 0.12s ease;
       background: transparent;
-      border: none;
+      border: 1px solid transparent;
       border-bottom: 1px solid var(--glass-border-subtle);
       user-select: none;
       position: relative;
     }
     .theme-flow-entry:last-child {
-      border-bottom: none;
+      border-bottom-color: transparent;
     }
     .theme-flow-entry:hover {
-      background: var(--card-bg-hover, rgba(255, 255, 255, 0.5));
+      background: var(--card-bg-hover, #161616);
       transform: translateX(3px);
     }
     .theme-flow-entry:active {
       transform: translateX(2px) scale(0.99);
     }
     .theme-flow-entry.active {
-      background: var(--theme-active-wash, rgba(155, 83, 41, 0.08));
-      border-left: 3px solid var(--primary);
-      padding-left: 15px;
+      background: var(--theme-active-wash, rgba(255, 255, 255, 0.08));
+      border: 1px solid var(--primary);
     }
     .theme-flow-main {
       display: flex;
@@ -852,9 +897,9 @@
     }
     .theme-flow-tag {
       font-family: var(--font-mono);
-      font-size: 9.5px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.6px;
       padding: 2px 7px;
       border-radius: 4px;
       background: rgba(125, 125, 125, 0.12);
@@ -881,28 +926,26 @@
       width: 80px;
       height: 8px;
       border-radius: 999px;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      transition: all 0.22s ease;
+      box-shadow: none;
+      border: 1px solid rgba(128, 128, 128, 0.4);
+      transition: transform 0.22s ease;
     }
     .theme-flow-entry:hover .theme-silk-bar {
-      width: 100px;
-      height: 10px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      transform: scaleX(1.16) scaleY(1.18);
     }
 
     /* Live In-Page Simulation Preview Elements */
     .theme-preview-box {
-      background: rgba(0, 0, 0, 0.05);
-      border: 1px solid var(--glass-border-subtle);
-      border-radius: 12px;
+      background: rgba(128, 128, 128, 0.12);
+      border-top: 1px solid var(--glass-border-subtle);
+      border-bottom: 1px solid var(--glass-border-subtle);
       padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 14px;
       position: relative;
       overflow: hidden;
-      transition: all 0.25s ease;
+      transition: background-color 0.25s ease;
       min-height: 240px;
       justify-content: center;
     }
@@ -912,9 +955,8 @@
       border-radius: 30px;
       font-size: 12px;
       font-weight: 600;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
       user-select: none;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
     }
     .theme-preview-selection {
       border-width: 1.5px;
@@ -925,7 +967,7 @@
       font-family: var(--font-mono);
       font-weight: 600;
       text-align: center;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
       user-select: none;
     }
     .theme-preview-answer {
@@ -934,7 +976,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
       font-size: 12px;
       user-select: none;
     }
@@ -947,17 +989,17 @@
       padding-bottom: 2px;
     }
     .preview-card {
-      border-radius: 0 6px 6px 0;
+      border-radius: 6px;
       padding: 8px 12px;
       display: flex;
       flex-direction: column;
       gap: 3px;
-      transition: all 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
     .preview-card-label {
-      font-size: 9.5px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
       text-transform: uppercase;
     }
     .preview-card-val, .preview-card-text {
@@ -995,9 +1037,8 @@
       appearance: none;
       width: 100%;
       height: 6px;
-      background: rgba(184, 158, 134, 0.35);
+      background: rgba(128, 128, 128, 0.35);
       border-radius: 6px;
-      outline: none;
       cursor: pointer;
       transition: background 0.15s ease;
     }
@@ -1008,9 +1049,9 @@
       height: 18px;
       border-radius: 50%;
       background: var(--primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      box-shadow: none;
       cursor: pointer;
-      border: 2px solid #ffffff;
+      border: 2px solid var(--sand-bg-mid, #000000);
       transition: transform 0.15s ease;
     }
     input[type="range"]::-webkit-slider-thumb:hover {
@@ -1021,9 +1062,9 @@
       height: 18px;
       border-radius: 50%;
       background: var(--primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      box-shadow: none;
       cursor: pointer;
-      border: 2px solid #ffffff;
+      border: 2px solid var(--sand-bg-mid, #000000);
       transition: transform 0.15s ease;
     }
 
@@ -1083,19 +1124,17 @@
 
     /* Star Repo Pill Button */
     .star-pill-btn {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.08));
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #b45309;
+      background: var(--star-bg);
+      border: 1px solid var(--star-border);
+      color: var(--star-fg);
       cursor: pointer;
       text-decoration: none;
-      transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-      outline: none;
+      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .star-pill-btn:hover {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.18));
       border-color: rgba(245, 158, 11, 0.65);
       transform: translateY(-1px);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
     }
     .star-pill-btn:active {
       transform: translateY(0);
@@ -1108,9 +1147,9 @@
       left: 0;
       width: 100vw;
       height: 100vh;
-      background: rgba(20, 10, 5, 0.65);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: var(--glass-blur, none);
+      -webkit-backdrop-filter: var(--glass-blur, none);
       z-index: 99999;
       display: flex;
       align-items: center;
@@ -1123,12 +1162,12 @@
       to { opacity: 1; }
     }
     .hs-modal-dialog {
-      background: var(--sand-bg-start, #fffdfa);
+      background: var(--sand-bg-start, #000000);
       border: 1px solid var(--glass-border);
       border-radius: 18px;
       width: 100%;
       max-width: 480px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      box-shadow: none;
       animation: hsModalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1);
       overflow: hidden;
     }
@@ -1152,7 +1191,6 @@
     }
     .hs-modal-star-icon {
       font-size: 26px;
-      filter: drop-shadow(0 2px 4px rgba(245, 158, 11, 0.4));
       flex-shrink: 0;
     }
     .hs-modal-title-box h3 {
@@ -1182,7 +1220,7 @@
       transition: background 0.12s ease, color 0.12s ease;
     }
     .hs-modal-close:hover {
-      background: rgba(0, 0, 0, 0.06);
+      background: var(--glass-surface-subtle);
       color: var(--text-primary);
     }
     .hs-modal-body {
@@ -1207,32 +1245,215 @@
       line-height: 1.45;
     }
     .hs-modal-check {
-      color: #b45309;
+      color: var(--badge-amber-fg);
       font-weight: 700;
       font-size: 13px;
       flex-shrink: 0;
     }
     .hs-modal-feature-item code {
-      background: rgba(0, 0, 0, 0.05);
+      background: var(--glass-surface-subtle);
       padding: 1px 4px;
       border-radius: 4px;
-      font-size: 11.5px;
+      font-size: 12px;
       font-family: var(--font-mono);
-      color: #b45309;
+      color: var(--badge-amber-fg);
     }
     .hs-modal-privacy-note {
-      font-size: 11.5px;
+      font-size: 12.5px;
       color: var(--text-muted);
-      line-height: 1.4;
+      line-height: 1.45;
       margin-top: 10px;
     }
     .hs-modal-footer {
       padding: 16px 24px;
-      background: rgba(0, 0, 0, 0.02);
+      background: var(--glass-surface-subtle);
       border-top: 1px solid var(--glass-border);
       display: flex;
       justify-content: flex-end;
       gap: 10px;
+    }
+
+    /* Usage & Leaderboard Tab Styles */
+    .opt-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .opt-stat-tile {
+      background: var(--glass-surface-subtle);
+      border: 1px solid var(--glass-border-subtle);
+      border-radius: 10px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .opt-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-secondary);
+    }
+    .opt-stat-value {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .opt-stat-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .opt-window-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--glass-border-subtle);
+    }
+    @media (max-width: 900px) {
+      .opt-stats-grid,
+      .opt-window-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 520px) {
+      .opt-stats-grid,
+      .opt-window-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .opt-usage-name-row {
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--glass-border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .opt-usage-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .opt-usage-today-count {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .opt-usage-leaderboard-link {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .opt-usage-leaderboard-link:hover {
+      text-decoration: underline;
+    }
+    .opt-usage-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .opt-usage-input-row input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+    }
+    #optUsageDisplayNameInput::placeholder {
+      color: var(--text-muted);
+      opacity: 1;
+    }
+    .opt-usage-sync-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .opt-usage-last-sync {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .opt-live-lb-section {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--glass-border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .opt-lb-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .opt-lb-tab-btn.active {
+      background: var(--tab-active-bg, rgba(255, 255, 255, 0.96));
+      color: var(--tab-active-text, var(--primary));
+      border-color: var(--tab-active-border, var(--primary));
+      font-weight: 700;
+    }
+    .opt-lb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .opt-lb-table th,
+    .opt-lb-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--glass-border-subtle);
+      text-align: left;
+    }
+    .opt-lb-table th {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .opt-lb-table th.num,
+    .opt-lb-table td.num {
+      text-align: right;
+    }
+    .opt-lb-table tr.opt-lb-me {
+      background: var(--theme-active-wash, rgba(255, 255, 255, 0.08));
+      font-weight: 700;
+    }
+    .opt-lb-empty {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 2px 0;
+    }
+    .opt-lb-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tab-pane, .hs-modal-backdrop, .hs-modal-dialog {
+        animation: none;
+      }
+      .theme-flow-entry:hover, .theme-flow-entry:active,
+      .theme-flow-entry:hover .theme-silk-bar, .theme-flow-entry.active .theme-flow-indicator,
+      .nav-tab-btn:active, .nav-tab-btn:hover .tab-icon, .nav-tab-btn.active .tab-icon,
+      .btn:active, .btn-secondary:hover, .btn-primary:hover, .chip-btn:hover, .chip-btn:active,
+      .star-pill-btn:hover, .link-btn:hover,
+      input[type="range"]::-webkit-slider-thumb:hover, input[type="range"]::-moz-range-thumb:hover {
+        transform: none !important;
+      }
     }
   </style>
 </head>
@@ -1256,49 +1477,53 @@
         <div class="provider-pill">
           <span>⚡ Groq Dedicated</span>
         </div>
-        <div id="headerVersionBadge" class="provider-pill" style="cursor: pointer;" title="View Updates & Version">
-          <span id="headerVersionText">v1.6.2</span>
-        </div>
+        <button type="button" id="headerVersionBadge" class="provider-pill" style="cursor: pointer;" title="View Updates & Version">
+          <span id="headerVersionText">v1.8</span>
+        </button>
       </div>
     </div>
 
     <!-- 100% Width Horizontal Navigation Tabs Bar -->
-    <div class="tabs-nav-bar" role="tablist">
-      <button class="nav-tab-btn active" data-tab="tab-whatsnew" role="tab" aria-selected="true">
-        <span class="tab-icon">✨</span>
+    <div class="tabs-nav-bar" role="tablist" aria-label="Settings Sections">
+      <button type="button" class="nav-tab-btn active" data-tab="tab-whatsnew" role="tab" aria-selected="true" aria-controls="tab-whatsnew" tabindex="0">
+        <span class="tab-icon" aria-hidden="true">✨</span>
         <span class="tab-label">What's New</span>
       </button>
-      <button class="nav-tab-btn" data-tab="tab-api" role="tab" aria-selected="false">
-        <span class="tab-icon">🔑</span>
+      <button type="button" class="nav-tab-btn" data-tab="tab-api" role="tab" aria-selected="false" aria-controls="tab-api" tabindex="-1">
+        <span class="tab-icon" aria-hidden="true">🔑</span>
         <span class="tab-label">API & Models</span>
       </button>
-      <button class="nav-tab-btn" data-tab="tab-solver" role="tab" aria-selected="false">
-        <span class="tab-icon">🎯</span>
+      <button type="button" class="nav-tab-btn" data-tab="tab-solver" role="tab" aria-selected="false" aria-controls="tab-solver" tabindex="-1">
+        <span class="tab-icon" aria-hidden="true">🎯</span>
         <span class="tab-label">Preferences</span>
       </button>
-      <button class="nav-tab-btn" data-tab="tab-approaches" role="tab" aria-selected="false">
-        <span class="tab-icon">🧠</span>
+      <button type="button" class="nav-tab-btn" data-tab="tab-approaches" role="tab" aria-selected="false" aria-controls="tab-approaches" tabindex="-1">
+        <span class="tab-icon" aria-hidden="true">🧠</span>
         <span class="tab-label">Reasoning Approaches</span>
       </button>
-      <button class="nav-tab-btn" data-tab="tab-snipping" role="tab" aria-selected="false">
-        <span class="tab-icon">✂️</span>
+      <button type="button" class="nav-tab-btn" data-tab="tab-snipping" role="tab" aria-selected="false" aria-controls="tab-snipping" tabindex="-1">
+        <span class="tab-icon" aria-hidden="true">✂️</span>
         <span class="tab-label">Snipping Tool</span>
       </button>
-      <button class="nav-tab-btn" data-tab="tab-answer" role="tab" aria-selected="false">
-        <span class="tab-icon">💬</span>
+      <button type="button" class="nav-tab-btn" data-tab="tab-answer" role="tab" aria-selected="false" aria-controls="tab-answer" tabindex="-1">
+        <span class="tab-icon" aria-hidden="true">💬</span>
         <span class="tab-label">Answer Pop-up</span>
       </button>
-      <button class="nav-tab-btn" data-tab="tab-looper" role="tab" aria-selected="false">
-        <span class="tab-icon">🔁</span>
-        <span class="tab-label">Looper</span>
+      <button type="button" class="nav-tab-btn" data-tab="tab-looper" role="tab" aria-selected="false" aria-controls="tab-looper" tabindex="-1">
+        <span class="tab-icon" aria-hidden="true">🔁</span>
+        <span class="tab-label">Looper <span class="tab-beta-badge">Beta</span></span>
       </button>
-      <button class="nav-tab-btn" data-tab="tab-interface" role="tab" aria-selected="false">
-        <span class="tab-icon">🌐</span>
+      <button type="button" class="nav-tab-btn" data-tab="tab-interface" role="tab" aria-selected="false" aria-controls="tab-interface" tabindex="-1">
+        <span class="tab-icon" aria-hidden="true">🌐</span>
         <span class="tab-label">Themes</span>
       </button>
-      <button class="nav-tab-btn" data-tab="tab-backup" role="tab" aria-selected="false">
-        <span class="tab-icon">🚀</span>
+      <button type="button" class="nav-tab-btn" data-tab="tab-backup" role="tab" aria-selected="false" aria-controls="tab-backup" tabindex="-1">
+        <span class="tab-icon" aria-hidden="true">🚀</span>
         <span class="tab-label">Updates & Backup</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="tab-leaderboard" role="tab" aria-selected="false" aria-controls="tab-leaderboard" tabindex="-1">
+        <span class="tab-icon" aria-hidden="true">🏆</span>
+        <span class="tab-label">Leaderboard</span>
       </button>
     </div>
 
@@ -1309,7 +1534,7 @@
       <div class="release-timeline">
 
         <!-- Banner Intro Card -->
-        <div class="card" style="padding: 20px 26px; border-left: 4px solid var(--primary); background: linear-gradient(135deg, rgba(200, 78, 27, 0.05) 0%, var(--glass-surface) 100%);">
+        <div class="card" style="padding: 20px 26px; border: 1px solid var(--primary); background: var(--glass-surface);">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <div>
               <h2 style="font-family: var(--font-display); font-size: 19px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px; margin: 0;">
@@ -1324,29 +1549,82 @@
               <button type="button" class="btn btn-secondary" id="whatsnewCheckUpdatesBtn" style="padding: 8px 14px; font-size: 12.5px;">
                 <span>🔄 Check for Updates</span>
               </button>
-              <button type="button" class="btn btn-primary" id="whatsnewStarRepoBtn" style="padding: 8px 14px; font-size: 12.5px; background: linear-gradient(135deg, #d97706, #b45309); border: none; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);">
+              <button type="button" class="btn btn-primary" id="whatsnewStarRepoBtn" style="padding: 8px 14px; font-size: 12.5px; background: var(--star-btn-grad); color: var(--star-btn-text); border: none; box-shadow: none;">
                 <span>⭐ Star on GitHub</span>
               </button>
             </div>
           </div>
         </div>
 
-        <!-- Release v1.7.0 (Beta) -->
+        <!-- Release v1.8 (Stable Core • Looper Beta) -->
         <div class="release-card latest-card">
           <div class="release-card-header">
             <div class="release-meta-left">
-              <span class="release-badge-pill" style="background: rgba(180, 83, 9, 0.14); color: #92400e; border-color: rgba(180, 83, 9, 0.35);">v1.7.0 (Beta)</span>
+              <span class="release-badge-pill" style="background: var(--notice-success-bg); color: var(--success); border: 1px solid var(--glass-border-subtle);">v1.8</span>
+              <h3 class="release-heading">✨ Finest Core Release, 4:00 AM UTC Leaderboard &amp; Full Audit Hardening</h3>
+              <span class="release-flourish">Versione Stabile • Nucleo Affidabile (Looper in Beta)</span>
+            </div>
+            <span class="release-status-badge current" style="background: var(--notice-success-bg); color: var(--success); border-color: var(--glass-border-subtle);">✅ Core Stable • Looper Beta</span>
+          </div>
+
+          <p style="margin-bottom: 10px; padding: 10px 14px; border-radius: 8px; background: var(--notice-success-bg); border: 1px solid var(--glass-border-subtle); font-size: 12.5px; line-height: 1.55; color: var(--text-primary);">
+            ✅ <strong>v1.8 Summary:</strong> Our finest, cleanest version yet for all core snipping, AI failover, Pure Monochrome UI, MCQ default mode, and 4:00 AM UTC cloud leaderboard features (while <strong>MCQ Looper remains in Beta</strong>) — patching script/TDZ init crashes, XSS/attribute &amp; CSS cursor injection holes, ResizeObserver/listener/SSE stream leaks, 429 &amp; decommissioned-model failover gaps, theme AA-contrast &amp; a11y bugs, popup/storage/offline-sync/conflict races, and D1 unauthenticated-delete &amp; full-scan ranking bottlenecks.
+          </p>
+
+          <p style="margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: var(--notice-info-bg); font-size: 12.5px; line-height: 1.5; color: var(--text-secondary);">
+            ⚠️ <strong>Disclaimer:</strong> This extension is built for personal productivity and learning purposes only. I do <strong>not</strong> endorse, promote, or condone the use of this tool during exams, assessments, or any academic evaluation. If you're using it to cheat — that's on you, not me.
+          </p>
+
+          <ul class="release-feature-list">
+            <li class="release-feature-row">
+              <span class="release-bullet-icon">🛠️</span>
+              <div class="release-feature-content">
+                <strong>Complete Core Hardening, Pure Monochrome Default &amp; MCQ-First Flow:</strong> Pure black/white default UI, MCQ default answer style, plus fixes across script injection/TDZ crashes, XSS/selector safety, ResizeObserver &amp; drag/resize cleanup, Groq 429/decommissioned model failover, AA contrast/reduced-motion/keyboard a11y, popup commit ordering, and settings restore validation.
+              </div>
+            </li>
+            <li class="release-feature-row">
+              <span class="release-bullet-icon">🕓</span>
+              <div class="release-feature-content">
+                <strong>Once-a-Day 4:00 AM UTC Cloud Sync:</strong> Anonymous Manual Snip and MCQ Looper (Beta) counts sync to the Cloudflare clock once per day at <strong>4:00 AM UTC</strong>—zero per-snip network overhead, and never any screenshots, questions, URLs, or API keys.
+              </div>
+            </li>
+            <li class="release-feature-row">
+              <span class="release-bullet-icon">🥷</span>
+              <div class="release-feature-content">
+                <strong>Anonymous by Default (Minimal Mini Panel):</strong> Daily counts sync anonymously with zero setup toggles in the toolbar popup—stay unnamed for full anonymity or set a name anytime in <strong>🏆 Leaderboard</strong>.
+              </div>
+            </li>
+            <li class="release-feature-row">
+              <span class="release-bullet-icon">🏆</span>
+              <div class="release-feature-content">
+                <strong>Dedicated Leaderboard Tab &amp; All Usage Stats:</strong> Set or clear your Display Name (<strong>Save Name</strong> / <strong>Stay Anonymous</strong>) and view Today, Pending Sync, Community totals, and cached O(1) <strong>24h / 1w / 30d / Lifetime</strong> rankings updated daily at 4:00 AM UTC.
+              </div>
+            </li>
+            <li class="release-feature-row">
+              <span class="release-bullet-icon">📈</span>
+              <div class="release-feature-content">
+                <strong>Daily GitHub Usage Graph:</strong> Automated Light/Dark adaptive SVG dashboard in the repository README showing 30-day daily requests, total &amp; new users, active 24h/30d users, and Manual Snips vs Looper breakdown.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Release v1.7.0 (Beta) -->
+        <div class="release-card">
+          <div class="release-card-header">
+            <div class="release-meta-left">
+              <span class="release-badge-pill" style="background: var(--badge-amber-bg); color: var(--badge-amber-fg); border: 1px solid var(--badge-amber-border);">v1.7.0 (Beta)</span>
               <h3 class="release-heading">🔁 MCQ Looper (Beta), Two-Step Submit Flow &amp; Adaptive Stealth</h3>
               <span class="release-flourish">Aggiornamento Beta • Nuove Funzioni</span>
             </div>
-            <span class="release-status-badge current" style="background: rgba(180, 83, 9, 0.12); color: #92400e; border-color: rgba(180, 83, 9, 0.35);">🧪 Beta • Latest Update</span>
+            <span class="release-status-badge stable">Prior Beta Release</span>
           </div>
 
-          <p style="margin-bottom: 10px; padding: 10px 14px; border-radius: 8px; background: rgba(245, 158, 11, 0.1); font-size: 12.5px; line-height: 1.5; color: var(--text-primary);">
-            🧪 <strong>Beta Release Notice:</strong> This update introduces the brand-new <strong>MCQ Looper</strong> automation engine in <strong>Beta</strong> while keeping all standard <code>Alt+C</code> snipping and <code>Alt+D</code> features isolated and stable. Report bugs at <a href="https://github.com/ypatil2006-coder/No-cheating-only-on-Browser/issues" target="_blank" style="color: #6b2d0c; font-weight: 700;">GitHub Issues ↗</a>.
+          <p style="margin-bottom: 10px; padding: 10px 14px; border-radius: 8px; background: var(--notice-info-bg); font-size: 12.5px; line-height: 1.5; color: var(--text-primary);">
+            🧪 <strong>Beta Release Notice:</strong> This update introduces the brand-new <strong>MCQ Looper</strong> automation engine in <strong>Beta</strong> while keeping all standard <code>Alt+C</code> snipping and <code>Alt+D</code> features isolated and stable. Report bugs at <a href="https://github.com/ypatil2006-coder/No-cheating-only-on-Browser/issues" target="_blank" style="color: var(--primary); font-weight: 700;">GitHub Issues ↗</a>.
           </p>
 
-          <p style="margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: rgba(155, 83, 41, 0.08); font-size: 12.5px; line-height: 1.5; color: var(--text-secondary);">
+          <p style="margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: var(--notice-info-bg); font-size: 12.5px; line-height: 1.5; color: var(--text-secondary);">
             ⚠️ <strong>Disclaimer:</strong> This extension is built for personal productivity and learning purposes only. I do <strong>not</strong> endorse, promote, or condone the use of this tool during exams, assessments, or any academic evaluation. If you're using it to cheat — that's on you, not me.
           </p>
 
@@ -1388,14 +1666,14 @@
         <div class="release-card">
           <div class="release-card-header">
             <div class="release-meta-left">
-              <span class="release-badge-pill" style="background: rgba(154, 52, 18, 0.12); color: #9a3412; border-color: rgba(154, 52, 18, 0.35);">v1.6.2</span>
+              <span class="release-badge-pill" style="background: var(--badge-amber-bg); color: var(--badge-amber-fg); border: 1px solid var(--badge-amber-border);">v1.6.2</span>
               <h3 class="release-heading">🚀 Stealth Mode Selection, Dot Color Precision & Production Hardening</h3>
               <span class="release-flourish">Versione Precedente • Stable Production</span>
             </div>
             <span class="release-status-badge stable">Prior Stable Release</span>
           </div>
 
-          <div style="margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: rgba(22, 101, 52, 0.08); border-left: 3px solid #166534; font-size: 12px; line-height: 1.5; color: var(--text-primary);">
+          <div style="margin-bottom: 12px; padding: 10px 14px; border-radius: 8px; background: var(--notice-success-bg); border: 1px solid var(--glass-border-subtle); font-size: 12px; line-height: 1.5; color: var(--text-primary);">
             ✅ <strong>Production Stable Release:</strong> Fully stabilized release with high-contrast stealth selection, custom dot color precision, multimodal search, and verified backend command generation.
           </div>
 
@@ -1818,9 +2096,9 @@
             <div class="field">
               <label for="styleSelect">Default Answer Style</label>
               <select id="styleSelect">
+                <option value="mcq" selected>🔘 MCQ — Correct Option Only</option>
                 <option value="detailed">💻 Code Only (Pure Code, No Explanations)</option>
                 <option value="short">⚡ Short (Why + Final Answer)</option>
-                <option value="mcq">🔘 MCQ — Correct Option Only</option>
               </select>
               <p class="field-hint">Choose between pure runnable code for coding tests, rapid concise takeaways, or instant option letters.</p>
             </div>
@@ -1885,20 +2163,20 @@
                 <span>📚 Approach Guide & Technical Profiles</span>
               </div>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 12px; font-size: 12px; line-height: 1.5; color: var(--text-secondary);">
-              <div style="padding: 10px 12px; border-radius: 8px; background: rgba(0,0,0,0.03); border: 1px solid var(--border-color);">
+            <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12px; line-height: 1.5; color: var(--text-secondary);">
+              <div style="padding-bottom: 10px; border-bottom: 1px solid var(--glass-border-subtle);">
                 <strong style="color: var(--text-primary); font-size: 12.5px;">⚡ Normal (Single-Pass ~1.2s)</strong><br>
                 Instant, ultra-low latency solve executing on a single rotated Groq API key. Ideal for verbal ability, coding, backend, and quick general queries.
               </div>
-              <div style="padding: 10px 12px; border-radius: 8px; background: rgba(0,0,0,0.03); border: 1px solid var(--border-color);">
+              <div style="padding-bottom: 10px; border-bottom: 1px solid var(--glass-border-subtle);">
                 <strong style="color: var(--text-primary); font-size: 12.5px;">⚡ Dual Keys (Parallel Consensus ~1.5s)</strong><br>
                 Dispatches a First-Principles Math Solver on <strong>Key 1</strong> and an Adversarial Trap Auditor on <strong>Key 2</strong> simultaneously at $t=0$. Answers reconcile via consensus with zero delay.
               </div>
-              <div style="padding: 10px 12px; border-radius: 8px; background: rgba(0,0,0,0.03); border: 1px solid var(--border-color);">
+              <div style="padding-bottom: 10px; border-bottom: 1px solid var(--glass-border-subtle);">
                 <strong style="color: var(--text-primary); font-size: 12.5px;">🎯 2-Stage Pipeline (Solver ➔ Crosschecker)</strong><br>
                 Stage 1 solves the problem from first principles on <strong>Key 1</strong>; Stage 2 crosschecks all calculations, units, constraints, and trap distractors on <strong>Key 2</strong> before delivering the verified answer.
               </div>
-              <div style="padding: 10px 12px; border-radius: 8px; background: rgba(0,0,0,0.03); border: 1px solid var(--border-color);">
+              <div>
                 <strong style="color: var(--text-primary); font-size: 12.5px;">🔬 3-Stage Exhaustive Pipeline (Unrestricted Deep Engine)</strong><br>
                 Sequential 3-stage chain with <strong>unrestricted thinking tokens</strong> (Stage 1 OCR on Key 1 ➔ Stage 2 Unrestricted Derivation on Key 2 ➔ Stage 3 Trap Audit & Direct Answer on Key 3). Maximum reasoning power for high-stakes, tricky examinations.
               </div>
@@ -2016,7 +2294,7 @@
                 <span>✂️ Snipping Tool Themes</span>
                 <span class="card-subtitle-flourish">Tavolozza di Taglio</span>
               </div>
-              <span class="badge-tag" id="snipThemeBadge">Atelier Sand (Default)</span>
+              <span class="badge-tag" id="snipThemeBadge">Pure Monochrome (Default)</span>
             </div>
 
             <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-top: -6px;">
@@ -2027,7 +2305,7 @@
             <label class="switch-row" for="snipThemeToggle">
               <div class="switch-info">
                 <h4>✨ Enable Customized Snipping Tool Theme</h4>
-                <p>Switch between default Atelier Sand and curated palettes (Milano Espresso, Catppuccin, Tokyo Night, Dracula, and more).</p>
+                <p>Switch between default Pure Monochrome and curated palettes (Milano Espresso, Catppuccin, Tokyo Night, Dracula, and more).</p>
               </div>
               <span class="switch">
                 <input type="checkbox" id="snipThemeToggle">
@@ -2104,10 +2382,10 @@
 
             <div class="controls-grid">
               <!-- Border Glow Toggle -->
-              <label class="switch-row" for="snipBorderGlowToggle" style="padding: 10px 14px; background: rgba(255,255,255,0.65);">
+              <label class="switch-row" for="snipBorderGlowToggle" style="padding: 10px 14px;">
                 <div class="switch-info">
                   <h4 style="font-size: 13px;">✨ High-Contrast Glow</h4>
-                  <p style="font-size: 11px;">Radiant drop-shadow outline.</p>
+                  <p style="font-size: 12px;">Radiant drop-shadow outline.</p>
                 </div>
                 <span class="switch" style="width: 36px; height: 20px;">
                   <input type="checkbox" id="snipBorderGlowToggle">
@@ -2116,10 +2394,10 @@
               </label>
 
               <!-- Show Hint Pill Toggle -->
-              <label class="switch-row" for="snipShowHintToggle" style="padding: 10px 14px; background: rgba(255,255,255,0.65);">
+              <label class="switch-row" for="snipShowHintToggle" style="padding: 10px 14px;">
                 <div class="switch-info">
                   <h4 style="font-size: 13px;">✂️ Shortcut Hint Pill</h4>
-                  <p style="font-size: 11px;">Show "Drag to snip" helper banner.</p>
+                  <p style="font-size: 12px;">Show "Drag to snip" helper banner.</p>
                 </div>
                 <span class="switch" style="width: 36px; height: 20px;">
                   <input type="checkbox" id="snipShowHintToggle">
@@ -2149,9 +2427,9 @@
             </p>
 
             <div class="theme-preview-box" id="themePreviewBox" style="min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px;">
-              <div class="theme-preview-snip" id="previewSnipPill">
+              <span class="theme-preview-snip" id="previewSnipPill">
                 <span>✂️ Drag to snip • Right-click or Esc to cancel</span>
-              </div>
+              </span>
               <div class="theme-preview-selection" id="previewSelectionBox" style="width: 260px; height: 70px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;">
                 <span>🎯 Selected Area (260 × 70)</span>
               </div>
@@ -2204,13 +2482,13 @@
         <div class="grid-col-stack">
 
           <!-- Discreet Floating Dot Mode Master Switch Card -->
-          <div class="card" id="answerDotModeCard" style="border: 1px solid rgba(100, 116, 139, 0.35); background: linear-gradient(135deg, rgba(100, 116, 139, 0.08), rgba(0, 0, 0, 0.02));">
+          <div class="card" id="answerDotModeCard" style="border: 1px solid var(--badge-slate-border); background: var(--glass-surface);">
             <div class="card-header">
               <div class="card-title">
                 <span>🔘 Discreet Floating Dot Mode</span>
                 <span class="card-subtitle-flourish">Modalità Punto Discreto</span>
               </div>
-              <span class="badge-tag" id="dotModeAnswerBadge" style="background: rgba(100, 116, 139, 0.15); color: #334155; border-color: rgba(100, 116, 139, 0.3); font-size: 11px;">Click to Reveal</span>
+              <span class="badge-tag" id="dotModeAnswerBadge" style="background: var(--badge-slate-bg); color: var(--badge-slate-fg); border-color: var(--badge-slate-border); font-size: 11px;">Click to Reveal</span>
             </div>
 
             <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-top: -6px;">
@@ -2257,42 +2535,42 @@
                 </label>
                 <div style="display: flex; align-items: center; gap: 6px;">
                   <span style="font-size: 11px; color: var(--text-muted);">Preview:</span>
-                  <span id="dotColorPreview" style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #1e293b; border: 1px solid rgba(255, 255, 255, 0.25); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: all 0.15s ease;"></span>
+                  <span id="dotColorPreview" style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #1e293b; border: 1px solid var(--glass-border); box-shadow: none; transition: all 0.15s ease;"></span>
                 </div>
               </div>
 
               <!-- Preset Basic / Predefined Color Swatches -->
               <div id="dotColorSwatches" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
-                <button type="button" class="dot-color-swatch active" data-color="#1e293b" title="Classic Slate (Default)" style="width: 26px; height: 26px; border-radius: 50%; background: #1e293b; border: 2px solid #ffffff; cursor: pointer; padding: 0; box-shadow: 0 0 0 2px var(--card-bg, #ffffff), 0 0 0 4px #3b82f6; transform: scale(1.15); transition: transform 0.12s;"></button>
-                <button type="button" class="dot-color-swatch" data-color="#10b981" title="Emerald Green" style="width: 26px; height: 26px; border-radius: 50%; background: #10b981; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: transform 0.12s;"></button>
-                <button type="button" class="dot-color-swatch" data-color="#3b82f6" title="Electric Blue" style="width: 26px; height: 26px; border-radius: 50%; background: #3b82f6; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: transform 0.12s;"></button>
-                <button type="button" class="dot-color-swatch" data-color="#f59e0b" title="Amber / Gold" style="width: 26px; height: 26px; border-radius: 50%; background: #f59e0b; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: transform 0.12s;"></button>
-                <button type="button" class="dot-color-swatch" data-color="#ef4444" title="Crimson / Rose" style="width: 26px; height: 26px; border-radius: 50%; background: #ef4444; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: transform 0.12s;"></button>
-                <button type="button" class="dot-color-swatch" data-color="#8b5cf6" title="Royal Violet" style="width: 26px; height: 26px; border-radius: 50%; background: #8b5cf6; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: transform 0.12s;"></button>
-                <button type="button" class="dot-color-swatch" data-color="#ffffff" title="Pure White" style="width: 26px; height: 26px; border-radius: 50%; background: #ffffff; border: 2px solid rgba(0,0,0,0.25); cursor: pointer; padding: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: transform 0.12s;"></button>
-                <button type="button" class="dot-color-swatch" data-color="#000000" title="Pitch Black" style="width: 26px; height: 26px; border-radius: 50%; background: #000000; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: transform 0.12s;"></button>
+                <button type="button" class="dot-color-swatch active" data-color="#1e293b" title="Classic Slate (Default)" aria-label="Classic Slate (Default)" style="width: 26px; height: 26px; border-radius: 50%; background: #1e293b; border: 2px solid #ffffff; cursor: pointer; padding: 0; box-shadow: 0 0 0 2px var(--glass-surface, #000000), 0 0 0 4px var(--primary, #ffffff); transform: scale(1.15); transition: transform 0.12s;"></button>
+                <button type="button" class="dot-color-swatch" data-color="#10b981" title="Emerald Green" aria-label="Emerald Green" style="width: 26px; height: 26px; border-radius: 50%; background: #10b981; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: none; transition: transform 0.12s;"></button>
+                <button type="button" class="dot-color-swatch" data-color="#3b82f6" title="Electric Blue" aria-label="Electric Blue" style="width: 26px; height: 26px; border-radius: 50%; background: #3b82f6; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: none; transition: transform 0.12s;"></button>
+                <button type="button" class="dot-color-swatch" data-color="#f59e0b" title="Amber / Gold" aria-label="Amber / Gold" style="width: 26px; height: 26px; border-radius: 50%; background: #f59e0b; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: none; transition: transform 0.12s;"></button>
+                <button type="button" class="dot-color-swatch" data-color="#ef4444" title="Crimson / Rose" aria-label="Crimson / Rose" style="width: 26px; height: 26px; border-radius: 50%; background: #ef4444; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: none; transition: transform 0.12s;"></button>
+                <button type="button" class="dot-color-swatch" data-color="#8b5cf6" title="Royal Violet" aria-label="Royal Violet" style="width: 26px; height: 26px; border-radius: 50%; background: #8b5cf6; border: 2px solid transparent; cursor: pointer; padding: 0; box-shadow: none; transition: transform 0.12s;"></button>
+                <button type="button" class="dot-color-swatch" data-color="#ffffff" title="Pure White" aria-label="Pure White" style="width: 26px; height: 26px; border-radius: 50%; background: #ffffff; border: 2px solid rgba(128,128,128,0.45); cursor: pointer; padding: 0; box-shadow: none; transition: transform 0.12s;"></button>
+                <button type="button" class="dot-color-swatch" data-color="#000000" title="Pitch Black" aria-label="Pitch Black" style="width: 26px; height: 26px; border-radius: 50%; background: #000000; border: 2px solid rgba(255,255,255,0.35); cursor: pointer; padding: 0; box-shadow: none; transition: transform 0.12s;"></button>
               </div>
 
               <!-- Hex Code and Native Color Picker Input -->
               <div style="display: flex; gap: 8px; align-items: center;">
-                <input type="color" id="dotColorPicker" value="#1e293b" style="width: 36px; height: 34px; padding: 1px 2px; border-radius: 6px; border: 1px solid var(--glass-border); cursor: pointer; background: transparent;">
+                <input type="color" id="dotColorPicker" aria-label="Pick floating dot color" value="#1e293b" style="width: 36px; height: 34px; padding: 1px 2px; border-radius: 6px; border: 1px solid var(--glass-border); cursor: pointer; background: transparent;">
                 <div style="position: relative; flex: 1;">
-                  <input type="text" id="dotColorHex" placeholder="#1e293b" maxlength="7" style="width: 100%; padding: 7px 10px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12.5px; border-radius: 6px; border: 1px solid var(--glass-border); background: var(--card-bg); color: var(--text-primary); outline: none; box-sizing: border-box;">
+                  <input type="text" id="dotColorHex" aria-label="Floating dot hex color code" placeholder="#1e293b" maxlength="7" style="width: 100%; padding: 7px 10px; font-family: 'JetBrains Mono', Consolas, monospace; font-size: 12.5px; border-radius: 6px; border: 1px solid var(--glass-border); background: var(--input-bg); color: var(--text-primary); box-sizing: border-box;">
                 </div>
-                <button type="button" class="btn btn-secondary" id="dotColorResetBtn" style="padding: 7px 12px; font-size: 11.5px;">Reset</button>
+                <button type="button" class="btn btn-secondary" id="dotColorResetBtn" style="padding: 7px 12px; font-size: 12px;">Reset</button>
               </div>
               <p class="field-hint" style="margin-top: 5px;">Pick from basic preset colors or type any custom 6-digit hex code (e.g. <code>#10b981</code>).</p>
             </div>
           </div>
 
           <!-- Stealth Mode Master Switch Card -->
-          <div class="card" id="answerStealthCard" style="border: 1px solid rgba(139, 92, 246, 0.35); background: linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(0, 0, 0, 0.02));">
+          <div class="card" id="answerStealthCard" style="border: 1px solid var(--badge-purple-border); background: var(--badge-purple-bg);">
             <div class="card-header">
               <div class="card-title">
                 <span>🥷 Stealth Mode</span>
                 <span class="card-subtitle-flourish">Modalità Invisibile</span>
               </div>
-              <span class="badge-tag" id="stealthActiveBadge" style="background: rgba(139, 92, 246, 0.15); color: #53239a; border-color: rgba(139, 92, 246, 0.3); font-size: 11px;">Adaptive Stealth</span>
+              <span class="badge-tag" id="stealthActiveBadge" style="background: var(--badge-purple-bg); color: var(--badge-purple-fg); border-color: var(--badge-purple-border); font-size: 11px;">Adaptive Stealth</span>
             </div>
 
             <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-top: -6px;">
@@ -2310,13 +2588,13 @@
               </span>
             </label>
 
-            <div id="stealthNotice" style="display: none; margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: rgba(124, 58, 237, 0.08); border: 1px solid rgba(124, 58, 237, 0.45); font-size: 12.5px; color: #4c1d95; line-height: 1.45;">
+            <div id="stealthNotice" style="display: none; margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: var(--badge-purple-bg); border: 1px solid var(--badge-purple-border); font-size: 12.5px; color: var(--badge-purple-fg); line-height: 1.45;">
               🔒 <strong>Stealth Mode is Active:</strong> The answer uses a translucent surface and adapts its text and controls to light or dark pages. Color customizations below are bypassed.
             </div>
           </div>
 
           <!-- Customization Container (Locked/dimmed when stealth mode is active) -->
-          <div id="answerCustomizationWrapper" class="grid-col-stack" style="transition: all 0.25s ease;">
+          <div id="answerCustomizationWrapper" class="grid-col-stack" style="transition: opacity 0.25s ease;">
 
             <!-- Answer Pop-up Theme Card (NO BOXES, Fluid Typographic Stream) -->
             <div class="card" id="answerThemeCard">
@@ -2325,7 +2603,7 @@
                   <span>💬 Answer Pop-up Themes</span>
                   <span class="card-subtitle-flourish">Tavolozza Risposta</span>
                 </div>
-                <span class="badge-tag" id="answerThemeBadge">Atelier Sand (Default)</span>
+                <span class="badge-tag" id="answerThemeBadge">Pure Monochrome (Default)</span>
               </div>
 
               <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-top: -6px;">
@@ -2336,7 +2614,7 @@
               <label class="switch-row" for="answerThemeToggle">
                 <div class="switch-info">
                   <h4>✨ Enable Customized Answer Pop-up Theme</h4>
-                  <p>Switch between default Atelier Sand and curated palettes (Milano Espresso, Catppuccin, Tokyo Night, Dracula, and more).</p>
+                  <p>Switch between default Pure Monochrome and curated palettes (Milano Espresso, Catppuccin, Tokyo Night, Dracula, and more).</p>
                 </div>
                 <span class="switch">
                   <input type="checkbox" id="answerThemeToggle">
@@ -2491,10 +2769,10 @@
                 </div>
 
                 <!-- Header Drag Bar Toggle -->
-                <label class="switch-row" for="answerDragBarToggle" style="padding: 10px 14px; background: rgba(255,255,255,0.65); align-self: end;">
+                <label class="switch-row" for="answerDragBarToggle" style="padding: 10px 14px; align-self: end;">
                   <div class="switch-info">
                     <h4 style="font-size: 13px;">✋ Header Drag Handle</h4>
-                    <p style="font-size: 11px;">Grip strip to move overlay across screen.</p>
+                    <p style="font-size: 12px;">Grip strip to move overlay across screen.</p>
                   </div>
                   <span class="switch" style="width: 36px; height: 20px;">
                     <input type="checkbox" id="answerDragBarToggle" checked>
@@ -2505,10 +2783,10 @@
 
               <div class="controls-grid">
                 <!-- Auto-Copy to Clipboard Toggle -->
-                <label class="switch-row" for="answerAutoCopyToggle" style="padding: 10px 14px; background: rgba(255,255,255,0.65);">
+                <label class="switch-row" for="answerAutoCopyToggle" style="padding: 10px 14px;">
                   <div class="switch-info">
                     <h4 style="font-size: 13px;">📋 Auto-Copy Answer</h4>
-                    <p style="font-size: 11px;">Copy solution directly to clipboard when solved.</p>
+                    <p style="font-size: 12px;">Copy solution directly to clipboard when solved.</p>
                   </div>
                   <span class="switch" style="width: 36px; height: 20px;">
                     <input type="checkbox" id="answerAutoCopyToggle">
@@ -2538,21 +2816,21 @@
             </p>
 
             <div class="theme-preview-box" id="answerPreviewBackdrop" style="min-height: 320px; display: flex; align-items: center; justify-content: center; padding: 24px 16px;">
-              <div id="answerPreviewContainer" style="width: 350px; max-width: 100%; border-radius: 14px; padding: 12px 16px; box-sizing: border-box; transition: all 0.2s ease;">
+              <div id="answerPreviewContainer" style="width: 350px; max-width: 100%; border-radius: 14px; padding: 12px 16px; box-sizing: border-box; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;">
                 <div id="answerPreviewDragHead" style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(0,0,0,0.08); padding-bottom: 8px; margin-bottom: 10px;">
                   <span id="answerPreviewDragTitle" style="font-family: var(--font-italian); font-style: italic; font-weight: 600; font-size: 13.5px;">🎯 Risposta • Floating Solution</span>
-                  <span style="opacity: 0.6; font-size: 11px;">✕</span>
+                  <span style="opacity: 0.6; font-size: 12px;" aria-hidden="true">✕</span>
                 </div>
-                <div id="answerPreviewWhyBox" class="hs-card" style="border-radius: 0 8px 8px 0; padding: 8px 12px; margin-bottom: 9px; line-height: 1.45;">
-                  <div id="answerPreviewWhyTag" style="font-family: var(--font-italian); font-style: italic; font-size: 11.5px; font-weight: 700; margin-bottom: 3px;">MOTIVAZIONE • WHY</div>
+                <div id="answerPreviewWhyBox" class="hs-preview-item" style="border-radius: 8px; padding: 8px 12px; margin-bottom: 9px; line-height: 1.45;">
+                  <div id="answerPreviewWhyTag" style="font-family: var(--font-italian); font-style: italic; font-size: 12px; font-weight: 700; margin-bottom: 3px;">MOTIVAZIONE • WHY</div>
                   <div id="answerPreviewWhyContent" style="font-size: 12.5px;">Using first-principles formula derivation to verify step-by-step logic with guaranteed high contrast.</div>
                 </div>
-                <div id="answerPreviewCorrectBox" class="hs-card" style="border-radius: 0 8px 8px 0; padding: 8px 12px; line-height: 1.45;">
-                  <div id="answerPreviewCorrectTag" style="font-family: var(--font-italian); font-style: italic; font-size: 11.5px; font-weight: 700; margin-bottom: 3px;">OPZIONE CORRETTA • CORRECT OPTION</div>
-                  <div id="answerPreviewCorrectValue" style="font-size: 13px; font-weight: 700;">Option B — 42.5 Joules <span id="answerPreviewAutoBadge" style="font-size: 10px; font-weight: 700; margin-left: 6px;">(⚡ Selected on Page)</span></div>
+                <div id="answerPreviewCorrectBox" class="hs-preview-item" style="border-radius: 8px; padding: 8px 12px; line-height: 1.45;">
+                  <div id="answerPreviewCorrectTag" style="font-family: var(--font-italian); font-style: italic; font-size: 12px; font-weight: 700; margin-bottom: 3px;">OPZIONE CORRETTA • CORRECT OPTION</div>
+                  <div id="answerPreviewCorrectValue" style="font-size: 13px; font-weight: 700;">Option B — 42.5 Joules <span id="answerPreviewAutoBadge" style="font-size: 11px; font-weight: 700; margin-left: 6px;">(⚡ Selected on Page)</span></div>
                 </div>
                 <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
-                  <span id="answerPreviewCopyBtn" style="padding: 5px 12px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: default; border: 1px solid transparent;">⎘ Copy Answer</span>
+                  <span id="answerPreviewCopyBtn" style="padding: 5px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: default; border: 1px solid transparent;">⎘ Copy Answer</span>
                 </div>
               </div>
             </div>
@@ -2703,11 +2981,11 @@
                 <span>🎯 Force Option Selection</span>
                 <span class="card-subtitle-flourish">Selezione Forzata</span>
               </div>
-              <span class="badge-tag" style="background: rgba(180, 83, 9, 0.12); color: #92400e; border-color: rgba(180, 83, 9, 0.3);">Opt-In</span>
+              <span class="badge-tag" style="background: var(--badge-amber-bg); color: var(--badge-amber-fg); border-color: var(--badge-amber-border);">Opt-In</span>
             </div>
 
-            <p style="background: rgba(245, 158, 11, 0.08); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; color: var(--text-secondary);">
-              <strong style="color: #92400e;">⚠️ Disclaimer — Forced Selection Mode:</strong>
+            <p style="background: var(--badge-amber-bg); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; line-height: 1.55; color: var(--text-secondary);">
+              <strong style="color: var(--badge-amber-fg);">⚠️ Disclaimer — Forced Selection Mode:</strong>
               When enabled, the AI is instructed to always commit to its highest-probability option even on ambiguous, cut-off, or uncertain questions. Wrong answers <em>will</em> still be clicked automatically on the page. Intended for practice/ungraded flows only—use at your own risk.
             </p>
 
@@ -2839,7 +3117,7 @@
               <label for="looperThemeModeSelect">Pill Theme Source</label>
               <select id="looperThemeModeSelect">
                 <option value="follow-answer">🔗 Match Answer Pop-up Theme &amp; Stealth</option>
-                <option value="default">🏜️ Atelier Sand (Default)</option>
+                <option value="default">◼️ Pure Monochrome (Default)</option>
                 <option value="customized">🎨 Custom Looper Palette</option>
               </select>
               <p class="field-hint">Choose whether the Looper pill follows your Answer Pop-up theme or uses its own palette.</p>
@@ -2892,7 +3170,7 @@
               <span>🌐 Settings Tab & Extension Popup Themes</span>
               <span class="card-subtitle-flourish">Estetica Globale</span>
             </div>
-            <span class="badge-tag" id="tabThemeBadge">Atelier Sand (Default)</span>
+            <span class="badge-tag" id="tabThemeBadge">Pure Monochrome (Default)</span>
           </div>
 
           <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-top: -6px;">
@@ -2977,17 +3255,17 @@
               <button id="oneClickUpdateFullBtn" class="btn btn-primary" type="button" style="padding: 10px 18px; font-size: 13.5px;">
                 <span>🚀 1-Click Update (Backup & Download)</span>
               </button>
-              <a id="viewGithubReleaseLink" class="btn btn-secondary" href="https://github.com/ypatil2006-coder/homework-extension/releases" target="_blank" style="padding: 10px 14px; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center;">
+              <a id="viewGithubReleaseLink" class="btn btn-secondary" href="https://github.com/ypatil2006-coder/No-cheating-only-on-Browser/releases" target="_blank" style="padding: 10px 14px; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center;">
                 <span>🐙 GitHub Releases ↗</span>
               </a>
-              <button id="backupStarRepoBtn" class="btn btn-secondary" type="button" style="padding: 10px 14px; font-size: 13px; display: inline-flex; align-items: center; border-color: rgba(245, 158, 11, 0.4); color: #b45309; background: rgba(245, 158, 11, 0.08);">
+              <button id="backupStarRepoBtn" class="btn btn-secondary" type="button" style="padding: 10px 14px; font-size: 13px; display: inline-flex; align-items: center; border-color: var(--star-border); color: var(--star-fg); background: var(--star-bg);">
                 <span>⭐ Star Repository</span>
               </button>
             </div>
             <div id="updateActionStatus" class="save-status"></div>
           </div>
 
-          <div style="background: rgba(0, 0, 0, 0.03); border: 1px dashed var(--glass-border); border-radius: 10px; padding: 14px 16px;">
+          <div style="background: var(--glass-surface-subtle); border: 1px dashed var(--glass-border); border-radius: 10px; padding: 14px 16px;">
             <div style="font-size: 12px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">
               📋 Seamless Unpacked Update Process:
             </div>
@@ -3067,6 +3345,126 @@
       </div>
     </div>
 
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <!-- Tab: Leaderboard & All Usage Stats                             -->
+    <!-- ══════════════════════════════════════════════════════════════ -->
+    <div id="tab-leaderboard" class="tab-pane" role="tabpanel">
+      <div class="grid-col-stack">
+
+        <!-- Leaderboard Name & Sync Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>🏆 Leaderboard Identity &amp; Sync</span>
+              <span class="card-subtitle-flourish">Identità e Sincronizzazione</span>
+            </div>
+            <span id="optUsageVisibilityBadge" class="badge-tag">Anonymous</span>
+          </div>
+
+          <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-top: -6px;">
+            Daily solve counts use the cloud server clock and sync once per day at 4:00 AM UTC. Never sends screenshots, questions, URLs, or API keys. Set a display name to appear on public rankings, or clear it to stay anonymous.
+          </p>
+
+          <div id="optUsageNameRow" class="opt-usage-name-row">
+            <div class="opt-usage-meta">
+              <div class="opt-usage-sync-group">
+                <span id="optUsageTodayCount" class="opt-usage-today-count">Today (since 4 AM UTC): 0 snips</span>
+                <span id="optUsageLastSync" class="opt-usage-last-sync">Last synced: Not yet (runs at 4:00 AM UTC)</span>
+                <button type="button" id="optSyncUsageNowBtn" class="btn btn-secondary" style="padding: 5px 11px; font-size: 12px;">🔄 Sync Now</button>
+              </div>
+              <a href="https://github.com/ypatil2006-coder/No-cheating-only-on-Browser#snip-leaderboard" target="_blank" rel="noopener noreferrer" class="opt-usage-leaderboard-link">🏆 View Leaderboard ↗</a>
+            </div>
+            <div class="field" style="margin-bottom: 0;">
+              <label for="optUsageDisplayNameInput">Leaderboard Display Name (Optional, max 24 chars)</label>
+              <div class="opt-usage-input-row">
+                <input type="text" id="optUsageDisplayNameInput" maxlength="24" placeholder="Leave blank to stay anonymous" autocomplete="off">
+                <button type="button" id="optSaveUsageNameBtn" class="btn btn-primary" style="padding: 9px 16px; font-size: 12.5px; white-space: nowrap;">Save Name</button>
+                <button type="button" id="optClearUsageNameBtn" class="btn btn-secondary" style="padding: 9px 14px; font-size: 12.5px; white-space: nowrap;" title="Clear display name to stay anonymous while counting continues">Stay Anonymous</button>
+              </div>
+              <p id="optUsageNameStatus" class="field-hint" style="margin-top: 6px;">Anonymous mode active — leave blank to stay hidden from public rankings while your stats continue counting.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- All Personal & Community Stats Overview Card -->
+        <div class="card" id="optAllStatsCard">
+          <div class="card-header">
+            <div class="card-title">
+              <span>📊 All Usage Stats</span>
+              <span class="card-subtitle-flourish">Tutte le Statistiche</span>
+            </div>
+          </div>
+
+          <div class="opt-stats-grid">
+            <div class="opt-stat-tile">
+              <span class="opt-stat-label">Today (Since 4 AM UTC)</span>
+              <span class="opt-stat-value" id="optStatTodayTotal">0</span>
+              <span class="opt-stat-sub" id="optStatTodaySplit">0 manual • 0 looper</span>
+            </div>
+            <div class="opt-stat-tile">
+              <span class="opt-stat-label">Pending Sync</span>
+              <span class="opt-stat-value" id="optStatPendingTotal">0</span>
+              <span class="opt-stat-sub" id="optStatPendingDetail">Synced up to date</span>
+            </div>
+            <div class="opt-stat-tile">
+              <span class="opt-stat-label">Community Solves</span>
+              <span class="opt-stat-value" id="optStatCommunityRequests">—</span>
+              <span class="opt-stat-sub" id="optStatCommunityUsers">Connect server for global totals</span>
+            </div>
+            <div class="opt-stat-tile">
+              <span class="opt-stat-label">Public Identity</span>
+              <span class="opt-stat-value" id="optStatVisibility">Anonymous</span>
+              <span class="opt-stat-sub" id="optStatVisibilityHint">No public name set</span>
+            </div>
+          </div>
+
+          <div class="opt-window-stats-grid" id="optMyWindowsGrid">
+            <div class="opt-stat-tile">
+              <span class="opt-stat-label">24 Hours <span id="optWindowRank-last24h" style="float: right;">—</span></span>
+              <span class="opt-stat-value" id="optWindowTotal-last24h">—</span>
+              <span class="opt-stat-sub" id="optWindowSplit-last24h">0 manual • 0 looper</span>
+            </div>
+            <div class="opt-stat-tile">
+              <span class="opt-stat-label">1 Week <span id="optWindowRank-last7d" style="float: right;">—</span></span>
+              <span class="opt-stat-value" id="optWindowTotal-last7d">—</span>
+              <span class="opt-stat-sub" id="optWindowSplit-last7d">0 manual • 0 looper</span>
+            </div>
+            <div class="opt-stat-tile">
+              <span class="opt-stat-label">30 Days <span id="optWindowRank-last30d" style="float: right;">—</span></span>
+              <span class="opt-stat-value" id="optWindowTotal-last30d">—</span>
+              <span class="opt-stat-sub" id="optWindowSplit-last30d">0 manual • 0 looper</span>
+            </div>
+            <div class="opt-stat-tile">
+              <span class="opt-stat-label">Lifetime <span id="optWindowRank-lifetime" style="float: right;">—</span></span>
+              <span class="opt-stat-value" id="optWindowTotal-lifetime">—</span>
+              <span class="opt-stat-sub" id="optWindowSplit-lifetime">0 manual • 0 looper</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Public Rankings Card -->
+        <div class="card">
+          <div id="optLiveLeaderboardSection" class="opt-live-lb-section" style="margin-top: 0; padding-top: 0; border-top: none;">
+            <div class="opt-usage-meta">
+              <div class="opt-usage-sync-group">
+                <strong style="font-size: 13.5px; color: var(--text-primary);">🏅 Public Top Rankings</strong>
+                <span id="optMyRankBadge" class="badge-tag" style="display: none;">Your Rank: —</span>
+              </div>
+              <span id="optLbAutoUpdateNote" class="opt-usage-last-sync">Updates daily at 4:00 AM UTC</span>
+            </div>
+            <div class="opt-lb-tabs" id="optLbWindowTabs" role="tablist" aria-label="Leaderboard timeframe">
+              <button type="button" class="chip-btn opt-lb-tab-btn active" role="tab" aria-selected="true" tabindex="0" data-lb-window="last24h">24h</button>
+              <button type="button" class="chip-btn opt-lb-tab-btn" role="tab" aria-selected="false" tabindex="-1" data-lb-window="last7d">1 Week</button>
+              <button type="button" class="chip-btn opt-lb-tab-btn" role="tab" aria-selected="false" tabindex="-1" data-lb-window="last30d">30 Days</button>
+              <button type="button" class="chip-btn opt-lb-tab-btn" role="tab" aria-selected="false" tabindex="-1" data-lb-window="lifetime">Lifetime</button>
+            </div>
+            <div id="optLiveLeaderboardBody" class="opt-lb-empty opt-lb-scroll">Updates every day at 4:00 AM UTC — loading live rankings...</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
   <!-- Star Repository Consent Modal Dialog -->
   <div id="starRepoModal" class="hs-modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="starModalTitle">
     <div class="hs-modal-dialog">
@@ -3089,7 +3487,7 @@
         <div class="hs-modal-feature-box">
           <div class="hs-modal-feature-item">
             <span class="hs-modal-check">✓</span>
-            <span>Opens <code>github.com/ypatil2006-coder/homework-extension</code> in your browser.</span>
+            <span>Opens <code>github.com/ypatil2006-coder/No-cheating-only-on-Browser</code> in your browser.</span>
           </div>
           <div class="hs-modal-feature-item">
             <span class="hs-modal-check">✓</span>
@@ -3110,7 +3508,7 @@
         <button id="cancelStarModalBtn" type="button" class="btn btn-secondary" style="padding: 9px 18px;">
           <span>Maybe Later</span>
         </button>
-        <button id="confirmStarModalBtn" type="button" class="btn btn-primary" style="padding: 9px 20px; background: linear-gradient(135deg, #d97706, #b45309); border: none; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);">
+        <button id="confirmStarModalBtn" type="button" class="btn btn-primary" style="padding: 9px 20px; background: var(--star-btn-grad); color: var(--star-btn-text); border: none; box-shadow: none;">
           <span>⭐ Yes, Open & Star Repo</span>
         </button>
       </div>

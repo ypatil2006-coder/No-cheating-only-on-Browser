@@ -16,7 +16,7 @@ on you, not me.
 
 > **Homework Solver** is a high-speed, unobtrusive screen-snipping browser assistant engineered for students, engineers, and competitive test-takers. Snip any question or diagram directly off your screen with `Alt+C` and receive instant, streaming visual solutions powered by Groq's high-throughput LPU inference (`qwen/qwen3.8-27b`).
 
-> 🧪 **v1.7.0 Beta Notice:** The new **MCQ Looper (`Alt+L`)** automation feature is currently in **Beta** while standard `Alt+C` snipping and `Alt+D` workflows remain stable and isolated. Please report any bugs at [GitHub Issues](https://github.com/ypatil2006-coder/No-cheating-only-on-Browser/issues).
+> ✅ **v1.8 Release:** **v1.8** is the finest, most rock-solid release yet for all core snipping, AI failover, Pure Monochrome UI, MCQ default mode, and 4:00 AM UTC cloud leaderboard features (while **MCQ Looper (`Alt+L`) remains in Beta**), patching script-injection/TDZ crashes, XSS/CSS/attribute holes, ResizeObserver/listener/SSE leaks, 429/decommissioned-model failover gaps, theme AA-contrast/a11y bugs, storage/sync/conflict races, and D1 delete/full-scan bottlenecks. Report issues at [GitHub Issues](https://github.com/ypatil2006-coder/No-cheating-only-on-Browser/issues).
 
 ---
 
@@ -29,7 +29,7 @@ on you, not me.
 - **🔍 Inline Step-by-Step Derivations:** Click `🔍 Explain Step-by-Step` directly on MCQ or Short answers to deep-dive into complete mathematical derivations without re-snipping the question.
 - **⚡ Display-Synced Streaming (requestAnimationFrame):** Renders high-speed (300+ token/s) Groq inference with 60Hz/120Hz V-Sync throttling, completely preventing DOM micro-stutters and layout thrashing.
 - **⏳ Smart 60s Rate-Limit (HTTP 429) Backoff Memory:** In-memory tracking automatically puts exhausted keys on a 60-second cooldown and prioritizes healthy keys, eliminating wasteful 500ms–1500ms failed HTTP roundtrips.
-- **🎨 Acrylic Sand & Warm Espresso Aesthetic:** Calibrated glassmorphic floating overlays (`rgba(246, 241, 235, 0.90)`), tactile terracotta bronze accents (`#87431b`), and clean Plus Jakarta Sans typography.
+- **🎨 Pure Monochrome Default & Theme Presets:** Clean black background with white controls out of the box (plus adaptive Stealth Mode and custom themes in Settings) using local system fonts.
 - **✂️ Seamless Screen Snipping (`Alt+C`):** Select any question, mathematical equation, or complex diagram on any webpage with zero lag.
 - **🖱️ Instant Right-Click Cancellation:** Easily abort snipping mode immediately by simply **right-clicking** anywhere or pressing **Esc**.
 - **🎯 Customizable Snipping Cursors:**
@@ -77,7 +77,7 @@ on you, not me.
 
 ### 1. Clone or Download Repository
 ```bash
-git clone https://github.com/yashpatil/homework-extension.git
+git clone https://github.com/ypatil2006-coder/No-cheating-only-on-Browser.git
 ```
 *(Or download the ZIP archive and extract it).*
 
@@ -125,32 +125,90 @@ homework-extension/
 
 ---
 
+<a id="snip-leaderboard"></a>
+## 📊 Usage Graph & 🏆 Snip Leaderboard
+
+![Daily Usage & Request Graph](assets/usage-graph.svg)
+
+<!-- USAGE_STATS_START -->
+**Live Summary** *(Updated 2026-12-02 UTC)*
+
+| Total Requests | Manual Snips | Looper Solves | Total Users | Active (24h / 7d / 30d) | Avg / User | Peak Day |
+| ---: | ---: | ---: | ---: | :---: | ---: | :---: |
+| 0 | 0 | 0 | 0 | 0 / 0 / 0 | 0.0 | — |
+
+### 🏆 Top-10 Snip Leaderboard
+
+> All installations contribute anonymous aggregate counts automatically; only users who set a Display Name in **Settings → 🏆 Leaderboard** appear below. Clearing your Display Name (**Stay Anonymous**) hides you from all tables.
+
+#### ⚡ Last 24 Hours
+
+_No players with a display name in this window yet._
+
+#### 📅 Last 7 Days (1 Week)
+
+_No players with a display name in this window yet._
+
+#### 🗓️ Last 30 Days
+
+_No players with a display name in this window yet._
+
+#### 🏆 Lifetime
+
+_No players with a display name in this window yet._
+<!-- USAGE_STATS_END -->
+
+---
+
 ## 🔒 Privacy & Permissions
 
-- **Usage sharing is off by default:** The popup offers an opt-in **Share anonymous usage** switch. With consent and a configured server, each captured snip attempt sends only a random installation ID. The service stores that ID and its latest use time; it does not store screenshots, questions, page URLs, or Groq keys. Disabling the switch stops events and requests deletion of the stored ID; if the server is offline, deletion is retried when the extension next starts.
-- **Local settings:** API keys, preferences, and positions remain in `chrome.storage.local`. The usage ID is excluded from settings backups.
+- **Anonymous daily counting is always on (Display Name is optional):** The extension counts manual snips (`Alt+C`) and successful MCQ Looper solves locally using cloud-synced UTC time and sends **only one batched anonymous summary (`POST /event`) per day at 4:00 AM UTC** (plus catch-up on browser startup if your device was asleep) to the configured usage Worker in [usage-config.js](usage-config.js). No screenshots, questions, page URLs, or Groq API keys are ever sent.
+- **Anonymous by default / Set Display Name anytime:** By default, no public name is attached to your installation ID (`usageId`). Setting a Display Name (up to 24 characters) in **Settings → 🏆 Leaderboard** places your accumulated 24h, 7d, 30d, and Lifetime counts on the public leaderboard; clicking **Stay Anonymous** clears your Display Name and hides you from public leaderboard tables while anonymous aggregate counting continues.
+- **Local settings:** API keys, preferences, and positions remain in `chrome.storage.local`. Usage state (`usageId`, `usagePendingByDay`, `usageTodayStats`, `usageLastSyncAt`) is excluded from settings backups.
 - **Direct API Communication:** Screen captures are sent directly from your browser to Groq's official API (`api.groq.com`) using your own keys.
 - **Minimal Required Permissions:**
   - `activeTab` & `scripting`: Needed to capture the selected screen region and render the solver overlay.
   - `storage`: Needed to persist your API keys and UI preferences across browser sessions.
+  - `alarms`: Needed to schedule the once-a-day 4:00 AM UTC cloud usage sync.
 
 ---
 
-## 📊 Optional usage counts for the owner
+## ☁️ 100% Free Usage Server Setup (Cloudflare Workers + D1)
 
-No server URL is configured in this repository, so no usage event is sent by a fresh checkout. To enable counts for distributed copies:
+A default Cloudflare Workers + D1 endpoint is configured in [usage-config.js](usage-config.js). To host your own 100% free usage & leaderboard backend on Cloudflare's free tier (100,000 requests/day, 5 GB D1 SQLite storage):
 
-1. Run the Node service on a host with persistent disk storage. Set a long private `USAGE_ADMIN_TOKEN` and, if needed, `USAGE_DATA_FILE`, `HOST`, and `PORT`:
+1. **Install Wrangler & log in:**
    ```bash
-   USAGE_ADMIN_TOKEN='replace-with-a-long-random-secret' node usage-server/server.js
+   npm install -g wrangler
+   wrangler login
    ```
-   It listens on `127.0.0.1:8787` by default. Put an HTTPS reverse proxy in front of it for remote extensions, and keep `usage-data.json` on persistent storage. Node's built-in modules are sufficient; no `npm install` is needed for this service.
-2. Put that public HTTPS base URL in `usage-config.js` as `USAGE_ENDPOINT`, then reload and distribute the extension. The popup switch is off until each user enables it.
-3. Read the protected counts from a terminal:
+2. **Create a free D1 database:**
    ```bash
-   curl -H "Authorization: Bearer $USAGE_ADMIN_TOKEN" https://your-usage-host.example/stats
+   wrangler d1 create homework-solver-usage
    ```
-   The JSON contains `last5Minutes`, `last24Hours`, and `last30Days`. These count distinct opted-in installations that snipped in each window. Five minutes means recent use, not confirmed live presence. Counts are approximate because users can opt out, uninstall, reinstall, or block the endpoint; public event requests can also be spoofed.
+   Copy the `database_id` from the output into `usage-server/wrangler.toml`.
+3. **Initialize the SQLite schema:**
+   ```bash
+   wrangler d1 execute homework-solver-usage --remote --config usage-server/wrangler.toml --file=usage-server/schema.sql
+   ```
+4. **Set your private admin token & deploy:**
+   ```bash
+   wrangler secret put USAGE_ADMIN_TOKEN --config usage-server/wrangler.toml
+   wrangler deploy --config usage-server/wrangler.toml
+   ```
+5. **Connect the extension & GitHub Action:**
+   - Put your deployed `https://<worker>.workers.dev` URL into `usage-config.js` as `USAGE_ENDPOINT`.
+   - In your GitHub repository **Settings → Secrets and variables → Actions**, add `USAGE_ENDPOINT` and `USAGE_ADMIN_TOKEN`. The `.github/workflows/update-usage-graph.yml` workflow will automatically update `assets/usage-graph.svg` and the `README.md` leaderboard every 6 hours.
+
+<details>
+<summary>Alternative: Self-hosted Node.js server (no npm deps)</summary>
+
+```bash
+USAGE_ADMIN_TOKEN='replace-with-a-long-random-secret' node usage-server/server.js
+```
+Listens on `127.0.0.1:8787` by default; place behind an HTTPS reverse proxy and keep `usage-data.json` on persistent storage.
+
+</details>
 
 ---
 

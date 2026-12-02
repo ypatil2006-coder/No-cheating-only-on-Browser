@@ -1,39 +1,58 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework Solver</title>
   <style>
     :root {
-      --sand-bg-start: #f8f3ec;
-      --sand-bg-mid: #eee3d5;
-      --sand-bg-end: #e4d5c1;
-      --glass-surface: rgba(255, 252, 248, 0.85);
-      --glass-surface-subtle: rgba(255, 252, 248, 0.7);
-      --glass-border: rgba(184, 158, 134, 0.3);
-      --glass-border-subtle: rgba(184, 158, 134, 0.35);
-      --text-primary: #26160d;
-      --text-secondary: #563e30;
-      --text-muted: #694d3c;
-      --primary: #9b5329;
-      --primary-glow: rgba(155, 83, 41, 0.22);
-      --groq-pill-bg: rgba(205, 82, 30, 0.1);
-      --groq-pill-text: #852e0d;
-      --groq-pill-border: rgba(205, 82, 30, 0.25);
-      --popup-btn-grad: linear-gradient(135deg, #a45a2a 0%, #87431b 100%);
-      --popup-btn-hover: linear-gradient(135deg, #b3632e 0%, #94491d 100%);
-      --popup-btn-text: #fffaf5;
-      --input-bg: rgba(255, 255, 255, 0.85);
-      --input-border: rgba(184, 158, 134, 0.4);
+      --sand-bg-start: #000000;
+      --sand-bg-mid: #000000;
+      --sand-bg-end: #000000;
+      --glass-surface: #0a0a0a;
+      --glass-surface-subtle: #141414;
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-border-subtle: rgba(255, 255, 255, 0.1);
+      --text-primary: #ffffff;
+      --text-secondary: #d4d4d8;
+      --text-muted: #a1a1aa;
+      --primary: #ffffff;
+      --primary-glow: transparent;
+      --groq-pill-bg: rgba(255, 255, 255, 0.08);
+      --groq-pill-text: #ffffff;
+      --groq-pill-border: rgba(255, 255, 255, 0.22);
+      --popup-btn-grad: #ffffff;
+      --popup-btn-hover: #e4e4e7;
+      --popup-btn-text: #000000;
+      --input-bg: #0a0a0a;
+      --input-border: rgba(255, 255, 255, 0.2);
+      --input-placeholder: #a1a1aa;
+      --success: #6ee7b7;
+      --warning: #fbbf24;
+      --danger: #fca5a5;
+      --star-fg: #fcd34d;
+      --star-bg: rgba(251, 191, 36, 0.14);
+      --star-border: rgba(251, 191, 36, 0.38);
+      --star-btn-grad: linear-gradient(135deg, #a34707, #843204);
+      --star-btn-hover: linear-gradient(135deg, #b45309, #92400e);
+      --badge-amber-fg: #fcd34d;
+      --theme-active-wash: rgba(255, 255, 255, 0.08);
+      color-scheme: dark;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    ::selection { background: var(--theme-active-wash); color: var(--text-primary); }
+    html { scrollbar-width: thin; scrollbar-color: var(--glass-border-subtle) transparent; }
+    body::-webkit-scrollbar { width: 6px; }
+    body::-webkit-scrollbar-thumb { background: var(--glass-border-subtle); border-radius: 3px; }
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
     body {
       width: 295px;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--sand-bg-mid, #ede3d4);
-      background-color: var(--sand-bg-mid, #ede3d4);
+      background: var(--sand-bg-mid, #000000);
+      background-color: var(--sand-bg-mid, #000000);
       background-image: linear-gradient(160deg, var(--sand-bg-start) 0%, var(--sand-bg-mid) 50%, var(--sand-bg-end) 100%);
       color: var(--text-primary);
       padding: 0;
@@ -43,14 +62,11 @@
     }
     .header {
       background: var(--glass-surface);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       padding: 13px 15px;
       border-bottom: 1px solid var(--glass-border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.04);
     }
     .title {
       font-family: 'Playfair Display', Georgia, serif;
@@ -94,13 +110,11 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 4px 14px var(--primary-glow);
-      transition: transform 0.1s ease, box-shadow 0.12s ease, background 0.12s ease;
+      transition: transform 0.1s ease, background 0.12s ease;
     }
     .snip-btn:hover {
       background: var(--popup-btn-hover);
       transform: translateY(-1px);
-      box-shadow: 0 6px 18px var(--primary-glow);
     }
     .snip-btn:active {
       transform: scale(0.96);
@@ -152,21 +166,17 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 12.5px;
       font-weight: 500;
-      outline: none;
       cursor: pointer;
-      transition: border-color 0.12s ease, box-shadow 0.12s ease;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
+      transition: border-color 0.12s ease;
     }
     select:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-glow);
     }
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: var(--glass-surface-subtle);
-      backdrop-filter: blur(10px);
       padding: 9px 12px;
       border-radius: 8px;
       border: 1px solid var(--glass-border-subtle);
@@ -218,7 +228,8 @@
       position: absolute;
       cursor: pointer;
       top: 0; left: 0; right: 0; bottom: 0;
-      background-color: var(--glass-border-subtle);
+      background-color: rgba(128, 128, 128, 0.35);
+      box-shadow: inset 0 0 0 1px rgba(128, 128, 128, 0.28);
       transition: background-color .15s ease;
       border-radius: 20px;
     }
@@ -229,13 +240,14 @@
       width: 15px;
       left: 3px;
       bottom: 3px;
-      background-color: white;
-      transition: transform .15s cubic-bezier(0.16, 1, 0.3, 1);
+      background-color: #ffffff;
+      transition: transform .15s cubic-bezier(0.16, 1, 0.3, 1), background-color .15s ease;
       border-radius: 50%;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      box-shadow: none;
     }
     input:checked + .slider {
       background-color: var(--primary);
+      box-shadow: none;
     }
     input:focus-visible + .slider {
       outline: 2px solid var(--primary);
@@ -243,6 +255,7 @@
     }
     input:checked + .slider:before {
       transform: translateX(15px);
+      background-color: var(--popup-btn-text, #000000);
     }
     .more-settings-btn {
       width: 100%;
@@ -260,7 +273,6 @@
       justify-content: center;
       gap: 6px;
       transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
       margin-top: 2px;
     }
     .more-settings-btn:hover {
@@ -274,9 +286,9 @@
     }
     .star-repo-btn {
       width: 100%;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(200, 78, 27, 0.1) 100%);
-      color: #773307;
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: var(--star-bg);
+      color: var(--star-fg);
+      border: 1px solid var(--star-border);
       border-radius: 8px;
       padding: 8px 12px;
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -288,7 +300,6 @@
       justify-content: center;
       gap: 6px;
       transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
-      box-shadow: 0 1px 4px rgba(245, 158, 11, 0.08);
       margin-top: 1px;
     }
     .star-repo-btn:hover {
@@ -307,9 +318,9 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(20, 10, 5, 0.6);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       z-index: 999;
       display: flex;
       align-items: center;
@@ -322,11 +333,11 @@
       to { opacity: 1; }
     }
     .popup-modal-dialog {
-      background: var(--sand-bg-start, #fffaf5);
+      background: var(--sand-bg-start, #000000);
       border: 1px solid var(--glass-border);
       border-radius: 12px;
       padding: 14px 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      box-shadow: none;
       width: 100%;
     }
     .popup-subtle-btn {
@@ -341,7 +352,7 @@
       font-family: inherit;
     }
     .popup-subtle-btn:hover {
-      background: rgba(0, 0, 0, 0.04);
+      background: var(--glass-surface-subtle);
       color: var(--text-primary);
     }
     .popup-confirm-star-btn {
@@ -350,14 +361,13 @@
       font-weight: 700;
       border-radius: 6px;
       border: none;
-      background: linear-gradient(135deg, #a34707, #843204);
-      color: #ffffff;
+      background: var(--star-btn-grad);
+      color: var(--star-btn-text, #ffffff);
       cursor: pointer;
       font-family: inherit;
-      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.3);
     }
     .popup-confirm-star-btn:hover {
-      background: linear-gradient(135deg, #b45309, #92400e);
+      background: var(--star-btn-hover);
     }
     .footer {
       padding: 9px 15px 11px;
@@ -385,7 +395,6 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      box-shadow: 0 2px 8px rgba(200, 78, 27, 0.08);
       animation: updateSlideDown 0.2s ease-out;
     }
     @keyframes updateSlideDown {
@@ -403,17 +412,19 @@
       gap: 6px;
       font-size: 12px;
       font-weight: 700;
-      color: #852e0d;
+      color: var(--badge-amber-fg);
     }
     .update-pulse-dot {
       width: 7px;
       height: 7px;
-      background: #c84e1b;
+      background: var(--primary);
       border-radius: 50%;
       flex-shrink: 0;
     }
     .update-dismiss-btn {
-      padding: 2px 6px;
+      min-width: 24px;
+      min-height: 24px;
+      padding: 4px 6px;
       background: transparent;
       border: none;
       color: var(--text-muted);
@@ -424,7 +435,7 @@
     }
     .update-dismiss-btn:hover {
       color: var(--text-primary);
-      background: rgba(0, 0, 0, 0.05);
+      background: var(--glass-surface-subtle);
     }
     .update-banner-body {
       font-size: 12px;
@@ -435,9 +446,9 @@
       width: 100%;
       padding: 7px 10px;
       border-radius: 6px;
-      border: 1px solid rgba(200, 78, 27, 0.3);
+      border: 1px solid var(--glass-border);
       background: var(--popup-btn-grad);
-      color: #fffaf5;
+      color: var(--popup-btn-text);
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 12px;
       font-weight: 700;
@@ -446,8 +457,7 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      box-shadow: 0 2px 6px var(--primary-glow);
-      transition: all 0.12s ease;
+      transition: transform 0.12s ease, background 0.12s ease;
     }
     .update-action-btn:hover {
       background: var(--popup-btn-hover);
@@ -456,8 +466,21 @@
     .update-status-msg {
       font-size: 12px;
       font-weight: 600;
-      color: #1d6638;
+      color: var(--success);
       text-align: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .popup-modal-backdrop, .update-banner { animation: none; }
+      .slider:before { transition: none; }
+      .snip-btn:hover, .snip-btn:active,
+      .looper-btn:hover, .looper-btn:active,
+      .more-settings-btn:hover, .more-settings-btn:active,
+      .star-repo-btn:hover, .star-repo-btn:active,
+      .toggle-row:active,
+      .update-action-btn:hover {
+        transform: none;
+      }
     }
   </style>
 </head>
@@ -475,7 +498,7 @@
         <span class="update-pulse-dot"></span>
         <span>Update Available: <strong id="updateVerText">v1.2.0</strong></span>
       </div>
-      <button id="dismissUpdateBtn" class="update-dismiss-btn" title="Dismiss" type="button">✕</button>
+      <button id="dismissUpdateBtn" class="update-dismiss-btn" title="Dismiss" aria-label="Dismiss update notification" type="button"><span aria-hidden="true">✕</span></button>
     </div>
     <div class="update-banner-body">
       <span>Backup keys & download latest release</span>
@@ -491,8 +514,8 @@
       <span>✂️ Start Snipping</span>
     </button>
 
-    <button id="looperBtn" class="looper-btn" type="button" title="Toggle MCQ Looper (Alt+L)">
-      <span>🔁 Start / Stop Looper</span>
+    <button id="looperBtn" class="looper-btn" type="button" title="Toggle MCQ Looper (Beta) (Alt+L)">
+      <span>🔁 Start / Stop Looper (Beta)</span>
     </button>
 
     <div class="field-group">
@@ -522,9 +545,9 @@
     <div class="field-group">
       <label for="styleSelect">Answer Style</label>
       <select id="styleSelect">
+        <option value="mcq" selected>🔘 MCQ — Correct Option Only</option>
         <option value="detailed">💻 Code Only</option>
         <option value="short">⚡ Short (Why + Answer)</option>
-        <option value="mcq">🔘 MCQ — Correct Option Only</option>
       </select>
     </div>
 
@@ -534,17 +557,6 @@
       </span>
       <span class="switch">
         <input type="checkbox" id="autoSelectCb">
-        <span class="slider"></span>
-      </span>
-    </label>
-
-    <label class="toggle-row" for="usageConsentCb">
-      <span class="usage-consent-copy">
-        <span class="toggle-label">📊 Share anonymous usage</span>
-        <span class="usage-consent-hint">Random ID when you snip. No screenshots, questions, or page URLs.</span>
-      </span>
-      <span class="switch">
-        <input type="checkbox" id="usageConsentCb">
         <span class="slider"></span>
       </span>
     </label>
@@ -563,11 +575,11 @@
   </div>
 
   <!-- Compact Star Consent Modal for Popup -->
-  <div id="popupStarModal" class="popup-modal-backdrop" style="display: none;">
+  <div id="popupStarModal" class="popup-modal-backdrop" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="popupStarModalTitle">
     <div class="popup-modal-dialog">
       <div style="display: flex; align-items: center; gap: 7px; margin-bottom: 6px;">
-        <span style="font-size: 16px;">⭐</span>
-        <strong style="font-size: 13px; color: var(--text-primary); font-family: 'Playfair Display', Georgia, serif;">Support Homework Solver</strong>
+        <span style="font-size: 16px;" aria-hidden="true">⭐</span>
+        <strong id="popupStarModalTitle" style="font-size: 13px; color: var(--text-primary); font-family: Georgia, serif;">Support Homework Solver</strong>
       </div>
       <p style="font-size: 12px; color: var(--text-secondary); line-height: 1.45; margin: 6px 0 14px;">
         Starring our GitHub repo keeps updates free and active! If you're signed in to GitHub, we'll automatically star it for you.

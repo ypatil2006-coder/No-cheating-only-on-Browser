@@ -1,5 +1,3 @@
-const DEFAULT_GROQ_KEYS = "";
-
 function updateKeyCountHint() {
   const raw = document.getElementById("apiKey").value.trim();
   const count = raw.split(/[\n,]+/).map(k => k.trim()).filter(Boolean).length;
@@ -16,8 +14,9 @@ const DEFAULT_CUSTOM_RETICLE = `url("data:image/svg+xml,%3Csvg xmlns='http://www
 function getActiveCursorCss(preset, customUrl) {
   if (preset === "default") return "default";
   if (preset === "custom") {
-    if (customUrl && customUrl.trim()) {
-      return `url("${customUrl.trim()}"), crosshair`;
+    const url = typeof customUrl === "string" ? customUrl.trim() : "";
+    if (url && /^(?:https?:\/\/|data:image\/)/i.test(url) && !/["'()\\\r\n]/.test(url)) {
+      return `url("${url}"), crosshair`;
     }
     return DEFAULT_CUSTOM_RETICLE;
   }
@@ -57,7 +56,7 @@ let snipDimming = 15;
 let snipBorderThickness = 2; // Supports 0px absolute zero
 let snipFillOpacity = 12;
 let snipBorderStyle = "dashed";
-let snipBorderGlow = true;
+let snipBorderGlow = false;
 let snipShowHint = true;
 
 // ── Answer Pop-up Optics & Geometry State ───────────
@@ -65,8 +64,8 @@ let answerStealthMode = false;
 let answerBorderThickness = 1; // Supports 0px absolute zero
 let answerBorderRadius = 14;
 let answerWidth = 350;
-let answerOpacity = 98;
-let answerBlur = 14;
+let answerOpacity = 100;
+let answerBlur = 0;
 let answerFontSize = 13;
 let answerBorderStyle = "solid";
 let answerDragBar = true;
@@ -78,27 +77,6 @@ let answerCustomBgColor = "#181825";
 let answerCustomTextColor = "#cdd6f4";
 let answerCustomBorderColor = "#89b4fa";
 
-function colorWithAlpha(colorStr, alpha) {
-  if (alpha <= 0) return "transparent";
-  if (!colorStr) return `rgba(0, 0, 0, ${alpha})`;
-  colorStr = colorStr.trim();
-  if (colorStr.startsWith("#")) {
-    let hex = colorStr.slice(1);
-    if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
-    const r = parseInt(hex.slice(0, 2), 16) || 0;
-    const g = parseInt(hex.slice(2, 4), 16) || 0;
-    const b = parseInt(hex.slice(4, 6), 16) || 0;
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  }
-  if (colorStr.startsWith("rgb")) {
-    const parts = colorStr.match(/[\d.]+/g);
-    if (parts && parts.length >= 3) {
-      return `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, ${alpha})`;
-    }
-  }
-  return colorStr;
-}
-
 function renderThemeGrid(containerId, activeThemeId, onSelectCallback) {
   const grid = document.getElementById(containerId);
   if (!grid || typeof HS_THEMES === "undefined") return;
@@ -107,10 +85,12 @@ function renderThemeGrid(containerId, activeThemeId, onSelectCallback) {
   const themeEntries = Object.entries(HS_THEMES).filter(([id]) => id !== "default");
 
   themeEntries.forEach(([id, theme]) => {
-    const item = document.createElement("div");
+    const item = document.createElement("button");
     const isActive = (id === activeThemeId);
+    item.type = "button";
     item.className = `theme-flow-entry ${isActive ? "active" : ""}`;
     item.dataset.themeId = id;
+    item.setAttribute("aria-pressed", String(isActive));
 
     const gradient = theme.silkGradient || 
       `linear-gradient(90deg, ${(theme.swatches || []).join(', ')})`;
@@ -169,6 +149,16 @@ function renderAllThemeGrids() {
   }
 }
 
+function syncActiveThemeEntries(gridSelector, activeId) {
+  document.querySelectorAll(`${gridSelector} .theme-flow-entry, ${gridSelector} .theme-card`).forEach(c => {
+    const isAct = (c.dataset.themeId === activeId);
+    c.classList.toggle("active", isAct);
+    c.setAttribute("aria-pressed", String(isAct));
+    const ind = c.querySelector(".theme-flow-indicator");
+    if (ind) ind.innerText = isAct ? '✦' : '•';
+  });
+}
+
 function updateThemeUI() {
   const isSnipCustom = (snipThemeMode === "customized");
   const isAnswerCustom = (answerThemeMode === "customized");
@@ -187,16 +177,10 @@ function updateThemeUI() {
     : ((typeof HS_THEMES !== "undefined" && HS_THEMES["default"]) ? HS_THEMES["default"] : null);
 
   if (snipBadge && activeSnipTheme) {
-    snipBadge.innerText = isSnipCustom ? `${activeSnipTheme.name} ✦` : "Atelier Sand (Default)";
+    snipBadge.innerText = isSnipCustom ? `${activeSnipTheme.name} ✦` : "Pure Monochrome (Default)";
   }
 
-  // Update active entries in snip flow
-  document.querySelectorAll("#snipThemeGrid .theme-flow-entry, #snipThemeGrid .theme-card").forEach(c => {
-    const isAct = (c.dataset.themeId === snipCustomTheme);
-    c.classList.toggle("active", isAct);
-    const ind = c.querySelector(".theme-flow-indicator");
-    if (ind) ind.innerText = isAct ? '✦' : '•';
-  });
+  syncActiveThemeEntries("#snipThemeGrid", snipCustomTheme);
 
   // 2. Answer Pop-up UI elements
   const answerToggle = document.getElementById("answerThemeToggle");
@@ -211,16 +195,10 @@ function updateThemeUI() {
     : ((isSnipCustom && activeSnipTheme) ? activeSnipTheme : ((typeof HS_THEMES !== "undefined" && HS_THEMES["default"]) ? HS_THEMES["default"] : null));
 
   if (answerBadge && activeAnswerTheme) {
-    answerBadge.innerText = isAnswerCustom ? `${activeAnswerTheme.name} ✦` : "Atelier Sand (Default)";
+    answerBadge.innerText = isAnswerCustom ? `${activeAnswerTheme.name} ✦` : "Pure Monochrome (Default)";
   }
 
-  // Update active entries in answer flow
-  document.querySelectorAll("#answerTabThemeGrid .theme-flow-entry, #answerTabThemeGrid .theme-card").forEach(c => {
-    const isAct = (c.dataset.themeId === answerCustomTheme);
-    c.classList.toggle("active", isAct);
-    const ind = c.querySelector(".theme-flow-indicator");
-    if (ind) ind.innerText = isAct ? '✦' : '•';
-  });
+  syncActiveThemeEntries("#answerTabThemeGrid", answerCustomTheme);
 
   // Stealth Mode controls in UI
   const stealthToggle = document.getElementById("answerStealthToggle");
@@ -281,16 +259,10 @@ function updateThemeUI() {
     : ((typeof HS_THEMES !== "undefined" && HS_THEMES["default"]) ? HS_THEMES["default"] : null);
 
   if (tabBadge && activeTabTheme) {
-    tabBadge.innerText = isTabCustom ? `${activeTabTheme.name} ✦` : "Atelier Sand (Default)";
+    tabBadge.innerText = isTabCustom ? `${activeTabTheme.name} ✦` : "Pure Monochrome (Default)";
   }
 
-  // Update active entries in tab flow
-  document.querySelectorAll("#tabThemeGrid .theme-flow-entry, #tabThemeGrid .theme-card").forEach(c => {
-    const isAct = (c.dataset.themeId === tabCustomTheme);
-    c.classList.toggle("active", isAct);
-    const ind = c.querySelector(".theme-flow-indicator");
-    if (ind) ind.innerText = isAct ? '✦' : '•';
-  });
+  syncActiveThemeEntries("#tabThemeGrid", tabCustomTheme);
 
   // Apply tab theme variables immediately to this settings tab!
   if (typeof HS_applyThemeVariables === "function" && typeof HS_THEMES !== "undefined") {
@@ -458,7 +430,7 @@ function updateLiveThemePreview(snipTheme, answerTheme) {
 
     if (ansWhyBox) {
       ansWhyBox.style.background = effectiveCardBg;
-      ansWhyBox.style.borderLeft = `2.5px solid ${effectiveCardBorder}`;
+      ansWhyBox.style.border = `1px solid ${effectiveCardBorder}`;
       ansWhyBox.style.padding = "8px 12px";
     }
     if (ansWhyTag) {
@@ -472,7 +444,7 @@ function updateLiveThemePreview(snipTheme, answerTheme) {
 
     if (ansCorrectBox) {
       ansCorrectBox.style.background = effectiveCardBg;
-      ansCorrectBox.style.borderLeft = `2.5px solid ${effectiveCardBorder}`;
+      ansCorrectBox.style.border = `1px solid ${effectiveCardBorder}`;
       ansCorrectBox.style.padding = "8px 12px";
     }
     if (ansCorrectTag) {
@@ -807,25 +779,20 @@ function loadSettings() {
     "looperEnabled", "looperMode", "looperCaptureMode", "looperViewportScale", "looperViewportQuality", "looperSolveStrategy", "looperNextStrategy",
     "looperAdvanceFlow", "looperAllowSubmit", "looperApproach", "looperPacingMode", "looperDelayMs", "looperPostSelectDelayMs",
     "looperPostSubmitDelayMs", "looperMaxQuestions", "looperAutoWait429", "looperPauseUnchanged", "looperForceOption", "looperForceFallback",
-    "looperStealthMode", "looperThemeMode", "looperCustomTheme"
+    "looperStealthMode", "looperThemeMode", "looperCustomTheme",
+    "usageDisplayName", "usageTodayStats", "usagePendingByDay", "usageLastSyncAt", "usageNameDirty", "usageNameConflict", "usageCloudTimeOffsetMs"
   ], (data) => {
     const keys = data.keys || {};
     const models = data.models || {};
 
-    const groqCount = (keys.Groq || "").split(/[\n,]+/).map(k => k.trim()).filter(Boolean).length;
-    if (!keys.Groq || groqCount < 7) {
-      const existing = (keys.Groq || "").split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
-      const defaults = DEFAULT_GROQ_KEYS.split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
-      keys.Groq = [...new Set([...existing, ...defaults])].join("\n");
-      chrome.storage.local.set({ keys, api: "Groq" });
-    }
-
-    document.getElementById("apiKey").value = keys.Groq || DEFAULT_GROQ_KEYS;
+    document.getElementById("apiKey").value = keys.Groq || "";
     document.getElementById("modelInput").value = models.Groq || "";
     const savedSubject = data.subject === "logical-reasoning" ? "aptitude-reasoning" : (data.subject || "auto");
     document.getElementById("subjectSelect").value = savedSubject;
-    document.getElementById("styleSelect").value = data.style || "detailed";
+    document.getElementById("styleSelect").value = data.style || "mcq";
     document.getElementById("autoSelectCb").checked = !!data.autoSelect;
+    renderOptionsUsageUI(data);
+    refreshOptionsUsageSummary();
 
     const dotMode = !!data.dotMode;
     const dotToggle = document.getElementById("dotModeToggle");
@@ -880,7 +847,7 @@ function loadSettings() {
     snipBorderThickness = (data.snipBorderThickness !== undefined) ? Number(data.snipBorderThickness) : 2;
     snipFillOpacity = (data.snipFillOpacity !== undefined) ? Number(data.snipFillOpacity) : 12;
     snipBorderStyle = data.snipBorderStyle || "dashed";
-    snipBorderGlow = (data.snipBorderGlow !== undefined) ? !!data.snipBorderGlow : true;
+    snipBorderGlow = (data.snipBorderGlow !== undefined) ? !!data.snipBorderGlow : false;
     snipShowHint = (data.snipShowHint !== undefined) ? !!data.snipShowHint : true;
 
     const dimSliderEl = document.getElementById("snipDimmingSlider");
@@ -912,8 +879,8 @@ function loadSettings() {
     answerBorderThickness = (data.answerBorderThickness !== undefined) ? Number(data.answerBorderThickness) : 1;
     answerBorderRadius = (data.answerBorderRadius !== undefined) ? Number(data.answerBorderRadius) : 14;
     answerWidth = (data.answerWidth !== undefined) ? Number(data.answerWidth) : 350;
-    answerOpacity = (data.answerOpacity !== undefined) ? Number(data.answerOpacity) : 98;
-    answerBlur = (data.answerBlur !== undefined) ? Number(data.answerBlur) : 14;
+    answerOpacity = (data.answerOpacity !== undefined) ? Number(data.answerOpacity) : 100;
+    answerBlur = (data.answerBlur !== undefined) ? Number(data.answerBlur) : 0;
     answerFontSize = (data.answerFontSize !== undefined) ? Number(data.answerFontSize) : 13;
     answerBorderStyle = data.answerBorderStyle || "solid";
     answerDragBar = (data.answerDragBar !== undefined) ? !!data.answerDragBar : true;
@@ -1062,7 +1029,7 @@ function saveSettings(callback) {
     }, () => {
       const status = document.getElementById("saveStatus");
       if (status) {
-        status.style.color = "#267344";
+        status.style.color = "var(--success, #1d6638)";
         status.innerText = "✅ Settings saved successfully!";
         setTimeout(() => { status.innerText = ""; }, 3000);
       }
@@ -1112,18 +1079,6 @@ if (dotOpacitySlider) {
 }
 
 // ── Floating Dot Color Customization ──
-function normalizeHexColor(c) {
-  if (!c || typeof c !== "string") return "#1e293b";
-  let str = c.trim();
-  if (!str.startsWith("#")) {
-    str = `#${str}`;
-  }
-  if (/^#[0-9a-fA-F]{3}$/i.test(str)) {
-    str = `#${str[1]}${str[1]}${str[2]}${str[2]}${str[3]}${str[3]}`;
-  }
-  return /^#[0-9a-fA-F]{6}$/i.test(str) ? str.toLowerCase() : "#1e293b";
-}
-
 function updateDotColorPreview() {
   const preview = document.getElementById("dotColorPreview");
   if (!preview) return;
@@ -1148,12 +1103,14 @@ function updateDotColorUI(color) {
     const swColor = (swatch.dataset.color || "").toLowerCase();
     if (swColor === normColor) {
       swatch.style.borderColor = "#ffffff";
-      swatch.style.boxShadow = "0 0 0 2px var(--card-bg, #ffffff), 0 0 0 4px #3b82f6";
+      swatch.style.boxShadow = "0 0 0 2px var(--glass-surface, #000000), 0 0 0 4px var(--primary, #ffffff)";
       swatch.style.transform = "scale(1.15)";
       swatch.classList.add("active");
     } else {
-      swatch.style.borderColor = (swColor === "#ffffff") ? "rgba(0,0,0,0.25)" : "transparent";
-      swatch.style.boxShadow = "0 1px 3px rgba(0,0,0,0.15)";
+      swatch.style.borderColor = (swColor === "#ffffff")
+        ? "rgba(128, 128, 128, 0.45)"
+        : ((swColor === "#000000") ? "rgba(255, 255, 255, 0.35)" : "transparent");
+      swatch.style.boxShadow = "none";
       swatch.style.transform = "scale(1.0)";
       swatch.classList.remove("active");
     }
@@ -1209,7 +1166,7 @@ document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
     chrome.storage.local.get(["keys", "models"], (data) => {
       const keys = data.keys || {};
       const models = data.models || {};
-      keys.Groq = DEFAULT_GROQ_KEYS;
+      keys.Groq = "";
       delete models.Groq;
 
       snipThemeMode = "default";
@@ -1224,15 +1181,15 @@ document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
       snipBorderThickness = 2;
       snipFillOpacity = 12;
       snipBorderStyle = "dashed";
-      snipBorderGlow = true;
+      snipBorderGlow = false;
       snipShowHint = true;
 
       answerStealthMode = false;
       answerBorderThickness = 1;
       answerBorderRadius = 14;
       answerWidth = 350;
-      answerOpacity = 98;
-      answerBlur = 14;
+      answerOpacity = 100;
+      answerBlur = 0;
       answerFontSize = 13;
       answerBorderStyle = "solid";
       answerDragBar = true;
@@ -1248,7 +1205,7 @@ document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
         keys,
         models,
         subject: "auto",
-        style: "detailed",
+        style: "mcq",
         autoSelect: false,
         dotMode: false,
         dotSize: 11,
@@ -1270,14 +1227,14 @@ document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
         snipBorderThickness: 2,
         snipFillOpacity: 12,
         snipBorderStyle: "dashed",
-        snipBorderGlow: true,
+        snipBorderGlow: false,
         snipShowHint: true,
         answerStealthMode: false,
         answerBorderThickness: 1,
         answerBorderRadius: 14,
         answerWidth: 350,
-        answerOpacity: 98,
-        answerBlur: 14,
+        answerOpacity: 100,
+        answerBlur: 0,
         answerFontSize: 13,
         answerBorderStyle: "solid",
         answerDragBar: true,
@@ -1293,7 +1250,7 @@ document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
         loadSettings();
         const status = document.getElementById("saveStatus");
         if (status) {
-          status.style.color = "#267344";
+          status.style.color = "var(--success, #1d6638)";
           status.innerText = "✅ Defaults restored!";
           setTimeout(() => { status.innerText = ""; }, 3000);
         }
@@ -1305,6 +1262,22 @@ document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
 // Test Groq API Keys
 const testKeysBtn = document.getElementById("testKeysBtn");
 if (testKeysBtn) {
+  const makeStatusRow = (color, icon, keyLabel, msg) => {
+    const row = document.createElement("div");
+    row.style.color = color;
+    row.style.marginBottom = "4px";
+    row.appendChild(document.createTextNode(`${icon} `));
+    if (keyLabel) {
+      const b = document.createElement("b");
+      b.textContent = keyLabel;
+      row.appendChild(b);
+      row.appendChild(document.createTextNode(`: ${msg}`));
+    } else {
+      row.appendChild(document.createTextNode(msg));
+    }
+    return row;
+  };
+
   testKeysBtn.addEventListener("click", async () => {
     const rawKeys = document.getElementById("apiKey").value.trim();
     const resultBox = document.getElementById("keyTestResults");
@@ -1313,20 +1286,29 @@ if (testKeysBtn) {
     const keyList = rawKeys.split(/[\n,]+/).map(k => k.trim()).filter(Boolean);
     if (!keyList.length) {
       resultBox.style.display = "block";
-      resultBox.innerHTML = "<span style='color: #b91c1c;'>⚠️ No keys entered to test.</span>";
+      resultBox.textContent = "";
+      const span = document.createElement("span");
+      span.style.color = "var(--danger, #9e3d17)";
+      span.textContent = "⚠️ No keys entered to test.";
+      resultBox.appendChild(span);
       return;
     }
 
     testKeysBtn.disabled = true;
     testKeysBtn.innerText = "Testing Keys...";
     resultBox.style.display = "block";
-    resultBox.innerHTML = "<div style='color: #826a58;'>Pinging Groq API endpoints & testing vision inference...</div>";
+    resultBox.textContent = "";
+    const pending = document.createElement("div");
+    pending.style.color = "var(--text-muted, #694d3c)";
+    pending.textContent = "Pinging Groq API endpoints & testing vision inference...";
+    resultBox.appendChild(pending);
 
-    const results = [];
+    const rows = [];
 
     for (let i = 0; i < keyList.length; i++) {
       const k = keyList[i];
       const shortKey = k.length > 8 ? `...${k.slice(-6)}` : k;
+      const keyLabel = `Key #${i + 1} (${shortKey})`;
       try {
         const res = await fetch("https://api.groq.com/openai/v1/models", {
           headers: { "Authorization": `Bearer ${k}` }
@@ -1342,29 +1324,30 @@ if (testKeysBtn) {
               body: JSON.stringify({ model: selectedModel, messages: [{ role: "user", content: "ping" }], temperature: 0, max_tokens: 1 })
             });
             if (infRes.ok) {
-              results.push(`<div style="color: #267344; margin-bottom: 4px;">✅ <b>Key #${i+1} (${shortKey})</b>: Active & verified inference!</div>`);
+              rows.push(makeStatusRow("var(--success, #1d6638)", "✅", keyLabel, "Active & verified inference!"));
             } else if (infRes.status === 429) {
-              results.push(`<div style="color: #b45309; margin-bottom: 4px;">⏳ <b>Key #${i+1} (${shortKey})</b>: Rate limited (429 - Token Quota).</div>`);
+              rows.push(makeStatusRow("var(--warning, #8f3f06)", "⏳", keyLabel, "Rate limited (429 - Token Quota)."));
             } else {
               const infErr = await infRes.json().catch(() => ({}));
-              results.push(`<div style="color: #b45309; margin-bottom: 4px;">⚠️ <b>Key #${i+1} (${shortKey})</b>: ${infErr?.error?.message || `HTTP ${infRes.status}`}.</div>`);
+              rows.push(makeStatusRow("var(--warning, #8f3f06)", "⚠️", keyLabel, `${infErr?.error?.message || `HTTP ${infRes.status}`}.`));
             }
           } else {
-            results.push(`<div style="color: #b91c1c; margin-bottom: 4px;">❌ <b>Key #${i+1} (${shortKey})</b>: Valid key, but no access to the selected model.</div>`);
+            rows.push(makeStatusRow("var(--danger, #9e3d17)", "❌", keyLabel, "Valid key, but no access to the selected model."));
           }
         } else if (res.status === 429) {
-          results.push(`<div style="color: #b45309; margin-bottom: 4px;">⏳ <b>Key #${i+1} (${shortKey})</b>: Rate limited (429 - out of tokens).</div>`);
+          rows.push(makeStatusRow("var(--warning, #8f3f06)", "⏳", keyLabel, "Rate limited (429 - out of tokens)."));
         } else if (res.status === 401) {
-          results.push(`<div style="color: #b91c1c; margin-bottom: 4px;">❌ <b>Key #${i+1} (${shortKey})</b>: Invalid / Revoked key (401).</div>`);
+          rows.push(makeStatusRow("var(--danger, #9e3d17)", "❌", keyLabel, "Invalid / Revoked key (401)."));
         } else {
-          results.push(`<div style="color: #b91c1c; margin-bottom: 4px;">❌ <b>Key #${i+1} (${shortKey})</b>: HTTP ${res.status}.</div>`);
+          rows.push(makeStatusRow("var(--danger, #9e3d17)", "❌", keyLabel, `HTTP ${res.status}.`));
         }
       } catch (err) {
-        results.push(`<div style="color: #b91c1c; margin-bottom: 4px;">❌ <b>Key #${i+1} (${shortKey})</b>: Network error (${err.message}).</div>`);
+        rows.push(makeStatusRow("var(--danger, #9e3d17)", "❌", keyLabel, `Network error (${err.message}).`));
       }
     }
 
-    resultBox.innerHTML = results.join("");
+    resultBox.textContent = "";
+    for (const row of rows) resultBox.appendChild(row);
     testKeysBtn.disabled = false;
     testKeysBtn.innerText = "⚡ Test Keys Now";
   });
@@ -1469,18 +1452,13 @@ function syncLooperConditionalUI() {
     } else if (themeMode === "customized" && typeof HS_THEMES !== "undefined" && HS_THEMES[looperCustomThemeVal]) {
       badgeEl.textContent = `${HS_THEMES[looperCustomThemeVal].name} ✦`;
     } else if (themeMode === "default") {
-      badgeEl.textContent = "Atelier Sand (Default)";
+      badgeEl.textContent = "Pure Monochrome (Default)";
     } else {
       badgeEl.textContent = "Follow Answer Pop-up";
     }
   }
 
-  document.querySelectorAll("#looperThemeGrid .theme-flow-entry, #looperThemeGrid .theme-card").forEach(c => {
-    const isAct = (c.dataset.themeId === looperCustomThemeVal);
-    c.classList.toggle("active", isAct);
-    const ind = c.querySelector(".theme-flow-indicator");
-    if (ind) ind.innerText = isAct ? "✦" : "•";
-  });
+  syncActiveThemeEntries("#looperThemeGrid", looperCustomThemeVal);
 }
 
 function loadLooperSettingsToUI(data = {}) {
@@ -1645,9 +1623,9 @@ async function initUpdateAndBackupUI() {
       if (res && res.hasUpdate) {
         if (releaseBadge) {
           releaseBadge.textContent = `🌟 v${res.remoteVersion} Available!`;
-          releaseBadge.style.background = "rgba(205, 82, 30, 0.15)";
-          releaseBadge.style.color = "#9e3d17";
-          releaseBadge.style.borderColor = "rgba(205, 82, 30, 0.4)";
+          releaseBadge.style.background = "var(--badge-amber-bg, rgba(180, 83, 9, 0.14))";
+          releaseBadge.style.color = "var(--badge-amber-fg, #852e0d)";
+          releaseBadge.style.borderColor = "var(--badge-amber-border, rgba(180, 83, 9, 0.35))";
         }
         if (releaseLink && res.release && res.release.htmlUrl) {
           releaseLink.href = res.release.htmlUrl;
@@ -1655,9 +1633,9 @@ async function initUpdateAndBackupUI() {
       } else {
         if (releaseBadge) {
           releaseBadge.textContent = `✅ v${(res && res.remoteVersion) || currentVersion} (Up to date)`;
-          releaseBadge.style.background = "rgba(29, 102, 56, 0.12)";
-          releaseBadge.style.color = "#1d6638";
-          releaseBadge.style.borderColor = "rgba(29, 102, 56, 0.3)";
+          releaseBadge.style.background = "var(--notice-success-bg, rgba(22, 101, 52, 0.08))";
+          releaseBadge.style.color = "var(--success, #1d6638)";
+          releaseBadge.style.borderColor = "var(--glass-border, rgba(29, 102, 56, 0.3))";
         }
       }
     } catch (err) {
@@ -1704,7 +1682,7 @@ async function initUpdateAndBackupUI() {
       oneClickFullBtn.disabled = true;
       oneClickFullBtn.innerHTML = "<span>⏳ Backing up & Fetching...</span>";
       if (updateStatus) {
-        updateStatus.style.color = "#1d6638";
+        updateStatus.style.color = "var(--success, #1d6638)";
         updateStatus.textContent = "📦 Packaging settings & downloading backup...";
       }
 
@@ -1721,7 +1699,7 @@ async function initUpdateAndBackupUI() {
         oneClickFullBtn.disabled = false;
         oneClickFullBtn.innerHTML = "<span>🚀 1-Click Update (Backup & Download)</span>";
         if (updateStatus) {
-          updateStatus.style.color = "#b91c1c";
+          updateStatus.style.color = "var(--danger, #9e3d17)";
           updateStatus.textContent = `Update failed: ${err.message}`;
         }
       }
@@ -1749,7 +1727,7 @@ async function initUpdateAndBackupUI() {
           await restoreExtensionSettings(content);
           loadSettings();
           if (backupStatus) {
-            backupStatus.style.color = "#1d6638";
+            backupStatus.style.color = "var(--success, #1d6638)";
             backupStatus.textContent = `✅ Restored successfully from "${file.name}"!`;
             setTimeout(() => { backupStatus.textContent = ""; }, 4000);
           }
@@ -1768,7 +1746,7 @@ async function initUpdateAndBackupUI() {
       try {
         await exportExtensionSettings();
         if (backupStatus) {
-          backupStatus.style.color = "#1d6638";
+          backupStatus.style.color = "var(--success, #1d6638)";
           backupStatus.textContent = "Backup download requested. Check Downloads for the file.";
           setTimeout(() => { backupStatus.textContent = ""; }, 3500);
         }
@@ -1785,7 +1763,7 @@ async function initUpdateAndBackupUI() {
       try {
         await exportExtensionSettings({ download: false });
         if (backupStatus) {
-          backupStatus.style.color = "#1d6638";
+          backupStatus.style.color = "var(--success, #1d6638)";
           backupStatus.textContent = "✅ Backup JSON copied to clipboard!";
           setTimeout(() => { backupStatus.textContent = ""; }, 3500);
         }
@@ -1816,7 +1794,7 @@ async function initUpdateAndBackupUI() {
         await restoreExtensionSettings(pasteText.trim());
         loadSettings();
         if (backupStatus) {
-          backupStatus.style.color = "#1d6638";
+          backupStatus.style.color = "var(--success, #1d6638)";
           backupStatus.textContent = "✅ Configuration restored from clipboard!";
           setTimeout(() => { backupStatus.textContent = ""; }, 3500);
         }
@@ -1829,6 +1807,23 @@ async function initUpdateAndBackupUI() {
 
 initUpdateAndBackupUI();
 loadSettings();
+
+function wireTablistArrowKeys(nodeList, onActivate) {
+  const tabs = Array.from(nodeList || []);
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener("keydown", (e) => {
+      let nextIdx = -1;
+      if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = tabs.length - 1;
+      if (nextIdx < 0) return;
+      e.preventDefault();
+      tabs[nextIdx].focus();
+      onActivate(tabs[nextIdx]);
+    });
+  });
+}
 
 // ── Tab Navigation Controller ────────────────
 function initTabNavigation() {
@@ -1844,11 +1839,13 @@ function initTabNavigation() {
     tabs.forEach(t => {
       t.classList.remove("active");
       t.setAttribute("aria-selected", "false");
+      t.setAttribute("tabindex", "-1");
     });
     panes.forEach(p => p.classList.remove("active"));
 
     targetTab.classList.add("active");
     targetTab.setAttribute("aria-selected", "true");
+    targetTab.setAttribute("tabindex", "0");
     targetPane.classList.add("active");
 
     if (updateHash) {
@@ -1861,6 +1858,9 @@ function initTabNavigation() {
     if (tabId === "tab-snipping" || tabId === "tab-answer" || tabId === "tab-interface") {
       updateThemeUI();
       updateCursorPreview();
+    } else if (tabId === "tab-leaderboard" && typeof loadOptionsLiveLeaderboard === "function") {
+      refreshOptionsUsageSummary();
+      loadOptionsLiveLeaderboard();
     }
   }
 
@@ -1870,6 +1870,7 @@ function initTabNavigation() {
       switchTab(tabId);
     });
   });
+  wireTablistArrowKeys(tabs, (tab) => switchTab(tab.dataset.tab));
 
   // Restore active tab from URL hash or sessionStorage
   const hash = window.location.hash ? window.location.hash.replace("#", "") : "";
@@ -1890,8 +1891,6 @@ function initTabNavigation() {
     headerVersionBadge.addEventListener("click", () => switchTab("tab-whatsnew"));
   }
 }
-
-initTabNavigation();
 
 // ── Model Quick Chip Helpers ────────────────
 document.querySelectorAll(".chip-btn").forEach(btn => {
@@ -1917,12 +1916,16 @@ function initStarRepoModalFlow() {
 
   if (!modal) return;
 
+  let lastFocused = null;
   function openModal() {
+    lastFocused = document.activeElement;
     modal.style.display = "flex";
+    closeBtn?.focus?.();
   }
 
   function closeModal() {
     modal.style.display = "none";
+    lastFocused?.focus?.();
   }
 
   // Update button labels if already starred
@@ -1956,10 +1959,19 @@ function initStarRepoModalFlow() {
     if (e.target === modal) closeModal();
   });
 
-  // Close on Escape key
+  // Close on Escape key & keep Tab focus within dialog
+  const focusables = [closeBtn, cancelBtn, confirmBtn].filter(Boolean);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modal.style.display === "flex") {
+    if (modal.style.display !== "flex") return;
+    if (e.key === "Escape") {
       closeModal();
+    } else if (e.key === "Tab" && focusables.length > 0) {
+      const idx = focusables.indexOf(document.activeElement);
+      const nextIdx = e.shiftKey
+        ? (idx <= 0 ? focusables.length - 1 : idx - 1)
+        : (idx < 0 || idx === focusables.length - 1 ? 0 : idx + 1);
+      e.preventDefault();
+      focusables[nextIdx].focus();
     }
   });
 
@@ -1967,11 +1979,399 @@ function initStarRepoModalFlow() {
     confirmBtn.addEventListener("click", () => {
       closeModal();
       chrome.storage.local.set({ pendingStarIntent: true, starRequestedAt: Date.now() }, () => {
-        chrome.tabs.create({ url: "https://github.com/ypatil2006-coder/homework-extension#autostar=1" });
+        chrome.tabs.create({ url: "https://github.com/ypatil2006-coder/No-cheating-only-on-Browser#autostar=1" });
       });
     });
   }
 }
 
 initStarRepoModalFlow();
+
+// ── Usage & Leaderboard Controls (Leaderboard Tab) ──────────
+function getOptionsPendingBreakdown(pendingByDay) {
+  let manual = 0;
+  let looper = 0;
+  if (pendingByDay && typeof pendingByDay === "object") {
+    for (const counts of Object.values(pendingByDay)) {
+      manual += Number(counts?.snips || 0);
+      looper += Number(counts?.looper || 0);
+    }
+  }
+  return { manual, looper, total: manual + looper };
+}
+
+function getOptionsCloudDayKey(offsetMs = 0) {
+  const safeOffset = typeof offsetMs === "number" && Number.isFinite(offsetMs) ? Math.round(offsetMs) : 0;
+  return new Date(Date.now() + safeOffset - 4 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+function formatOptionsLastSync(ts, dirty, cloudOffsetMs = 0) {
+  let base = "Last synced: Not yet (runs at 4:00 AM UTC)";
+  if (typeof ts === "number" && ts > 0) {
+    const cloudNow = Date.now() + (typeof cloudOffsetMs === "number" && Number.isFinite(cloudOffsetMs) ? Math.round(cloudOffsetMs) : 0);
+    const diffMs = Math.max(0, cloudNow - ts);
+    if (diffMs < 60000) base = "Last synced: Just now";
+    else if (diffMs < 3600000) base = `Last synced: ${Math.floor(diffMs / 60000)}m ago`;
+    else {
+      base = `Last synced: ${new Date(ts).toLocaleString([], {
+        month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC"
+      })} UTC`;
+    }
+  }
+  return dirty ? `${base} (name sync queued)` : base;
+}
+
+function renderOptionsUsageUI(data) {
+  const nameInput = document.getElementById("optUsageDisplayNameInput");
+  const todayEl = document.getElementById("optUsageTodayCount");
+  const lastSyncEl = document.getElementById("optUsageLastSync");
+  const statusEl = document.getElementById("optUsageNameStatus");
+  const visBadge = document.getElementById("optUsageVisibilityBadge");
+  const statTodayTotal = document.getElementById("optStatTodayTotal");
+  const statTodaySplit = document.getElementById("optStatTodaySplit");
+  const statPendingTotal = document.getElementById("optStatPendingTotal");
+  const statPendingDetail = document.getElementById("optStatPendingDetail");
+  const statVis = document.getElementById("optStatVisibility");
+  const statVisHint = document.getElementById("optStatVisibilityHint");
+
+  const displayName = typeof data.usageDisplayName === "string" ? data.usageDisplayName.trim() : "";
+  if (nameInput && typeof data.usageDisplayName === "string" && document.activeElement !== nameInput) {
+    nameInput.value = data.usageDisplayName;
+  }
+  if (visBadge) {
+    visBadge.textContent = displayName ? `Named: ${displayName}` : "Anonymous";
+  }
+
+  const cloudOffsetMs = typeof data.usageCloudTimeOffsetMs === "number"
+    ? data.usageCloudTimeOffsetMs
+    : (typeof data.cloudOffsetMs === "number" ? data.cloudOffsetMs : 0);
+  const rawToday = data.todayStats || data.usageTodayStats || {};
+  const staleToday = Boolean(rawToday.day && rawToday.day !== getOptionsCloudDayKey(cloudOffsetMs));
+  const todayManual = staleToday ? 0 : Number(rawToday.snips || 0);
+  const todayLooper = staleToday ? 0 : Number(rawToday.looper || 0);
+  const count = todayManual + todayLooper;
+
+  if (todayEl) {
+    todayEl.textContent = `Today (since 4 AM UTC): ${count} ${count === 1 ? "snip" : "snips"}`;
+  }
+  if (statTodayTotal) statTodayTotal.textContent = String(count);
+  if (statTodaySplit) statTodaySplit.textContent = `${todayManual} manual • ${todayLooper} looper`;
+
+  const pending = getOptionsPendingBreakdown(data.pendingByDay || data.usagePendingByDay);
+  if (statPendingTotal) statPendingTotal.textContent = String(pending.total);
+  if (statPendingDetail) {
+    statPendingDetail.textContent = pending.total > 0
+      ? `${pending.manual} manual • ${pending.looper} looper queued`
+      : "Synced up to date";
+  }
+
+  const cachedMatchesLocal = Boolean(
+    cachedLeaderboardPayload?.ok &&
+    (cachedLeaderboardPayload.me ? (cachedLeaderboardPayload.me.name || "") === displayName : false)
+  );
+  if (statVis && !cachedMatchesLocal) {
+    statVis.textContent = displayName || "Anonymous";
+  }
+  if (statVisHint && !cachedMatchesLocal) {
+    statVisHint.textContent = displayName ? "Visible on public rankings" : "Hidden (no display name set)";
+  }
+
+  if (lastSyncEl) {
+    const ts = "lastSyncAt" in data ? data.lastSyncAt : data.usageLastSyncAt;
+    lastSyncEl.textContent = formatOptionsLastSync(ts, Boolean(data.usageNameDirty), cloudOffsetMs);
+  }
+  if (statusEl && data.usageNameConflict) {
+    statusEl.dataset.statusKind = "conflict";
+    statusEl.textContent = `"${data.usageNameConflict}" was already taken — cleared so your stats still synced anonymously. Pick another unique name.`;
+    statusEl.style.color = "var(--danger, #9e3d17)";
+  } else if (statusEl && statusEl.dataset?.statusKind === "conflict") {
+    delete statusEl.dataset.statusKind;
+    statusEl.textContent = "Anonymous mode active — leave blank to stay hidden from public rankings while your stats continue counting.";
+    statusEl.style.color = "var(--text-muted)";
+  }
+}
+
+function refreshOptionsUsageSummary() {
+  chrome.runtime.sendMessage({ action: "getUsageSummary" }, (res) => {
+    if (chrome.runtime.lastError || !res?.ok) return;
+    renderOptionsUsageUI({
+      usageDisplayName: res.usageDisplayName,
+      todayStats: res.todayStats,
+      pendingByDay: res.pendingByDay,
+      lastSyncAt: res.lastSyncAt,
+      usageNameDirty: res.usageNameDirty,
+      usageNameConflict: res.usageNameConflict,
+      cloudOffsetMs: res.cloudOffsetMs
+    });
+  });
+}
+
+let cachedLeaderboardPayload = null;
+let activeLeaderboardWindow = "last24h";
+let leaderboardReqSeq = 0;
+
+function renderOptionsLiveLeaderboard(payload) {
+  const body = document.getElementById("optLiveLeaderboardBody");
+  const rankBadge = document.getElementById("optMyRankBadge");
+  const statCommReq = document.getElementById("optStatCommunityRequests");
+  const statCommUsers = document.getElementById("optStatCommunityUsers");
+  const statVis = document.getElementById("optStatVisibility");
+  const statVisHint = document.getElementById("optStatVisibilityHint");
+  const windows = ["last24h", "last7d", "last30d", "lifetime"];
+
+  const resetServerStats = (hintText) => {
+    const curName = (document.getElementById("optUsageDisplayNameInput")?.value || "").trim();
+    if (statCommReq) statCommReq.textContent = "—";
+    if (statCommUsers) statCommUsers.textContent = hintText;
+    if (statVis) statVis.textContent = curName || "Anonymous";
+    if (statVisHint) statVisHint.textContent = curName ? "Saved locally (server offline)" : "Hidden (no display name set)";
+    for (const win of windows) {
+      const rEl = document.getElementById(`optWindowRank-${win}`);
+      const tEl = document.getElementById(`optWindowTotal-${win}`);
+      const sEl = document.getElementById(`optWindowSplit-${win}`);
+      if (rEl) rEl.textContent = "—";
+      if (tEl) tEl.textContent = "—";
+      if (sEl) sEl.textContent = "0 manual • 0 looper";
+    }
+  };
+
+  if (!body) return;
+
+  if (!payload || payload.configured === false) {
+    if (rankBadge) rankBadge.style.display = "none";
+    resetServerStats("Server endpoint not configured");
+    body.className = "opt-lb-empty opt-lb-scroll";
+    body.textContent = "Live leaderboard connects automatically once the Cloudflare Worker endpoint is configured in usage-config.js.";
+    return;
+  }
+
+  if (!payload.ok) {
+    if (rankBadge) rankBadge.style.display = "none";
+    resetServerStats("Could not reach server");
+    body.className = "opt-lb-empty opt-lb-scroll";
+    body.textContent = payload.error || "Could not load leaderboard right now.";
+    return;
+  }
+
+  if (statCommReq) statCommReq.textContent = Number(payload.totalRequests || 0).toLocaleString();
+  if (statCommUsers) statCommUsers.textContent = `${Number(payload.totalUsers || 0).toLocaleString()} tracked users`;
+
+  const rows = payload.leaderboard?.[activeLeaderboardWindow] || [];
+  const me = payload.me || null;
+  const myWindow = me?.[activeLeaderboardWindow] || null;
+
+  for (const win of windows) {
+    const wData = me?.[win];
+    const rEl = document.getElementById(`optWindowRank-${win}`);
+    const tEl = document.getElementById(`optWindowTotal-${win}`);
+    const sEl = document.getElementById(`optWindowSplit-${win}`);
+    if (rEl) {
+      rEl.textContent = !me ? "—" : (me.hidden ? "Anon" : (wData?.rank ? `#${wData.rank}` : "—"));
+    }
+    if (tEl) tEl.textContent = wData ? String(wData.snips ?? 0) : "0";
+    if (sEl) sEl.textContent = `${Number(wData?.manualSnips || 0)} manual • ${Number(wData?.looperSnips || 0)} looper`;
+  }
+
+  if (statVis && me) {
+    statVis.textContent = me.hidden ? "Anonymous" : (me.name || "Named");
+  }
+  if (statVisHint && me) {
+    const lifeRank = me.lifetime?.rank;
+    statVisHint.textContent = me.hidden
+      ? "Synced anonymously (not listed)"
+      : (lifeRank ? `Lifetime rank #${lifeRank}` : "Visible once synced counts > 0");
+  }
+
+  if (rankBadge) {
+    if (me && myWindow) {
+      rankBadge.style.display = "inline-flex";
+      if (me.hidden) {
+        rankBadge.textContent = `Anonymous (${myWindow.snips} snips)`;
+      } else if (myWindow.rank) {
+        rankBadge.textContent = `Your Rank: #${myWindow.rank} (${myWindow.snips} snips)`;
+      } else {
+        rankBadge.textContent = "Your Rank: Unranked (0 snips in window)";
+      }
+    } else {
+      rankBadge.style.display = "none";
+    }
+  }
+
+  body.replaceChildren();
+  if (!rows.length) {
+    body.className = "opt-lb-empty opt-lb-scroll";
+    body.textContent = "No players with a display name in this window yet.";
+    return;
+  }
+
+  body.className = "opt-lb-scroll";
+  const table = document.createElement("table");
+  table.className = "opt-lb-table";
+
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  ["Rank", "Player", "Total", "Snips", "Looper"].forEach((label, idx) => {
+    const th = document.createElement("th");
+    th.textContent = label;
+    if (idx >= 2) th.className = "num";
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  const myName = me && !me.hidden ? me.name : "";
+  for (const entry of rows) {
+    const tr = document.createElement("tr");
+    const isMe = Boolean(myName && entry.name === myName);
+    if (isMe) tr.className = "opt-lb-me";
+
+    const cells = [
+      `#${entry.rank}`,
+      isMe ? `${entry.name} (You)` : entry.name,
+      String(entry.snips ?? 0),
+      String(entry.manualSnips ?? 0),
+      String(entry.looperSnips ?? 0)
+    ];
+    cells.forEach((val, idx) => {
+      const td = document.createElement("td");
+      td.textContent = val;
+      if (idx >= 2) td.className = "num";
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  body.appendChild(table);
+}
+
+function loadOptionsLiveLeaderboard() {
+  const body = document.getElementById("optLiveLeaderboardBody");
+  if (body && !cachedLeaderboardPayload?.ok) {
+    body.className = "opt-lb-empty opt-lb-scroll";
+    body.textContent = "Loading live leaderboard...";
+  }
+  const reqId = ++leaderboardReqSeq;
+  chrome.runtime.sendMessage({ action: "getUsageLeaderboard" }, (res) => {
+    if (reqId !== leaderboardReqSeq) return;
+    if (chrome.runtime.lastError) {
+      renderOptionsLiveLeaderboard({ ok: false, error: "Could not reach extension worker." });
+      return;
+    }
+    cachedLeaderboardPayload = res || { ok: false, error: "Empty response." };
+    renderOptionsLiveLeaderboard(cachedLeaderboardPayload);
+  });
+}
+
+function initOptionsUsageControls() {
+  const nameInput = document.getElementById("optUsageDisplayNameInput");
+  const saveBtn = document.getElementById("optSaveUsageNameBtn");
+  const clearBtn = document.getElementById("optClearUsageNameBtn");
+  const syncNowBtn = document.getElementById("optSyncUsageNowBtn");
+  const lbTabs = document.querySelectorAll(".opt-lb-tab-btn");
+  const statusEl = document.getElementById("optUsageNameStatus");
+
+  function setStatus(text, isError = false) {
+    if (!statusEl) return;
+    if (statusEl.dataset) delete statusEl.dataset.statusKind;
+    statusEl.textContent = text;
+    statusEl.style.color = isError ? "var(--danger, #9e3d17)" : "var(--text-muted)";
+  }
+
+  function selectLbTab(btn) {
+    lbTabs.forEach(b => {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
+      b.setAttribute("tabindex", "-1");
+    });
+    btn.classList.add("active");
+    btn.setAttribute("aria-selected", "true");
+    btn.setAttribute("tabindex", "0");
+    activeLeaderboardWindow = btn.dataset.lbWindow || "last24h";
+    if (cachedLeaderboardPayload?.ok) renderOptionsLiveLeaderboard(cachedLeaderboardPayload);
+    else loadOptionsLiveLeaderboard();
+  }
+  lbTabs.forEach(btn => btn.addEventListener("click", () => selectLbTab(btn)));
+  wireTablistArrowKeys(lbTabs, selectLbTab);
+
+  if (syncNowBtn) {
+    syncNowBtn.addEventListener("click", () => {
+      syncNowBtn.disabled = true;
+      chrome.runtime.sendMessage({ action: "syncUsageNow" }, (response) => {
+        syncNowBtn.disabled = false;
+        if (chrome.runtime.lastError || !response?.ok) {
+          setStatus(response?.error || "Sync failed. Check connection.", true);
+          return;
+        }
+        renderOptionsUsageUI(response);
+        if (!response.configured) {
+          setStatus("Endpoint not configured yet — daily counts are saved locally.");
+        } else if (response.synced === false) {
+          setStatus("Sync failed — daily counts saved locally for next retry.", true);
+        } else {
+          setStatus("Stats synced to leaderboard.");
+        }
+        loadOptionsLiveLeaderboard();
+      });
+    });
+  }
+
+  function submitOptionsDisplayName(nextName) {
+    if (saveBtn) saveBtn.disabled = true;
+    if (clearBtn) clearBtn.disabled = true;
+    chrome.runtime.sendMessage({ action: "setUsageDisplayName", displayName: nextName }, (response) => {
+      if (saveBtn) saveBtn.disabled = false;
+      if (clearBtn) clearBtn.disabled = false;
+      if (chrome.runtime.lastError || !response?.ok) {
+        setStatus(response?.error || "Could not save display name. Please try again.", true);
+        return;
+      }
+      const savedName = typeof response.displayName === "string" ? response.displayName : nextName;
+      const synced = response.synced !== false;
+      if (nameInput && nameInput.value.trim() === nextName.trim()) {
+        nameInput.value = savedName;
+      }
+      if (savedName) {
+        setStatus(synced
+          ? `Display name saved as "${savedName}".`
+          : `Saved "${savedName}" locally — server unreachable, will verify uniqueness on next sync.`);
+      } else {
+        setStatus(synced
+          ? "Anonymous mode active — daily counts keep syncing without a public name."
+          : "Anonymous mode active locally — server will clear your public name on next sync.");
+      }
+      refreshOptionsUsageSummary();
+      loadOptionsLiveLeaderboard();
+    });
+  }
+
+  if (saveBtn) {
+    saveBtn.addEventListener("click", () => {
+      const displayName = (nameInput?.value || "").trim().slice(0, 24);
+      submitOptionsDisplayName(displayName);
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      if (nameInput) nameInput.value = "";
+      submitOptionsDisplayName("");
+    });
+  }
+
+  chrome.storage.onChanged?.addListener((changes, area) => {
+    if (area === "local" && (changes.usageDisplayName || changes.usageTodayStats || changes.usagePendingByDay || changes.usageLastSyncAt || changes.usageNameDirty || changes.usageNameConflict || changes.usageCloudTimeOffsetMs)) {
+      chrome.storage.local.get([
+        "usageDisplayName", "usageTodayStats", "usagePendingByDay",
+        "usageLastSyncAt", "usageNameDirty", "usageNameConflict", "usageCloudTimeOffsetMs"
+      ], (data) => {
+        renderOptionsUsageUI(data || {});
+      });
+    }
+  });
+}
+
+initOptionsUsageControls();
+initTabNavigation();
+
 

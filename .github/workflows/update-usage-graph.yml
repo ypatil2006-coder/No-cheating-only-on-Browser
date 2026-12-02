@@ -1,0 +1,44 @@
+name: Update Usage Graph & Leaderboard
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-usage-graph:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Render usage graph and README leaderboard
+        env:
+          USAGE_ENDPOINT: ${{ secrets.USAGE_ENDPOINT }}
+          USAGE_ADMIN_TOKEN: ${{ secrets.USAGE_ADMIN_TOKEN }}
+        run: |
+          if [ -z "$USAGE_ENDPOINT" ] || [ -z "$USAGE_ADMIN_TOKEN" ]; then
+            echo "USAGE_ENDPOINT or USAGE_ADMIN_TOKEN secret is not configured; skipping update."
+            exit 0
+          fi
+          node scripts/render-usage-graph.js
+
+      - name: Commit updated graph and README if changed
+        run: |
+          if git diff --quiet assets/usage-graph.svg README.md; then
+            echo "No usage graph or leaderboard changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/usage-graph.svg README.md
+          git commit -m "chore(stats): update usage graph and snip leaderboard"
+          git push

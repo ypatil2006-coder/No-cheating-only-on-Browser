@@ -60,7 +60,7 @@ while ((m = tagRe.exec(body)) !== null) {
   }
 }
 assert.strictEqual(new Set(Object.values(tabDepths)).size, 1, "All tabs must share identical nesting depth");
-assert.strictEqual(Object.keys(tabDepths).length, 9, "Expected 9 tabs");
+assert.strictEqual(Object.keys(tabDepths).length, 10, "Expected 10 tabs");
 assert.deepStrictEqual(looperCols, [3, 3], "Expected 2 sibling columns in tab-looper");
 
 // Verify looper.js Submit, Uncertainty Guard, MSQ parsing & letter matching
@@ -92,4 +92,79 @@ assert.deepStrictEqual(
 assert.strictEqual(looperHelpers.matchesExplicitLetterPrefix("a binary search tree", "a"), false);
 assert.strictEqual(looperHelpers.matchesExplicitLetterPrefix("a) binary search tree", "a"), true);
 
-console.log("✅ All Looper UI, nesting, Submit, Uncertainty & MSQ tests passed!");
+// Verify hideExtensionOverlaysForCapture hides #hs-dot-trigger and applyPillTheme uses readable buttonText on Cyberpunk
+const vm = require("node:vm");
+const themesSrc = fs.readFileSync("themes.js", "utf8");
+const pillDom = new Map();
+const makePillEl = (id, initVis = "visible") => {
+  const el = {
+    id,
+    style: { visibility: initVis },
+    children: {},
+    querySelector(sel) {
+      if (sel.startsWith("#")) return this.children[sel.slice(1)] || null;
+      return null;
+    }
+  };
+  pillDom.set(id, el);
+  return el;
+};
+const pillEl = makePillEl("hs-looper-pill");
+for (const cid of ["hs-looper-count", "hs-looper-status", "hs-looper-detail", "hs-looper-toggle-btn", "hs-looper-repick-btn", "hs-looper-stop-btn"]) {
+  pillEl.children[cid] = { style: {} };
+}
+makePillEl("hs-answer-overlay");
+const dotTrigger = makePillEl("hs-dot-trigger");
+dotTrigger.closest = (sel) => (sel.includes("#hs-dot-trigger") ? dotTrigger : null);
+dotTrigger.getBoundingClientRect = () => ({ width: 28, height: 28 });
+
+let capturedVisDuringShot = null;
+const looperDomCtx = {
+  LOOPER_DEFAULTS: { looperThemeMode: "customized", looperCustomTheme: "cyberpunk-neon", looperStealthMode: false },
+  window: { getComputedStyle: () => ({ display: "block", visibility: "visible", opacity: "1" }) },
+  globalThis: {},
+  requestAnimationFrame: (cb) => cb(),
+  chrome: {
+    runtime: {
+      sendMessage: async (msg) => {
+        if (msg.action === "captureScreen") {
+          capturedVisDuringShot = {
+            pill: pillDom.get("hs-looper-pill").style.visibility,
+            overlay: pillDom.get("hs-answer-overlay").style.visibility,
+            dot: pillDom.get("hs-dot-trigger").style.visibility
+          };
+        }
+        return { dataUrl: null };
+      }
+    }
+  },
+  document: {
+    getElementById: (id) => pillDom.get(id) || null
+  }
+};
+vm.runInNewContext(themesSrc, looperDomCtx);
+const looperUiSnippets =
+  looperSrc.match(/function isElementVisible[\s\S]*?\n  \}/)[0] + "\n" +
+  looperSrc.match(/function resolvePillAppearance[\s\S]*?\n  function applyPillTheme[\s\S]*?\n  \}/)[0] + "\n" +
+  looperSrc.match(/async function hideExtensionOverlaysForCapture[\s\S]*?\n  \}/)[0];
+vm.runInNewContext(looperUiSnippets, looperDomCtx);
+
+assert.strictEqual(looperDomCtx.isElementVisible(dotTrigger), false, "#hs-dot-trigger must not count as page UI");
+looperDomCtx.applyPillTheme({ looperThemeMode: "customized", looperCustomTheme: "cyberpunk-neon", looperStealthMode: false });
+const toggleStyle = pillEl.children["hs-looper-toggle-btn"].style;
+assert.strictEqual(toggleStyle.background, looperDomCtx.HS_THEMES["cyberpunk-neon"].inpage.buttonBg);
+assert.strictEqual(toggleStyle.color, looperDomCtx.HS_THEMES["cyberpunk-neon"].inpage.buttonText);
+assert.notStrictEqual(toggleStyle.color, "#ffffff");
+
+(async () => {
+  const restore = await looperDomCtx.hideExtensionOverlaysForCapture();
+  assert.strictEqual(pillDom.get("hs-dot-trigger").style.visibility, "hidden", "#hs-dot-trigger must be hidden before Looper capture");
+  assert.strictEqual(pillDom.get("hs-looper-pill").style.visibility, "hidden");
+  assert.strictEqual(pillDom.get("hs-answer-overlay").style.visibility, "hidden");
+  restore();
+  assert.strictEqual(pillDom.get("hs-dot-trigger").style.visibility, "visible", "#hs-dot-trigger visibility must restore after capture");
+  console.log("✅ All Looper UI, nesting, Submit, Uncertainty & MSQ tests passed!");
+})().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

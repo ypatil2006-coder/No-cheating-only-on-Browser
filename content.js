@@ -1,12 +1,19 @@
+(function () {
+if ((typeof window !== "undefined" && window.__hsContentLoaded) || globalThis.__hsContentLoaded) return;
+globalThis.__hsContentLoaded = true;
+if (typeof window !== "undefined") window.__hsContentLoaded = true;
+
 window.addEventListener("hs-start-snip", () => startSnipping());
 window.addEventListener("hs-close-overlay-and-dot", () => toggleOverlayAndDot());
 
 if (typeof chrome !== "undefined" && chrome.runtime?.onMessage) {
-  chrome.runtime.onMessage.addListener((msg) => {
-    if (msg.action === "startSnip") {
+  chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    if (msg && msg.action === "startSnip") {
       startSnipping();
-    } else if (msg.action === "closeOverlayAndDot") {
+      sendResponse({ ok: true });
+    } else if (msg && msg.action === "closeOverlayAndDot") {
       toggleOverlayAndDot();
+      sendResponse({ ok: true });
     }
   });
 }
@@ -48,8 +55,9 @@ const CUSTOM_RETICLE_CURSOR = `url("data:image/svg+xml,%3Csvg xmlns='http://www.
 function getSnipCursorCss() {
   if (currentSnipCursor === "default") return "default";
   if (currentSnipCursor === "custom") {
-    if (currentCustomCursorUrl && currentCustomCursorUrl.trim()) {
-      return `url("${currentCustomCursorUrl.trim()}"), crosshair`;
+    const url = typeof currentCustomCursorUrl === "string" ? currentCustomCursorUrl.trim() : "";
+    if (url && /^(?:https?:\/\/|data:image\/)/i.test(url) && !/["'()\\\r\n]/.test(url)) {
+      return `url("${url}"), crosshair`;
     }
     return CUSTOM_RETICLE_CURSOR;
   }
@@ -66,15 +74,15 @@ let currentSnipDimming = 15;
 let currentSnipBorderThickness = 2; // Supports 0px absolute zero
 let currentSnipFillOpacity = 12;
 let currentSnipBorderStyle = "dashed";
-let currentSnipBorderGlow = true;
+let currentSnipBorderGlow = false;
 let currentSnipShowHint = true;
 
 let currentAnswerStealthMode = false;
 let currentAnswerBorderThickness = 1; // Supports 0px absolute zero
 let currentAnswerBorderRadius = 14;
 let currentAnswerWidth = 350;
-let currentAnswerOpacity = 98;
-let currentAnswerBlur = 14;
+let currentAnswerOpacity = 100;
+let currentAnswerBlur = 0;
 let currentAnswerFontSize = 13;
 let currentAnswerBorderStyle = "solid";
 let currentAnswerDragBar = true;
@@ -84,27 +92,6 @@ let currentAnswerCustomColorEnabled = false;
 let currentAnswerCustomBgColor = "#181825";
 let currentAnswerCustomTextColor = "#cdd6f4";
 let currentAnswerCustomBorderColor = "#89b4fa";
-
-function colorWithAlpha(colorStr, alpha) {
-  if (alpha <= 0) return "transparent";
-  if (!colorStr) return `rgba(0, 0, 0, ${alpha})`;
-  colorStr = colorStr.trim();
-  if (colorStr.startsWith("#")) {
-    let hex = colorStr.slice(1);
-    if (hex.length === 3) hex = hex.split("").map(c => c + c).join("");
-    const r = parseInt(hex.slice(0, 2), 16) || 0;
-    const g = parseInt(hex.slice(2, 4), 16) || 0;
-    const b = parseInt(hex.slice(4, 6), 16) || 0;
-    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-  }
-  if (colorStr.startsWith("rgb")) {
-    const parts = colorStr.match(/[\d.]+/g);
-    if (parts && parts.length >= 3) {
-      return `rgba(${parts[0]}, ${parts[1]}, ${parts[2]}, ${alpha})`;
-    }
-  }
-  return colorStr;
-}
 
 function getPageBackgroundIsDark(element) {
   const layers = [];
@@ -226,34 +213,34 @@ function getAnswerBoxBlurCss() {
 
 const defaultThemeObj = (typeof HS_THEMES !== "undefined" && HS_THEMES["default"]) ? HS_THEMES["default"] : {
   inpage: {
-    snipOverlayBg: "rgba(0, 0, 0, 0.08)",
-    snipBorder: "#9b5329",
-    snipSelectionBg: "rgba(155, 83, 41, 0.1)",
-    snipBoxShadow: "0 0 14px rgba(155, 83, 41, 0.22)",
-    snipHintBg: "rgba(254, 250, 245, 0.94)",
-    snipHintBorder: "rgba(184, 158, 134, 0.55)",
-    snipHintShadow: "0 6px 20px rgba(92, 65, 43, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
-    snipHintText: "#4a2815",
-    overlayBg: "rgba(246, 241, 235, 0.90)",
-    overlayBorder: "rgba(184, 158, 134, 0.45)",
-    overlayShadow: "0 4px 20px 0 rgba(74, 44, 17, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.5)",
-    overlayTextPrimary: "#3b2210",
-    overlayTextSecondary: "#5a4230",
-    overlayTextMuted: "#786959",
-    cardBg: "rgba(255, 255, 255, 0.5)",
-    cardBorder: "#b85d19",
-    cardLabel: "#87431b",
-    cardValue: "#3b2210",
-    spinnerColor: "#b85d19",
-    buttonBg: "rgba(255, 255, 255, 0.75)",
-    buttonBorder: "rgba(184, 158, 134, 0.55)",
-    buttonText: "#87431b",
-    buttonHoverBg: "rgba(255, 255, 255, 0.95)",
-    buttonHoverBorder: "#87431b",
-    buttonHoverText: "#6d3314",
-    badgeSuccess: "#2e6930",
-    badgeWarning: "#b45309",
-    copySuccess: "#2e6930"
+    snipOverlayBg: "rgba(0, 0, 0, 0.45)",
+    snipBorder: "#ffffff",
+    snipSelectionBg: "rgba(255, 255, 255, 0.08)",
+    snipBoxShadow: "none",
+    snipHintBg: "#000000",
+    snipHintBorder: "rgba(255, 255, 255, 0.25)",
+    snipHintShadow: "none",
+    snipHintText: "#ffffff",
+    overlayBg: "#000000",
+    overlayBorder: "rgba(255, 255, 255, 0.22)",
+    overlayShadow: "none",
+    overlayTextPrimary: "#ffffff",
+    overlayTextSecondary: "#d4d4d8",
+    overlayTextMuted: "#a1a1aa",
+    cardBg: "#111111",
+    cardBorder: "rgba(255, 255, 255, 0.3)",
+    cardLabel: "#ffffff",
+    cardValue: "#ffffff",
+    spinnerColor: "#ffffff",
+    buttonBg: "#ffffff",
+    buttonBorder: "#ffffff",
+    buttonText: "#000000",
+    buttonHoverBg: "#e4e4e7",
+    buttonHoverBorder: "#ffffff",
+    buttonHoverText: "#000000",
+    badgeSuccess: "#6ee7b7",
+    badgeWarning: "#fbbf24",
+    copySuccess: "#6ee7b7"
   }
 };
 
@@ -335,7 +322,7 @@ function rethemeLiveAnswerOverlay() {
 }
 
 let currentQuickSettings = {
-  style: "detailed",
+  style: "mcq",
   subject: "auto",
   globalApproach: "normal",
   autoSelect: false,
@@ -576,8 +563,10 @@ function startSnipping() {
     position: fixed; top: 0; left: 0;
     width: 100vw; height: 100vh;
     background: ${overlayBg};
-    z-index: 2147483640; cursor: ${getSnipCursorCss()} !important;
+    touch-action: none;
+    z-index: 2147483640;
   `;
+  overlay.style.setProperty("cursor", getSnipCursorCss(), "important");
 
   const hint = document.createElement("div");
   hint.innerText = "Drag to snip • Right-click or Esc to cancel";
@@ -593,8 +582,6 @@ function startSnipping() {
     font-weight: 600;
     z-index: 2147483645; pointer-events: none;
     user-select: none;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     letter-spacing: 0.15px;
     display: ${currentSnipShowHint ? "block" : "none"};
   `;
@@ -619,7 +606,6 @@ function startSnipping() {
     box-shadow: ${selectionGlow};
     z-index: 2147483642; pointer-events: none;
     display: none;
-    will-change: left, top, width, height;
     transform: translateZ(0);
     contain: strict;
   `;
@@ -661,15 +647,18 @@ function startSnipping() {
     }, 250);
   }, { passive: false });
 
-  overlay.addEventListener("mousedown", (e) => {
+  overlay.addEventListener("pointerdown", (e) => {
     if (e.button === 2) {
       e.preventDefault();
       cleanup();
       return;
     }
-    if (e.button !== 0) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    try { overlay.setPointerCapture?.(e.pointerId); } catch (_) {}
     startX = e.clientX;
     startY = e.clientY;
+    selectionBox.style.willChange = "left, top, width, height";
     selectionBox.style.left = `${startX}px`;
     selectionBox.style.top = `${startY}px`;
     selectionBox.style.width = "0px";
@@ -681,7 +670,7 @@ function startSnipping() {
   let curMouseX = 0;
   let curMouseY = 0;
 
-  overlay.addEventListener("mousemove", (e) => {
+  overlay.addEventListener("pointermove", (e) => {
     if (startX === null || startY === null) return;
     curMouseX = e.clientX;
     curMouseY = e.clientY;
@@ -701,13 +690,13 @@ function startSnipping() {
     }
   }, { passive: true });
 
-  overlay.addEventListener("mouseup", (e) => {
+  overlay.addEventListener("pointerup", (e) => {
     if (e.button === 2) {
       e.preventDefault();
       cleanup();
       return;
     }
-    if (e.button !== 0 || startX === null || startY === null) return;
+    if ((e.pointerType === "mouse" && e.button !== 0) || startX === null || startY === null) return;
     if (snipRaf) {
       cancelAnimationFrame(snipRaf);
       snipRaf = null;
@@ -723,6 +712,7 @@ function startSnipping() {
       cropAndSolve(x1, y1, x2, y2);
     }
   });
+  overlay.addEventListener("pointercancel", cleanup);
 
   function escHandler(e) {
     if (e.key === "Escape") {
@@ -730,6 +720,7 @@ function startSnipping() {
     }
   }
   document.addEventListener("keydown", escHandler);
+  window.addEventListener("blur", cleanup);
 
   function cleanup() {
     if (snipRaf) {
@@ -738,7 +729,9 @@ function startSnipping() {
     }
     isSnipping = false;
     startX = startY = null;
+    selectionBox.style.willChange = "auto";
     document.removeEventListener("keydown", escHandler);
+    window.removeEventListener("blur", cleanup);
     window.removeEventListener("contextmenu", onContextMenu, true);
     overlay.removeEventListener("contextmenu", onContextMenu);
     overlay.remove();
@@ -788,8 +781,6 @@ async function cropAndSolve(x1, y1, x2, y2) {
     return;
   }
 
-  chrome.runtime.sendMessage({ action: "recordUsage" }, () => void chrome.runtime.lastError);
-
   const img = new Image();
   img.onload = () => {
     ctx.drawImage(img,
@@ -812,8 +803,6 @@ async function cropAndSolve(x1, y1, x2, y2) {
   };
   img.src = dataUrl;
 }
-
-const DEFAULT_GROQ_KEYS = "";
 
 // ── Smart 60-second backoff memory for rate-limited (HTTP 429) keys ──
 const keyRateLimitCooldowns = new Map(); // key -> expiration timestamp (ms)
@@ -844,18 +833,18 @@ function isRateLimitError(err) {
 async function getRotatedGroqKeys(keysData) {
   let raw = (keysData || {}).Groq || "";
   let parsed = raw.split(/[\n,]+/).map(k => k.trim()).filter(k => k.length > 0);
-  if (parsed.length === 0 && DEFAULT_GROQ_KEYS) {
-    const defaultList = DEFAULT_GROQ_KEYS.split(/[\n,]+/).map(k => k.trim()).filter(k => k.length > 0);
-    parsed = [...new Set([...parsed, ...defaultList])];
-  }
   if (!parsed.length) return { keys: [], activeIndex: 0, total: 0 };
   if (parsed.length === 1) return { keys: parsed, activeIndex: 0, total: 1 };
 
-  const reservation = await chrome.runtime.sendMessage({ action: "reserveGroqKeyIndex", total: parsed.length });
-  if (!reservation || typeof reservation.index !== "number") {
-    throw new Error(reservation?.error || "Could not reserve a Groq API key");
+  let currentIndex = 0;
+  try {
+    const reservation = await chrome.runtime.sendMessage({ action: "reserveGroqKeyIndex", total: parsed.length });
+    if (reservation && typeof reservation.index === "number") {
+      currentIndex = reservation.index;
+    }
+  } catch (e) {
+    // Fall back to index 0 if background key reservation is temporarily unavailable.
   }
-  const currentIndex = reservation.index;
 
   // Rotate list so currentIndex is primary, followed by remaining keys
   const rotated = [...parsed.slice(currentIndex), ...parsed.slice(0, currentIndex)];
@@ -969,6 +958,102 @@ function callStream({ provider, url, headers, body, deadlineMs, onChunk }) {
   });
 }
 
+async function getGroqSetup(keys, customModel, lastGood) {
+  const keyInfo = await getRotatedGroqKeys(keys);
+  if (!keyInfo.keys.length) {
+    showAnswerOverlay(
+      `⚠️ No Groq API key found!\n\n` +
+      `👉 How to configure:\n` +
+      `1. Click the extension icon in the Chrome toolbar.\n` +
+      `2. Paste your Groq API key(s) (starts with gsk_...) in the Groq API Key box.\n` +
+      `3. Click '💾 Save' (or '✂️ Start Snipping Now').\n\n` +
+      `💡 Get a free API key at https://console.groq.com/keys`
+    );
+    return null;
+  }
+  return {
+    keys: keyInfo.keys,
+    activeIndex: keyInfo.activeIndex,
+    totalKeys: keyInfo.total,
+    models: getGroqVisionModels(customModel, lastGood?.GroqModel)
+  };
+}
+
+function buildGroqImageMessages(systemPrompt, b64, userText) {
+  return [
+    { role: "system", content: systemPrompt },
+    {
+      role: "user",
+      content: [
+        { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
+        { type: "text", text: userText }
+      ]
+    }
+  ];
+}
+
+function buildGroqStreamCfg({ key, keyIndex, totalKeys, model, messages, maxTokens, deadlineMs, onChunk }) {
+  return {
+    provider: "Groq",
+    key,
+    keyIndex,
+    totalKeys,
+    model,
+    url: "https://api.groq.com/openai/v1/chat/completions",
+    headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+    body: {
+      model,
+      messages,
+      temperature: 0,
+      max_completion_tokens: maxTokens,
+      max_tokens: maxTokens,
+      reasoning_format: "raw"
+    },
+    deadlineMs,
+    onChunk
+  };
+}
+
+async function runGroqKeyLoop({ keys, activeIndex, totalKeys, startOffset = 0, model, messages, maxTokens, deadlineMs, onChunk, onAttempt }) {
+  const numKeys = keys.length;
+  let currentIdx = startOffset % numKeys;
+  let lastError = "Groq API call failed";
+
+  for (let attempts = 0; attempts < numKeys; attempts++) {
+    const activeKey = keys[currentIdx];
+    const displayIndex = ((activeIndex + currentIdx) % totalKeys) + 1;
+
+    if (isKeyCoolingDown(activeKey) && attempts < numKeys - 1) {
+      currentIdx = (currentIdx + 1) % numKeys;
+      continue;
+    }
+
+    if (onAttempt) onAttempt({ key: activeKey, keyIndex: currentIdx, displayIndex, totalKeys });
+    const res = await callStream(buildGroqStreamCfg({
+      key: activeKey,
+      keyIndex: currentIdx,
+      totalKeys,
+      model,
+      messages,
+      maxTokens,
+      deadlineMs,
+      onChunk: onChunk ? (text) => onChunk(text, displayIndex) : undefined
+    }));
+    if (res.ok && res.text) {
+      chrome.storage.local.set({ lastGood: { GroqModel: model } })?.catch?.(() => {});
+      return { ok: true, text: res.text, truncated: res.truncated, keyIndex: currentIdx, actualDisplayIndex: displayIndex, totalKeys };
+    }
+
+    lastError = res.error || lastError;
+    if (isRateLimitError(res.error)) {
+      markKeyRateLimited(activeKey);
+    }
+    currentIdx = (currentIdx + 1) % numKeys;
+  }
+
+  return { ok: false, error: lastError };
+}
+
 function buildUserPromptWithQuery(base, customQuery) {
   if (!customQuery || !customQuery.trim()) return base;
   return `User Specific Instruction / README Context: "${customQuery.trim()}"\n\nAnalyze the question in the image and fulfill the user's specific instruction/context completely:\n${base}`;
@@ -1006,93 +1091,37 @@ function getSubjectPersona(sub, options = {}) {
 
 // ── Approach 1: Sequential 3-Stage Unrestricted Deep Engine ──
 async function callAptitudeSequential3Stage(b64, { forceStyle, answerStyle, keys, customModel, lastGood, autoSelect, subject, customQuery, dsaOptions } = {}) {
-  const groqKeysRaw = (keys || {}).Groq || "";
-  const groqParsed = groqKeysRaw.split(/[\n,]+/).map(k => k.trim()).filter(k => k.length > 0);
-  if (groqParsed.length === 0) {
-    showAnswerOverlay(
-      `⚠️ No Groq API key found!\n\n` +
-      `👉 How to configure:\n` +
-      `1. Click the extension icon in the Chrome toolbar.\n` +
-      `2. Paste your Groq API key(s) in the Groq API Key box.\n` +
-      `3. Click '💾 Save'.\n\n` +
-      `💡 Get a free API key at https://console.groq.com/keys`
-    );
-    return;
-  }
+  const setup = await getGroqSetup(keys, customModel, lastGood);
+  if (!setup) return;
 
-  const keyInfo = await getRotatedGroqKeys(keys);
-  const allKeys = keyInfo.keys.length > 0 ? keyInfo.keys : groqParsed;
-  const totalKeys = keyInfo.total || allKeys.length;
-  const groqModels = getGroqVisionModels(customModel, lastGood.GroqModel);
-  const model = groqModels[0] || "qwen/qwen3.8-27b";
+  const { keys: allKeys, activeIndex, totalKeys, models } = setup;
+  const model = models[0] || "qwen/qwen3.8-27b";
 
   // Dedicated distinct key indices for the 3 sequential stages
   const stage1KeyIdx = 0;
   const stage2KeyIdx = allKeys.length > 1 ? 1 : 0;
-  const stage3KeyIdx = allKeys.length > 2 ? 2 : (allKeys.length > 1 ? 0 : 0);
+  const stage3KeyIdx = allKeys.length > 2 ? 2 : 0;
 
   async function executeStage({ stageNum, stageName, assignedKeyIdx, messages, maxTokens, statusMessage, onChunk }) {
-    const numKeys = allKeys.length;
-    let attempts = 0;
-    let currentKeyIdx = assignedKeyIdx % numKeys;
-
-    while (attempts < numKeys) {
-      const activeKey = allKeys[currentKeyIdx];
-      const actualDisplayIndex = ((keyInfo.activeIndex + currentKeyIdx) % totalKeys) + 1;
-
-      if (isKeyCoolingDown(activeKey) && attempts < numKeys - 1) {
-        currentKeyIdx = (currentKeyIdx + 1) % numKeys;
-        attempts++;
-        continue;
+    const res = await runGroqKeyLoop({
+      keys: allKeys,
+      activeIndex,
+      totalKeys,
+      startOffset: assignedKeyIdx,
+      model,
+      messages,
+      maxTokens,
+      deadlineMs: 90000, // 90s deadline: unrestricted thinking is never interrupted
+      onChunk,
+      onAttempt: ({ displayIndex }) => {
+        console.log(`[hs-3stage] Stage ${stageNum}/3 (${stageName}) running on Key #${displayIndex}/${totalKeys} (${model})`);
+        showLoadingOverlay(`⚡ [Key #${displayIndex}/${totalKeys}] Stage ${stageNum}/3: ${statusMessage}`);
       }
-
-      console.log(`[hs-3stage] Stage ${stageNum}/3 (${stageName}) running on Key #${actualDisplayIndex}/${totalKeys} (${model})`);
-      showLoadingOverlay(`⚡ [Key #${actualDisplayIndex}/${totalKeys}] Stage ${stageNum}/3: ${statusMessage}`);
-
-      const cfg = {
-        provider: "Groq",
-        key: activeKey,
-        keyIndex: currentKeyIdx,
-        totalKeys,
-        model,
-        url: "https://api.groq.com/openai/v1/chat/completions",
-        headers: { "Authorization": `Bearer ${activeKey}`, "Content-Type": "application/json" },
-        body: {
-          model,
-          messages,
-          temperature: 0,
-          max_completion_tokens: maxTokens,
-          max_tokens: maxTokens,
-          reasoning_format: "raw"
-        },
-        deadlineMs: 90000, // 90s deadline: unrestricted thinking is never interrupted
-        onChunk
-      };
-
-      const res = await callStream(cfg);
-      if (res.ok && res.text) {
-        chrome.storage.local.set({ lastGood: { GroqModel: model } }).catch(() => {});
-        return {
-          ok: true,
-          text: res.text,
-          keyIndex: currentKeyIdx,
-          actualDisplayIndex,
-          totalKeys
-        };
-      }
-
-      console.warn(`[hs-3stage] Stage ${stageNum} failed on Key #${actualDisplayIndex}: ${res.error}`);
-      if (isRateLimitError(res.error)) {
-        markKeyRateLimited(activeKey);
-      }
-
-      currentKeyIdx = (currentKeyIdx + 1) % numKeys;
-      attempts++;
-    }
-
+    });
+    if (res.ok) return res;
     return {
       ok: false,
-      error: `All ${numKeys} Groq key(s) failed or rate-limited during Stage ${stageNum} (${stageName}).`
+      error: `All ${allKeys.length} Groq key(s) failed or rate-limited during Stage ${stageNum} (${stageName}).`
     };
   }
 
@@ -1112,23 +1141,20 @@ Your SOLE task is to transcribe, formalize, and deconstruct the problem from the
 CRITICAL: Do NOT attempt to solve. Output ONLY the clean structured deconstruction.`;
 
   let stage1Stream = "";
-  const s1DisplayIdx = ((keyInfo.activeIndex + stage1KeyIdx) % totalKeys) + 1;
   const stage1Res = await executeStage({
     stageNum: 1,
     stageName: "Visual Extraction",
     assignedKeyIdx: stage1KeyIdx,
-    messages: [
-      { role: "system", content: STAGE1_SYSTEM },
-      { role: "user", content: [
-        { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
-        { type: "text", text: buildUserPromptWithQuery("Extract and formalize the question, given values, units, options, and constraints from this image.", customQuery) }
-      ]}
-    ],
+    messages: buildGroqImageMessages(
+      STAGE1_SYSTEM,
+      b64,
+      buildUserPromptWithQuery("Extract and formalize the question, given values, units, options, and constraints from this image.", customQuery)
+    ),
     maxTokens: 4096,
     statusMessage: "Extracting problem, constraints & diagram data…",
-    onChunk: (chunk) => {
+    onChunk: (chunk, activeKeyDisplay) => {
       stage1Stream = chunk;
-      updateStreamingOverlay(`⚡ Stage 1/3 (Key #${s1DisplayIdx}/${totalKeys}): Extracting problem & constraints…\n\n${escapeHtml(stripThinkTags(stage1Stream))}`, "detailed");
+      updateStreamingOverlay(`⚡ Stage 1/3 (Key #${activeKeyDisplay}/${totalKeys}): Extracting problem & constraints…\n\n${stripThinkTags(stage1Stream)}`, "detailed");
     }
   });
 
@@ -1166,28 +1192,25 @@ Derived Result: <exact calculated numeric value, equation, algorithm, or deduced
 Key Derivation Summary: <2-3 sentence crisp explanation of how this was proven>`;
 
   let stage2Stream = "";
-  const s2DisplayIdx = ((keyInfo.activeIndex + stage2KeyIdx) % totalKeys) + 1;
   const stage2Res = await executeStage({
     stageNum: 2,
     stageName: "First-Principles Derivation",
     assignedKeyIdx: stage2KeyIdx,
-    messages: [
-      { role: "system", content: STAGE2_SYSTEM },
-      { role: "user", content: [
-        { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
-        { type: "text", text: `Here is the structured deconstruction from Stage 1:\n\n${stage1Text}\n\nSolve it from first principles. Take as much thought process as needed in <think> tags with zero restriction, and conclude with Derived Result: <exact answer>.` }
-      ]}
-    ],
+    messages: buildGroqImageMessages(
+      STAGE2_SYSTEM,
+      b64,
+      `Here is the structured deconstruction from Stage 1:\n\n${stage1Text}\n\nSolve it from first principles. Take as much thought process as needed in <think> tags with zero restriction, and conclude with Derived Result: <exact answer>.`
+    ),
     maxTokens: 4096,
     statusMessage: "Unrestricted deep reasoning from first principles…",
-    onChunk: (chunk) => {
+    onChunk: (chunk, activeKeyDisplay) => {
       stage2Stream = chunk;
       const clean = stripThinkTags(stage2Stream);
       const isThinking = stage2Stream.length > 0 && !clean;
       const tokenEst = Math.round(stage2Stream.length / 3.8);
       const msg = isThinking 
-        ? `⚡ [Key #${s2DisplayIdx}/${totalKeys}] Stage 2/3: Unrestricted Deep Reasoning in progress… (~${tokenEst} thought tokens)`
-        : `⚡ [Key #${s2DisplayIdx}/${totalKeys}] Stage 2/3: Derivation complete:\n\n${clean}`;
+        ? `⚡ [Key #${activeKeyDisplay}/${totalKeys}] Stage 2/3: Unrestricted Deep Reasoning in progress… (~${tokenEst} thought tokens)`
+        : `⚡ [Key #${activeKeyDisplay}/${totalKeys}] Stage 2/3: Derivation complete:\n\n${clean}`;
       updateStreamingOverlay(msg, "detailed");
     }
   });
@@ -1229,27 +1252,24 @@ answerStyle === "short" ? `Why: <one short line explaining why this answer is co
 `Output ONLY the pure, complete, optimal executable code without any comments, markdown formatting, explanations, or surrounding text.`}`;
 
   let stage3Stream = "";
-  const s3DisplayIdx = ((keyInfo.activeIndex + stage3KeyIdx) % totalKeys) + 1;
   const stage3Res = await executeStage({
     stageNum: 3,
     stageName: "Trap Verification & Option Reconciliation",
     assignedKeyIdx: stage3KeyIdx,
-    messages: [
-      { role: "system", content: STAGE3_SYSTEM },
-      { role: "user", content: [
-        { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
-        { type: "text", text: `Verify the derivation against the original question and candidate options in the image. Eliminate traps and provide the final answer:\n\n[STRUCTURED PROBLEM & OPTIONS FROM STAGE 1]:\n${stage1Text}\n\n[INDEPENDENT DERIVATION FROM STAGE 2]:\n${stage2Text}` }
-      ]}
-    ],
+    messages: buildGroqImageMessages(
+      STAGE3_SYSTEM,
+      b64,
+      `Verify the derivation against the original question and candidate options in the image. Eliminate traps and provide the final answer:\n\n[STRUCTURED PROBLEM & OPTIONS FROM STAGE 1]:\n${stage1Text}\n\n[INDEPENDENT DERIVATION FROM STAGE 2]:\n${stage2Text}`
+    ),
     maxTokens: 4096,
     statusMessage: "Auditing traps & finalizing answer…",
-    onChunk: (chunk) => {
+    onChunk: (chunk, activeKeyDisplay) => {
       stage3Stream = chunk;
       const clean = stripThinkTags(stage3Stream);
       const isThinking = stage3Stream.length > 0 && !clean;
       const tokenEst = Math.round(stage3Stream.length / 3.8);
       if (isThinking) {
-        updateStreamingOverlay(`⚡ [Key #${s3DisplayIdx}/${totalKeys}] Stage 3/3: Adversarial Trap & Option Audit… (~${tokenEst} thought tokens)`, answerStyle);
+        updateStreamingOverlay(`⚡ [Key #${activeKeyDisplay}/${totalKeys}] Stage 3/3: Adversarial Trap & Option Audit… (~${tokenEst} thought tokens)`, answerStyle);
       } else {
         updateStreamingOverlay(stage3Stream, answerStyle);
       }
@@ -1261,16 +1281,9 @@ answerStyle === "short" ? `Why: <one short line explaining why this answer is co
     return;
   }
 
-  // Advance key index by 3 in background storage
-  try {
-    const res = await chrome.storage.local.get(["providerKeyIndices"]);
-    const storedIndices = res.providerKeyIndices || {};
-    storedIndices.Groq = ((storedIndices.Groq || 0) + (allKeys.length >= 3 ? 3 : allKeys.length)) % totalKeys;
-    await chrome.storage.local.set({ providerKeyIndices: storedIndices });
-  } catch (e) {}
-
   const cleanAnswer = stripThinkTags(stage3Res.text).trim();
 
+  recordManualSolve();
   showAnswerOverlay(cleanAnswer, {
     style: answerStyle,
     autoSelect,
@@ -1286,30 +1299,16 @@ answerStyle === "short" ? `Why: <one short line explaining why this answer is co
 
 // ── Approach 2: Parallel Dual-Key Consensus Engine (~1.5s) ──
 async function callAptitudeParallelDualKey(b64, { forceStyle, answerStyle, keys, customModel, lastGood, autoSelect, subject, customQuery, dsaOptions } = {}) {
-  const groqKeysRaw = (keys || {}).Groq || "";
-  const groqParsed = groqKeysRaw.split(/[\n,]+/).map(k => k.trim()).filter(k => k.length > 0);
-  if (groqParsed.length === 0) {
-    showAnswerOverlay(
-      `⚠️ No Groq API key found!\n\n` +
-      `👉 How to configure:\n` +
-      `1. Click the extension icon in the Chrome toolbar.\n` +
-      `2. Paste your Groq API key(s) in the Groq API Key box.\n` +
-      `3. Click '💾 Save'.\n\n` +
-      `💡 Get a free API key at https://console.groq.com/keys`
-    );
-    return;
-  }
+  const setup = await getGroqSetup(keys, customModel, lastGood);
+  if (!setup) return;
 
-  const keyInfo = await getRotatedGroqKeys(keys);
-  const allKeys = keyInfo.keys.length > 0 ? keyInfo.keys : groqParsed;
-  const totalKeys = keyInfo.total || allKeys.length;
-  const groqModels = getGroqVisionModels(customModel, lastGood.GroqModel);
-  const model = groqModels[0] || "qwen/qwen3.8-27b";
+  const { keys: allKeys, activeIndex, totalKeys, models } = setup;
+  const model = models[0] || "qwen/qwen3.8-27b";
 
   const key1 = allKeys[0];
   const key2 = allKeys.length > 1 ? allKeys[1] : allKeys[0];
-  const key1Display = ((keyInfo.activeIndex) % totalKeys) + 1;
-  const key2Display = allKeys.length > 1 ? (((keyInfo.activeIndex + 1) % totalKeys) + 1) : key1Display;
+  const key1Display = (activeIndex % totalKeys) + 1;
+  const key2Display = allKeys.length > 1 ? (((activeIndex + 1) % totalKeys) + 1) : key1Display;
 
   console.log(`[hs-parallel] Running Dual-Key Engine: Worker 1 on Key #${key1Display}, Worker 2 on Key #${key2Display}`);
   showLoadingOverlay(`⚡ [Parallel Dual-Key] Solving & Auditing across Keys #${key1Display} & #${key2Display}…`);
@@ -1341,89 +1340,47 @@ ${answerStyle === "mcq" ? "Why: <one short line explaining why this option avoid
     "Solve the question in this screenshot accurately from first principles. Output Why and Final Answer." :
     "Solve the coding question in this screenshot accurately. Output ONLY the pure, complete executable code with zero comments, zero markdown ticks, and zero explanations.";
 
-  let streamText1 = "";
-  let streamText2 = "";
   let liveAnswerRendered = false;
-
-  const onChunk1 = (text) => {
-    streamText1 = text;
+  const makeChunkHandler = () => (text) => {
     if (!liveAnswerRendered) {
-      updateStreamingOverlay(streamText1, answerStyle);
-      const parts = parseAnswer(stripThinkTags(streamText1));
-      if (parts.correct || parts.final) liveAnswerRendered = true;
-    }
-  };
-
-  const onChunk2 = (text) => {
-    streamText2 = text;
-    if (!liveAnswerRendered) {
-      updateStreamingOverlay(streamText2, answerStyle);
-      const parts = parseAnswer(stripThinkTags(streamText2));
+      updateStreamingOverlay(text, answerStyle);
+      const parts = parseAnswer(stripThinkTags(text));
       if (parts.correct || parts.final) liveAnswerRendered = true;
     }
   };
 
   const maxTokens = (answerStyle === "detailed" || forceStyle === "detailed") ? 1200 : 650;
+  const queryText = buildUserPromptWithQuery(userPrompt, customQuery);
 
   // Launch BOTH calls at the exact same moment across the two distinct keys!
-  const worker1Promise = callStream({
-    provider: "Groq",
+  const worker1Promise = callStream(buildGroqStreamCfg({
     key: key1,
     keyIndex: 0,
     totalKeys,
     model,
-    url: "https://api.groq.com/openai/v1/chat/completions",
-    headers: { "Authorization": `Bearer ${key1}`, "Content-Type": "application/json" },
-    body: {
-      model,
-      messages: [
-        { role: "system", content: SOLVER_SYSTEM },
-        { role: "user", content: [
-          { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
-          { type: "text", text: buildUserPromptWithQuery(userPrompt, customQuery) }
-        ]}
-      ],
-      temperature: 0,
-      max_completion_tokens: maxTokens,
-      max_tokens: maxTokens,
-      reasoning_format: "raw"
-    },
+    messages: buildGroqImageMessages(SOLVER_SYSTEM, b64, queryText),
+    maxTokens,
     deadlineMs: 12000,
-    onChunk: onChunk1
-  });
+    onChunk: makeChunkHandler()
+  }));
 
-  const worker2Promise = callStream({
-    provider: "Groq",
+  const worker2Promise = callStream(buildGroqStreamCfg({
     key: key2,
     keyIndex: allKeys.length > 1 ? 1 : 0,
     totalKeys,
     model,
-    url: "https://api.groq.com/openai/v1/chat/completions",
-    headers: { "Authorization": `Bearer ${key2}`, "Content-Type": "application/json" },
-    body: {
-      model,
-      messages: [
-        { role: "system", content: AUDITOR_SYSTEM },
-        { role: "user", content: [
-          { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
-          { type: "text", text: buildUserPromptWithQuery(userPrompt, customQuery) }
-        ]}
-      ],
-      temperature: 0,
-      max_completion_tokens: maxTokens,
-      max_tokens: maxTokens,
-      reasoning_format: "raw"
-    },
+    messages: buildGroqImageMessages(AUDITOR_SYSTEM, b64, queryText),
+    maxTokens,
     deadlineMs: 12000,
-    onChunk: onChunk2
-  });
+    onChunk: makeChunkHandler()
+  }));
 
   const [res1Result, res2Result] = await Promise.allSettled([worker1Promise, worker2Promise]);
 
   const res1 = res1Result.status === "fulfilled" ? res1Result.value : { ok: false, error: res1Result.reason?.message };
   const res2 = res2Result.status === "fulfilled" ? res2Result.value : { ok: false, error: res2Result.reason?.message };
 
-  if (res1.ok) chrome.storage.local.set({ lastGood: { GroqModel: model } }).catch(() => {});
+  if (res1.ok) chrome.storage.local.set({ lastGood: { GroqModel: model } })?.catch?.(() => {});
   if (!res1.ok && isRateLimitError(res1.error)) markKeyRateLimited(key1);
   if (!res2.ok && isRateLimitError(res2.error)) markKeyRateLimited(key2);
 
@@ -1459,14 +1416,7 @@ ${answerStyle === "mcq" ? "Why: <one short line explaining why this option avoid
     chosenOutput = clean2 || clean1 || "Could not parse answer.";
   }
 
-  // Advance key index by 2 in background storage
-  try {
-    const res = await chrome.storage.local.get(["providerKeyIndices"]);
-    const storedIndices = res.providerKeyIndices || {};
-    storedIndices.Groq = ((storedIndices.Groq || 0) + (allKeys.length >= 2 ? 2 : 1)) % totalKeys;
-    await chrome.storage.local.set({ providerKeyIndices: storedIndices });
-  } catch (e) {}
-
+  recordManualSolve();
   showAnswerOverlay(chosenOutput, {
     style: answerStyle,
     autoSelect,
@@ -1481,35 +1431,14 @@ ${answerStyle === "mcq" ? "Why: <one short line explaining why this option avoid
 
 // ── Approach 3: 2-Stage Pipeline (Solver ➔ Crosschecker) ──
 async function callAptitudeDecoupledPipeline(b64, { forceStyle, answerStyle, keys, customModel, lastGood, autoSelect, subject, customQuery, dsaOptions } = {}) {
-  const groqKeysRaw = (keys || {}).Groq || "";
-  const groqParsed = groqKeysRaw.split(/[\n,]+/).map(k => k.trim()).filter(k => k.length > 0);
-  if (groqParsed.length === 0) {
-    showAnswerOverlay(
-      `⚠️ No Groq API key found!\n\n` +
-      `👉 How to configure:\n` +
-      `1. Click the extension icon in the Chrome toolbar.\n` +
-      `2. Paste your Groq API key(s) in the Groq API Key box.\n` +
-      `3. Click '💾 Save'.\n\n` +
-      `💡 Get a free API key at https://console.groq.com/keys`
-    );
-    return;
-  }
+  const setup = await getGroqSetup(keys, customModel, lastGood);
+  if (!setup) return;
 
-  const keyInfo = await getRotatedGroqKeys(keys);
-  const allKeys = keyInfo.keys.length > 0 ? keyInfo.keys : groqParsed;
-  const totalKeys = keyInfo.total || allKeys.length;
-  const groqModels = getGroqVisionModels(customModel, lastGood.GroqModel);
-  const model = groqModels[0] || "qwen/qwen3.8-27b";
-
-  // Distinct keys across the two stages
-  const key1 = allKeys[0];
-  const key2 = allKeys.length > 1 ? allKeys[1] : allKeys[0];
-  const key1Display = ((keyInfo.activeIndex) % totalKeys) + 1;
-  const key2Display = allKeys.length > 1 ? (((keyInfo.activeIndex + 1) % totalKeys) + 1) : key1Display;
+  const { keys: allKeys, activeIndex, totalKeys, models } = setup;
+  const model = models[0] || "qwen/qwen3.8-27b";
+  const key2Idx = allKeys.length > 1 ? 1 : 0;
 
   // ── STAGE 1: First-Principles Solver (Key 1) ──
-  showLoadingOverlay(`⚡ [Key #${key1Display}/${totalKeys}] Stage 1/2: Solving question from first principles…`);
-
   const domainPersona = getSubjectPersona(subject, dsaOptions);
   const STAGE1_SOLVER_SYSTEM = `${domainPersona}
 You are an Elite Problem Solver.
@@ -1536,75 +1465,32 @@ Derived Solution:
 Preliminary Answer:
 ${answerStyle === "mcq" ? "Option(s): <Option Letter(s)> — <full option text(s)>" : answerStyle === "short" ? "Final Answer: <the calculated result>" : "Output ONLY the pure, complete executable code without any comments, markdown formatting, or surrounding text."}`;
 
-  let stage1Stream = "";
-  const onChunkStage1 = (chunk) => {
-    stage1Stream = chunk;
-    const clean = stripThinkTags(stage1Stream);
-    const isThinking = stage1Stream.length > 0 && !clean;
-    const tokenEst = Math.round(stage1Stream.length / 3.8);
-    const msg = isThinking 
-      ? `⚡ [Key #${key1Display}/${totalKeys}] Stage 1/2: Solving from first principles… (~${tokenEst} thought tokens)`
-      : `⚡ [Key #${key1Display}/${totalKeys}] Stage 1/2: Solution generated:\n\n${clean}`;
-    updateStreamingOverlay(msg, "detailed");
-  };
-
-  let stage1Res = await callStream({
-    provider: "Groq",
-    key: key1,
-    keyIndex: 0,
+  const stage1Res = await runGroqKeyLoop({
+    keys: allKeys,
+    activeIndex,
     totalKeys,
+    startOffset: 0,
     model,
-    url: "https://api.groq.com/openai/v1/chat/completions",
-    headers: { "Authorization": `Bearer ${key1}`, "Content-Type": "application/json" },
-    body: {
-      model,
-      messages: [
-        { role: "system", content: STAGE1_SOLVER_SYSTEM },
-        { role: "user", content: [
-          { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
-          { type: "text", text: buildUserPromptWithQuery("Solve this question directly from first principles. Show the step-by-step derivation and state the preliminary answer clearly.", customQuery) }
-        ]}
-      ],
-      temperature: 0,
-      max_completion_tokens: 3500,
-      max_tokens: 3500,
-      reasoning_format: "raw"
-    },
+    messages: buildGroqImageMessages(
+      STAGE1_SOLVER_SYSTEM,
+      b64,
+      buildUserPromptWithQuery("Solve this question directly from first principles. Show the step-by-step derivation and state the preliminary answer clearly.", customQuery)
+    ),
+    maxTokens: 3500,
     deadlineMs: 45000,
-    onChunk: onChunkStage1
-  });
-
-  if (!stage1Res.ok) {
-    if (isRateLimitError(stage1Res.error)) markKeyRateLimited(key1);
-    if (allKeys.length > 1) {
-      console.warn(`[hs-2stage] Stage 1 failed on Key #${key1Display}, failing over to Key #${key2Display}...`);
-      stage1Res = await callStream({
-        provider: "Groq",
-        key: key2,
-        keyIndex: 1,
-        totalKeys,
-        model,
-        url: "https://api.groq.com/openai/v1/chat/completions",
-        headers: { "Authorization": `Bearer ${key2}`, "Content-Type": "application/json" },
-        body: {
-          model,
-          messages: [
-            { role: "system", content: STAGE1_SOLVER_SYSTEM },
-            { role: "user", content: [
-              { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
-              { type: "text", text: "Solve this question directly from first principles. Show the step-by-step derivation and state the preliminary answer clearly." }
-            ]}
-          ],
-          temperature: 0,
-          max_completion_tokens: 3500,
-          max_tokens: 3500,
-          reasoning_format: "raw"
-        },
-        deadlineMs: 45000,
-        onChunk: onChunkStage1
-      });
+    onAttempt: ({ displayIndex }) => {
+      showLoadingOverlay(`⚡ [Key #${displayIndex}/${totalKeys}] Stage 1/2: Solving question from first principles…`);
+    },
+    onChunk: (chunk, activeKeyDisplay) => {
+      const clean = stripThinkTags(chunk);
+      const isThinking = chunk.length > 0 && !clean;
+      const tokenEst = Math.round(chunk.length / 3.8);
+      const msg = isThinking
+        ? `⚡ [Key #${activeKeyDisplay}/${totalKeys}] Stage 1/2: Solving from first principles… (~${tokenEst} thought tokens)`
+        : `⚡ [Key #${activeKeyDisplay}/${totalKeys}] Stage 1/2: Solution generated:\n\n${clean}`;
+      updateStreamingOverlay(msg, "detailed");
     }
-  }
+  });
 
   if (!stage1Res.ok || !stage1Res.text) {
     showAnswerOverlay(`⚠️ Stage 1 Solve Error:\n${stage1Res.error || "Failed to solve problem."}`);
@@ -1614,8 +1500,6 @@ ${answerStyle === "mcq" ? "Option(s): <Option Letter(s)> — <full option text(s
   const stage1Text = stripThinkTags(stage1Res.text).trim();
 
   // ── STAGE 2: Adversarial Crosschecker & Trap Auditor (Key 2) ──
-  showLoadingOverlay(`⚡ [Key #${key2Display}/${totalKeys}] Stage 2/2: Crosschecking derivation & traps…`);
-
   const STAGE2_CROSSCHECK_SYSTEM = `You are a Principal Academic Examiner & Adversarial Crosschecker.
 You are given:
 1. The original question screenshot.
@@ -1641,107 +1525,56 @@ ${answerStyle === "mcq" ? `Why: <one crisp, definitive sentence explaining why t
   answerStyle === "short" ? `Why: <one crisp sentence>\nFinal Answer: <the direct final answer>` :
   `Output ONLY the pure, verified, executable code with zero explanations, zero comments, and zero surrounding text.`}`;
 
-  let stage2Stream = "";
-  const onChunkStage2 = (chunk) => {
-    stage2Stream = chunk;
-    const clean = stripThinkTags(stage2Stream);
-    const isThinking = stage2Stream.length > 0 && !clean;
-    const tokenEst = Math.round(stage2Stream.length / 3.8);
-    if (isThinking) {
-      updateStreamingOverlay(`⚡ [Key #${key2Display}/${totalKeys}] Stage 2/2: Crosschecking & Auditing traps… (~${tokenEst} thought tokens)`, answerStyle);
-    } else {
-      updateStreamingOverlay(stage2Stream, answerStyle);
-    }
-  };
-
-  let stage2Res = await callStream({
-    provider: "Groq",
-    key: key2,
-    keyIndex: allKeys.length > 1 ? 1 : 0,
+  const stage2Res = await runGroqKeyLoop({
+    keys: allKeys,
+    activeIndex,
     totalKeys,
+    startOffset: key2Idx,
     model,
-    url: "https://api.groq.com/openai/v1/chat/completions",
-    headers: { "Authorization": `Bearer ${key2}`, "Content-Type": "application/json" },
-    body: {
-      model,
-      messages: [
-        { role: "system", content: STAGE2_CROSSCHECK_SYSTEM },
-        { role: "user", content: [
-          { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
-          { type: "text", text: `Here is the preliminary solution and answer derived by Solver in Stage 1:\n\n${stage1Text}\n\nCrosscheck this solution against the screenshot. Re-calculate every step independently, audit for test-maker traps, verify all options, and output the final verified answer.` }
-        ]}
-      ],
-      temperature: 0,
-      max_completion_tokens: 3500,
-      max_tokens: 3500,
-      reasoning_format: "raw"
-    },
+    messages: buildGroqImageMessages(
+      STAGE2_CROSSCHECK_SYSTEM,
+      b64,
+      `Here is the preliminary solution and answer derived by Solver in Stage 1:\n\n${stage1Text}\n\nCrosscheck this solution against the screenshot. Re-calculate every step independently, audit for test-maker traps, verify all options, and output the final verified answer.`
+    ),
+    maxTokens: 3500,
     deadlineMs: 45000,
-    onChunk: onChunkStage2
-  });
-
-  if (!stage2Res.ok) {
-    if (isRateLimitError(stage2Res.error)) markKeyRateLimited(key2);
-    if (allKeys.length > 1) {
-      console.warn(`[hs-2stage] Stage 2 failed on Key #${key2Display}, failing over to Key #${key1Display}...`);
-      stage2Res = await callStream({
-        provider: "Groq",
-        key: key1,
-        keyIndex: 0,
-        totalKeys,
-        model,
-        url: "https://api.groq.com/openai/v1/chat/completions",
-        headers: { "Authorization": `Bearer ${key1}`, "Content-Type": "application/json" },
-        body: {
-          model,
-          messages: [
-            { role: "system", content: STAGE2_CROSSCHECK_SYSTEM },
-            { role: "user", content: [
-              { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
-              { type: "text", text: `Here is the preliminary solution and answer derived by Solver in Stage 1:\n\n${stage1Text}\n\nCrosscheck this solution against the screenshot. Re-calculate every step independently, audit for test-maker traps, verify all options, and output the final verified answer.` }
-            ]}
-          ],
-          temperature: 0,
-          max_completion_tokens: 3500,
-          max_tokens: 3500,
-          reasoning_format: "raw"
-        },
-        deadlineMs: 45000,
-        onChunk: onChunkStage2
-      });
+    onAttempt: ({ displayIndex }) => {
+      showLoadingOverlay(`⚡ [Key #${displayIndex}/${totalKeys}] Stage 2/2: Crosschecking derivation & traps…`);
+    },
+    onChunk: (chunk, activeKeyDisplay) => {
+      const clean = stripThinkTags(chunk);
+      const isThinking = chunk.length > 0 && !clean;
+      const tokenEst = Math.round(chunk.length / 3.8);
+      if (isThinking) {
+        updateStreamingOverlay(`⚡ [Key #${activeKeyDisplay}/${totalKeys}] Stage 2/2: Crosschecking & Auditing traps… (~${tokenEst} thought tokens)`, answerStyle);
+      } else {
+        updateStreamingOverlay(chunk, answerStyle);
+      }
     }
-  }
-
-  // Advance persistent key indices by 2 in background storage
-  try {
-    const res = await chrome.storage.local.get(["providerKeyIndices"]);
-    const storedIndices = res.providerKeyIndices || {};
-    storedIndices.Groq = ((storedIndices.Groq || 0) + (allKeys.length >= 2 ? 2 : 1)) % totalKeys;
-    await chrome.storage.local.set({ providerKeyIndices: storedIndices });
-  } catch (e) {}
-
-  chrome.storage.local.set({ lastGood: { GroqModel: model } }).catch(() => {});
+  });
 
   if (stage2Res.ok && stage2Res.text) {
     const cleanAnswer = stripThinkTags(stage2Res.text).trim();
+    recordManualSolve();
     showAnswerOverlay(cleanAnswer, {
       style: answerStyle,
       autoSelect,
       meta: {
         provider: "Groq (🎯 2-Stage Solve ➔ Crosscheck)",
-        keyIndex: 1,
+        keyIndex: stage2Res.keyIndex,
         totalKeys
       },
       isDerivation: forceStyle === "detailed"
     });
   } else {
     // If Stage 2 completely failed, fall back to Stage 1 solution!
+    recordManualSolve();
     showAnswerOverlay(stage1Text, {
       style: answerStyle,
       autoSelect,
       meta: {
         provider: "Groq (Stage 1 Solver - Crosscheck failed)",
-        keyIndex: 0,
+        keyIndex: stage1Res.keyIndex,
         totalKeys
       },
       isDerivation: forceStyle === "detailed"
@@ -1749,6 +1582,11 @@ ${answerStyle === "mcq" ? `Why: <one crisp, definitive sentence explaining why t
   }
 }
 
+function recordManualSolve() {
+  try {
+    chrome.runtime?.sendMessage?.({ action: "recordUsage" }, () => void chrome.runtime?.lastError);
+  } catch (e) {}
+}
 
 // ── Call AI API (Orchestrator with Multi-Approach Dispatching) ─
 async function callAPI(b64, { forceStyle, customQuery } = {}) {
@@ -1819,7 +1657,7 @@ async function callAPI(b64, { forceStyle, customQuery } = {}) {
   if (DEPRECATED_GROQ_MODELS.has(customModel)) {
     customModel = "";
   }
-  const answerStyle = forceStyle || style || "detailed";
+  const answerStyle = forceStyle || style || "mcq";
 
   // Normalize subject identifier
   const subjectKey = (subject === "logical-reasoning") ? "aptitude-reasoning" : (subject || "auto");
@@ -1938,57 +1776,26 @@ For non-coding questions: output ONLY the direct final code or numerical answer 
     detailed: 4096
   };
 
-  const groqKeysRaw = (keys || {}).Groq || "";
-  const groqParsed = groqKeysRaw.split(/[\n,]+/).map(k => k.trim()).filter(k => k.length > 0);
-  if (groqParsed.length === 0) {
-    showAnswerOverlay(
-      `⚠️ No Groq API key found!\n\n` +
-      `👉 How to configure:\n` +
-      `1. Click the extension icon in the Chrome toolbar.\n` +
-      `2. Paste your Groq API key(s) (starts with gsk_...) in the Groq API Key box.\n` +
-      `3. Click '💾 Save' (or '✂️ Start Snipping Now').\n\n` +
-      `💡 Get a free API key at https://console.groq.com/keys`
-    );
-    return;
-  }
+  const setup = await getGroqSetup(keys, customModel, lastGood);
+  if (!setup) return;
 
   // Build candidate configs list using persistent round-robin key rotation for Groq
+  const messages = buildGroqImageMessages(systemPrompts[answerStyle], b64, userPrompts[answerStyle]);
+  const maxTokens = maxTokensMap[answerStyle] || 750;
   const candidateConfigs = [];
-  const keyInfo = await getRotatedGroqKeys(keys);
-  const groqModels = getGroqVisionModels(customModel, lastGood.GroqModel);
 
-  for (const m of groqModels) {
-    keyInfo.keys.forEach((k, idx) => {
-      const actualKeyIdx = (keyInfo.activeIndex + idx) % keyInfo.total;
-      candidateConfigs.push({
-        provider: "Groq",
+  for (const m of setup.models) {
+    setup.keys.forEach((k, idx) => {
+      const actualKeyIdx = (setup.activeIndex + idx) % setup.totalKeys;
+      candidateConfigs.push(buildGroqStreamCfg({
         key: k,
         keyIndex: actualKeyIdx,
-        totalKeys: keyInfo.total,
+        totalKeys: setup.totalKeys,
         model: m,
-        url: "https://api.groq.com/openai/v1/chat/completions",
-        headers: { "Authorization": `Bearer ${k}`, "Content-Type": "application/json" },
-        body: {
-          model: m,
-          messages: [
-            { role: "system", content: systemPrompts[answerStyle] },
-            { role: "user", content: [
-              { type: "image_url", image_url: { url: `data:image/jpeg;base64,${b64}` } },
-              { type: "text", text: userPrompts[answerStyle] }
-            ]}
-          ],
-          temperature: 0,
-          max_completion_tokens: maxTokensMap[answerStyle] || 750,
-          max_tokens: maxTokensMap[answerStyle] || 750,
-          reasoning_format: "raw"
-        }
-      });
+        messages,
+        maxTokens
+      }));
     });
-  }
-
-  if (candidateConfigs.length === 0) {
-    showAnswerOverlay("No Groq API key found. Open the extension and add your key(s) in Settings.");
-    return;
   }
 
   // ── requestAnimationFrame Streaming Throttling ──
@@ -2027,111 +1834,75 @@ For non-coding questions: output ONLY the direct final code or numerical answer 
     }
   };
 
-  // Phase 1: Try primary rotated key with a 10s first-token deadline
-  const primaryCfg = candidateConfigs[0];
-  console.log(`[hs] Requesting Groq using Key #${(primaryCfg.keyIndex ?? 0) + 1}/${primaryCfg.totalKeys}`);
-  const phase1 = await callStream({ ...primaryCfg, deadlineMs: 10000, onChunk: paintChunk });
-  flushChunk();
-
-  if (phase1.ok) {
-    stopStreamPainting();
-    chrome.storage.local.set({ lastGood: { GroqModel: primaryCfg.model } });
-    showAnswerOverlay(phase1.text, {
-      style: answerStyle,
-      truncated: phase1.truncated,
-      autoSelect,
-      meta: { provider: "Groq", keyIndex: primaryCfg.keyIndex, totalKeys: primaryCfg.totalKeys },
-      isDerivation: forceStyle === "detailed"
-    });
-    return;
-  }
-
-  // If primary key failed due to rate limiting (HTTP 429), place it on 60s cooldown
-  if (isRateLimitError(phase1.error)) {
-    markKeyRateLimited(primaryCfg.key);
-  }
-
   const isGlobalModelUnavailable = (err) => /decommissioned/i.test(err || "");
+  const skippedModels = new Set();
+  const errors = [];
 
-  if (isGlobalModelUnavailable(phase1.error)) {
-    chrome.storage.local.remove(["lastGood"]).catch(() => {});
-  }
+  for (let i = 0; i < candidateConfigs.length; i++) {
+    const cfg = candidateConfigs[i];
+    if (skippedModels.has(cfg.model)) continue;
 
-  // Phase 2: Sequential fallback across remaining keys — NO parallel token blasting!
-  let remainingConfigs = candidateConfigs.slice(1);
-  if (isGlobalModelUnavailable(phase1.error)) {
-    console.warn(`[hs] Model ${primaryCfg.model} globally unavailable on Groq (${phase1.error}). Skipping it for remaining keys.`);
-    remainingConfigs = remainingConfigs.filter(cfg => cfg.model !== primaryCfg.model);
-  }
-
-  if (remainingConfigs.length === 0) {
-    if (/blocked at the organization level/i.test(phase1.error || "")) {
-      showAnswerOverlay(
-        "⚠️ Groq Organization Model Restriction (HTTP 403)\n\n" +
-        `The model \`${primaryCfg.model}\` is currently blocked in your Groq organization settings.\n\n` +
-        "👉 How to fix in Groq:\n" +
-        "1. Open https://console.groq.com/settings/limits\n" +
-        "2. Find \"Model Permissions\" / \"Limits\"\n" +
-        `3. Enable \`${primaryCfg.model}\` (or set Model Access to Allow All)\n` +
-        "4. Save changes"
-      );
-    } else {
-      showAnswerOverlay(`Error: ${phase1.error || "Groq API call failed"}`);
-    }
-    return;
-  }
-
-  showLoadingOverlay(loadingStatus);
-  const errors = [`Key #${(primaryCfg.keyIndex ?? 0) + 1} (${primaryCfg.model}): ${phase1.error || "unknown"}`];
-
-  for (let i = 0; i < remainingConfigs.length; i++) {
-    const fallbackCfg = remainingConfigs[i];
-
-    // Smart 60-second backoff: Skip keys known to be rate-limited
-    if (isKeyCoolingDown(fallbackCfg.key)) {
-      console.log(`[hs] Skipping Key #${(fallbackCfg.keyIndex ?? 0) + 1} (cooling down after HTTP 429).`);
-      errors.push(`Key #${(fallbackCfg.keyIndex ?? 0) + 1} (${fallbackCfg.model}): Skipped (rate-limited, cooling down)`);
+    // Smart 60-second backoff: Skip cooling fallback keys
+    if (i > 0 && isKeyCoolingDown(cfg.key)) {
+      console.log(`[hs] Skipping Key #${(cfg.keyIndex ?? 0) + 1} (cooling down after HTTP 429).`);
+      errors.push(`Key #${(cfg.keyIndex ?? 0) + 1} (${cfg.model}): Skipped (rate-limited, cooling down)`);
       continue;
     }
 
-    console.log(`[hs] Primary failed. Sequential fallback trying Key #${(fallbackCfg.keyIndex ?? 0) + 1}/${fallbackCfg.totalKeys}...`);
-    const res = await callStream({ ...fallbackCfg, deadlineMs: 12000, onChunk: paintChunk });
+    if (i === 1) showLoadingOverlay(loadingStatus);
+    console.log(i === 0
+      ? `[hs] Requesting Groq using Key #${(cfg.keyIndex ?? 0) + 1}/${cfg.totalKeys}`
+      : `[hs] Primary failed. Sequential fallback trying Key #${(cfg.keyIndex ?? 0) + 1}/${cfg.totalKeys}...`);
+
+    const res = await callStream({ ...cfg, deadlineMs: i === 0 ? 10000 : 12000, onChunk: paintChunk });
     flushChunk();
 
     if (res.ok) {
       stopStreamPainting();
-      chrome.storage.local.set({ lastGood: { GroqModel: fallbackCfg.model } });
-      if (typeof fallbackCfg.keyIndex === "number") {
-        try {
-          const stored = await chrome.storage.local.get(["providerKeyIndices"]);
-          const idxs = stored.providerKeyIndices || {};
-          idxs.Groq = fallbackCfg.keyIndex;
-          await chrome.storage.local.set({ providerKeyIndices: idxs });
-        } catch (e) {}
-      }
+      chrome.storage.local.set({ lastGood: { GroqModel: cfg.model } })?.catch?.(() => {});
+      const meta = { provider: "Groq", keyIndex: cfg.keyIndex, totalKeys: cfg.totalKeys };
+      if (i > 0) meta.fallback = true;
+      recordManualSolve();
       showAnswerOverlay(res.text, {
         style: answerStyle,
         truncated: res.truncated,
         autoSelect,
-        meta: { provider: "Groq", keyIndex: fallbackCfg.keyIndex, totalKeys: fallbackCfg.totalKeys, fallback: true },
+        meta,
         isDerivation: forceStyle === "detailed"
       });
       return;
     }
 
-    // Rate-limit tracking for fallback key
     if (isRateLimitError(res.error)) {
-      markKeyRateLimited(fallbackCfg.key);
+      markKeyRateLimited(cfg.key);
     }
-
-    errors.push(`Key #${(fallbackCfg.keyIndex ?? 0) + 1} (${fallbackCfg.model}): ${res.error || "failed"}`);
+    errors.push(`Key #${(cfg.keyIndex ?? 0) + 1} (${cfg.model}): ${res.error || "failed"}`);
 
     if (isGlobalModelUnavailable(res.error)) {
-      chrome.storage.local.remove(["lastGood"]).catch(() => {});
-      console.warn(`[hs] Model ${fallbackCfg.model} globally unavailable on Groq (${res.error}). Skipping it for remaining keys.`);
-      remainingConfigs = remainingConfigs.filter((cfg, idx) => idx <= i || cfg.model !== fallbackCfg.model);
+      chrome.storage.local.remove(["lastGood"])?.catch?.(() => {});
+      console.warn(`[hs] Model ${cfg.model} globally unavailable on Groq (${res.error}). Skipping it for remaining keys.`);
+      skippedModels.add(cfg.model);
+    }
+
+    if (i === 0 && candidateConfigs.slice(1).every(c => skippedModels.has(c.model))) {
+      stopStreamPainting();
+      if (/blocked at the organization level/i.test(res.error || "")) {
+        showAnswerOverlay(
+          "⚠️ Groq Organization Model Restriction (HTTP 403)\n\n" +
+          `The model \`${cfg.model}\` is currently blocked in your Groq organization settings.\n\n` +
+          "👉 How to fix in Groq:\n" +
+          "1. Open https://console.groq.com/settings/limits\n" +
+          "2. Find \"Model Permissions\" / \"Limits\"\n" +
+          `3. Enable \`${cfg.model}\` (or set Model Access to Allow All)\n` +
+          "4. Save changes"
+        );
+      } else {
+        showAnswerOverlay(`Error: ${res.error || "Groq API call failed"}`);
+      }
+      return;
     }
   }
+  stopStreamPainting();
 
   const isOrgBlocked = errors.some(e => /blocked at the organization level/i.test(e));
   const orgNote = isOrgBlocked ? "\n\n⚠️ Note: Groq organization model restriction detected (HTTP 403). Ensure models (qwen/qwen3.8-27b) are enabled at https://console.groq.com/settings/limits." : "";
@@ -2320,26 +2091,36 @@ function applyOverlayPosition(box) {
 }
 
 function makeDraggable(box) {
-  if (!box) return;
+  if (!box || box.dataset?.hsDraggable) return;
+  if (box.dataset) box.dataset.hsDraggable = "1";
 
-  const onMouseDown = (e) => {
-    if (e.target.closest("button, input, select, textarea, a")) return;
-
+  const getDragHit = (e) => {
     const rect = box.getBoundingClientRect();
+    const isResizable = box.style?.resize === "horizontal" ||
+      (typeof getComputedStyle === "function" && getComputedStyle(box)?.resize === "horizontal");
+    const isResizeCorner = isResizable && (rect.right - e.clientX <= 18) && (rect.bottom - e.clientY <= 18);
     const isTopHead = (e.clientY - rect.top <= 28);
-    const isNearEdge = (
+    const isNearEdge = !isResizeCorner && (
       e.clientX - rect.left <= 12 ||
       rect.right - e.clientX <= 12 ||
       rect.bottom - e.clientY <= 12
     );
     const isDragHandle = !!e.target.closest("#hs-drag-bar, .hs-drag-handle");
+    return { rect, isResizeCorner, canDrag: !isResizeCorner && (isTopHead || isNearEdge || isDragHandle) };
+  };
 
-    // Only allow drag when cursor is on head, corners, or drag bar
-    if (!isTopHead && !isNearEdge && !isDragHandle) {
-      return; // Allows full text selection inside the content!
+  const onPointerDown = (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.target.closest("button, input, select, textarea, a")) return;
+
+    const { rect, canDrag } = getDragHit(e);
+    // Only allow drag when cursor/touch is on head, non-resize edges, or drag bar
+    if (!canDrag) {
+      return; // Allows text selection, resizing & scrolling inside content
     }
 
     e.preventDefault();
+    try { box.setPointerCapture?.(e.pointerId); } catch (_) {}
 
     box.style.cursor = "grabbing";
     box.style.willChange = "left, top";
@@ -2358,7 +2139,7 @@ function makeDraggable(box) {
     let pendingLeft = startBoxX;
     let pendingTop = startBoxY;
 
-    const onMouseMove = (moveEvent) => {
+    const onPointerMove = (moveEvent) => {
       moveEvent.preventDefault();
       const deltaX = moveEvent.clientX - startMouseX;
       const deltaY = moveEvent.clientY - startMouseY;
@@ -2377,7 +2158,7 @@ function makeDraggable(box) {
       }
     };
 
-    const onMouseUp = () => {
+    const endDrag = () => {
       if (dragRaf) {
         cancelAnimationFrame(dragRaf);
         dragRaf = null;
@@ -2389,36 +2170,34 @@ function makeDraggable(box) {
       document.body.style.userSelect = "";
       saveCurrentOverlayPosition(box);
       applyStealthPalette(box);
-      document.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseup", onMouseUp);
+      document.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerup", endDrag);
+      document.removeEventListener("pointercancel", endDrag);
+      window.removeEventListener("blur", endDrag);
     };
 
-    document.addEventListener("mousemove", onMouseMove, { passive: false });
-    document.addEventListener("mouseup", onMouseUp);
+    document.addEventListener("pointermove", onPointerMove, { passive: false });
+    document.addEventListener("pointerup", endDrag);
+    document.addEventListener("pointercancel", endDrag);
+    window.addEventListener("blur", endDrag);
   };
 
-  box.addEventListener("mousemove", (e) => {
+  box.addEventListener("pointermove", (e) => {
     if (e.target.closest("button, input, select, textarea, a")) {
       box.style.cursor = "default";
       return;
     }
-    const rect = box.getBoundingClientRect();
-    const isTopHead = (e.clientY - rect.top <= 28);
-    const isNearEdge = (
-      e.clientX - rect.left <= 12 ||
-      rect.right - e.clientX <= 12 ||
-      rect.bottom - e.clientY <= 12
-    );
-    const isDragHandle = !!e.target.closest("#hs-drag-bar, .hs-drag-handle");
-
-    if (isTopHead || isNearEdge || isDragHandle) {
+    const { isResizeCorner, canDrag } = getDragHit(e);
+    if (isResizeCorner) {
+      box.style.cursor = "ew-resize";
+    } else if (canDrag) {
       box.style.cursor = "grab";
     } else {
       box.style.cursor = "text";
     }
   }, { passive: true });
 
-  box.addEventListener("mousedown", onMouseDown);
+  box.addEventListener("pointerdown", onPointerDown);
 }
 
 // ── Clipboard & Answer Extraction Helpers ──────────
@@ -2726,7 +2505,7 @@ function updateStreamingOverlay(partialText, style) {
     ${currentTop ? `top: ${currentTop};` : ''}
     bottom: auto;
     right: auto;
-    width: ${currentAnswerWidth}px;
+    width: min(${currentAnswerWidth}px, 95vw);
     max-height: 420px;
     z-index: 9999999;
     background: ${getAnswerBoxBg(inp)};
@@ -2755,9 +2534,9 @@ function updateStreamingOverlay(partialText, style) {
 
   const hasHistory = answerHistory && answerHistory.length > 0;
   const backBtnHtml = hasHistory ? `
-    <button id="hs-stream-back-btn" title="Back to Previous Answer" style="
+    <button id="hs-stream-back-btn" title="Back to Previous Answer" aria-label="Back to Previous Answer" style="
       display: inline-flex; align-items: center; gap: 3px;
-      padding: 2px 7px; font-size: 10px; font-weight: 600; font-family: inherit;
+      padding: 4px 8px; min-height: 26px; font-size: 11px; font-weight: 600; font-family: inherit;
       border-radius: 4px; border: 1px solid ${inp.cardBorder};
       background: ${inp.buttonBg}; color: ${inp.buttonText}; cursor: pointer;
       margin-right: 4px; transition: opacity 0.12s ease;
@@ -2769,36 +2548,40 @@ function updateStreamingOverlay(partialText, style) {
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 6px; padding-bottom: 4px;
       border-bottom: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)};
-      user-select: none; gap: 6px;
+      user-select: none; touch-action: none; gap: 6px;
     ">
       <div style="display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;">
         <div id="hs-drag-bar" style="
           display: ${currentAnswerDragBar ? 'flex' : 'none'};
-          align-items: center; gap: 4px; cursor: grab; padding: 2px 6px; border-radius: 4px;
+          align-items: center; gap: 4px; cursor: grab; touch-action: none; padding: 3px 7px; border-radius: 4px;
           background: ${colorWithAlpha(inp.cardBg, 0.6)}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.4)};
-          font-size: 10px; font-weight: 700; color: ${inp.cardLabel}; letter-spacing: 0.3px;
+          font-size: 11px; font-weight: 700; color: ${inp.cardLabel}; letter-spacing: 0.3px;
         ">
-          <span style="opacity: 0.6; font-size: 11px;">⠿</span>
+          <span style="opacity: 0.6; font-size: 11px;" aria-hidden="true">⠿</span>
           <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${style === 'detailed' ? '💻 Generating Code Solution…' : '⚡ Solving…'}</span>
         </div>
         ${backBtnHtml}
       </div>
-      <div style="display: flex; align-items: center; gap: 3px; flex-shrink: 0;">
-        <button id="hs-close" title="Close" style="
-          width: 24px; height: 24px;
+      <div style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+        <button id="hs-close" title="Close" aria-label="Close overlay" style="
+          width: 28px; height: 28px;
           background: transparent; color: ${inp.overlayTextMuted}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)};
-          border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: 700;
+          border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 700;
           display: flex; align-items: center; justify-content: center;
           padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'};
           transition: opacity 0.12s ease, transform 0.1s ease;
-        ">✕</button>
+        "><span aria-hidden="true">✕</span></button>
       </div>
     </div>
     <div style="padding-top: 2px; white-space: pre-wrap; line-height: 1.45; font-size: ${currentAnswerFontSize}px; color: ${inp.overlayTextPrimary}; user-select: text; -webkit-user-select: text; cursor: text;">${liveBody}</div>
     <style>
       #hs-answer-overlay::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; background: transparent !important; }
+      #hs-answer-overlay button:focus-visible, #hs-answer-overlay textarea:focus-visible, #hs-answer-overlay select:focus-visible { outline: 2px solid ${inp.cardBorder}; outline-offset: 1px; }
       #hs-close:hover, #hs-stream-back-btn:hover { opacity: 1 !important; }
       #hs-close:active, #hs-stream-back-btn:active { transform: scale(0.92); }
+      @media (prefers-reduced-motion: reduce) {
+        #hs-close:active, #hs-stream-back-btn:active { transform: none; }
+      }
     </style>
   `;
 
@@ -2817,18 +2600,6 @@ function updateStreamingOverlay(partialText, style) {
       }
     };
   }
-}
-
-function normalizeHexColor(c) {
-  if (!c || typeof c !== "string") return "#1e293b";
-  let str = c.trim();
-  if (!str.startsWith("#")) {
-    str = `#${str}`;
-  }
-  if (/^#[0-9a-fA-F]{3}$/i.test(str)) {
-    str = `#${str[1]}${str[1]}${str[2]}${str[2]}${str[3]}${str[3]}`;
-  }
-  return /^#[0-9a-fA-F]{6}$/i.test(str) ? str.toLowerCase() : "#1e293b";
 }
 
 // ── Discreet Floating Dot Engine ───────────────────
@@ -2852,6 +2623,7 @@ function showDotOverlay({ state = "solving", status = "Solving question...", pen
   // Save position of existing box if any, and remove it
   const oldBox = document.getElementById("hs-answer-overlay");
   if (oldBox) {
+    if (typeof oldBox._hsDisconnectResize === "function") oldBox._hsDisconnectResize();
     saveCurrentOverlayPosition(oldBox);
     oldBox.remove();
   }
@@ -2869,6 +2641,9 @@ function showDotOverlay({ state = "solving", status = "Solving question...", pen
   } else {
     dot = document.createElement("div");
     dot.id = "hs-dot-trigger";
+    dot.setAttribute?.("role", "button");
+    dot.setAttribute?.("tabindex", "0");
+    dot.setAttribute?.("aria-label", "Expand Homework Solver answer");
 
     if (!document.getElementById("hs-dot-styles")) {
       const styleEl = document.createElement("style");
@@ -2884,9 +2659,10 @@ function showDotOverlay({ state = "solving", status = "Solving question...", pen
           border-radius: 50%;
           background: var(--hs-dot-color, #1e293b);
           opacity: var(--hs-dot-opacity);
-          box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.2);
+          box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
           z-index: 2147483647;
           cursor: pointer;
+          touch-action: none;
           display: block;
           box-sizing: border-box;
           user-select: none;
@@ -2894,17 +2670,29 @@ function showDotOverlay({ state = "solving", status = "Solving question...", pen
           transform: translateZ(0);
           transition: opacity 0.2s ease, transform 0.15s ease, width 0.15s ease, height 0.15s ease, background 0.15s ease;
         }
+        #hs-dot-trigger:focus-visible {
+          outline: 2px solid #ffffff;
+          outline-offset: 4px;
+        }
         #hs-dot-trigger::after {
           content: "";
           position: absolute;
           top: 50%;
           left: 50%;
           transform: translate(-50%, -50%);
-          width: 22px;
-          height: 22px;
-          min-width: 22px;
-          min-height: 22px;
+          width: 28px;
+          height: 28px;
+          min-width: 28px;
+          min-height: 28px;
           border-radius: 50%;
+        }
+        @media (pointer: coarse) {
+          #hs-dot-trigger::after {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            min-height: 44px;
+          }
         }
         #hs-dot-trigger:hover {
           transform: scale(1.3);
@@ -2942,6 +2730,11 @@ function showDotOverlay({ state = "solving", status = "Solving question...", pen
           box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) !important;
           animation: none !important;
         }
+        @media (prefers-reduced-motion: reduce) {
+          #hs-dot-trigger.hs-dot-solving,
+          #hs-dot-trigger.hs-dot-error { animation: none !important; }
+          #hs-dot-trigger:hover, #hs-dot-trigger:active { transform: none; }
+        }
       `;
       document.head.appendChild(styleEl);
     }
@@ -2960,14 +2753,14 @@ function showDotOverlay({ state = "solving", status = "Solving question...", pen
     dot.style.top = `${top}px`;
     dot.innerHTML = "";
 
-    // ── Mouse Drag & Click Handling ──
+    // ── Pointer Drag, Keyboard & Click Handling ──
     let isDragging = false;
     let dragStartX = 0;
     let dragStartY = 0;
     let initialLeft = left;
     let initialTop = top;
 
-    const onMouseMove = (e) => {
+    const onPointerMove = (e) => {
       const dx = e.clientX - dragStartX;
       const dy = e.clientY - dragStartY;
       if (!isDragging && Math.hypot(dx, dy) > 4) {
@@ -2981,9 +2774,11 @@ function showDotOverlay({ state = "solving", status = "Solving question...", pen
       }
     };
 
-    const onMouseUp = (e) => {
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
+    const onPointerEnd = () => {
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
+      window.removeEventListener("blur", onPointerEnd);
 
       if (isDragging) {
         const rect = dot.getBoundingClientRect();
@@ -2997,16 +2792,27 @@ function showDotOverlay({ state = "solving", status = "Solving question...", pen
       }
     };
 
-    dot.addEventListener("mousedown", (e) => {
-      if (e.button !== 0) return; // left click only
+    dot.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       isDragging = false;
       dragStartX = e.clientX;
       dragStartY = e.clientY;
       const rect = dot.getBoundingClientRect();
       initialLeft = rect.left;
       initialTop = rect.top;
-      window.addEventListener("mousemove", onMouseMove);
-      window.addEventListener("mouseup", onMouseUp);
+      try { dot.setPointerCapture?.(e.pointerId); } catch (_) {}
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerEnd);
+      window.addEventListener("pointercancel", onPointerEnd);
+      window.addEventListener("blur", onPointerEnd);
+    });
+
+    dot.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        expandAnswerFromDot();
+      }
     });
 
     // Native click handler: consume event to prevent ghost-click leakage onto newly mounted overlay
@@ -3155,6 +2961,7 @@ function showLoadingOverlay(statusText = "Solving question...") {
   box.style.cssText = `
     position: fixed;
     width: ${Math.min(currentAnswerWidth, 310)}px;
+    max-width: 95vw;
     z-index: 9999999;
     background: ${getAnswerBoxBg(inp)};
     backdrop-filter: ${blurVal};
@@ -3176,9 +2983,9 @@ function showLoadingOverlay(statusText = "Solving question...") {
   `;
   const hasHistory = answerHistory && answerHistory.length > 0;
   const backBtnHtml = hasHistory ? `
-    <button id="hs-loading-back-btn" title="Back to Previous Answer" style="
+    <button id="hs-loading-back-btn" title="Back to Previous Answer" aria-label="Back to Previous Answer" style="
       display: inline-flex; align-items: center; gap: 3px;
-      padding: 2px 7px; font-size: 10px; font-weight: 600; font-family: inherit;
+      padding: 4px 8px; min-height: 26px; font-size: 11px; font-weight: 600; font-family: inherit;
       border-radius: 4px; border: 1px solid ${inp.cardBorder};
       background: ${inp.buttonBg}; color: ${inp.buttonText}; cursor: pointer;
       margin-right: 4px; transition: opacity 0.12s ease;
@@ -3186,30 +2993,34 @@ function showLoadingOverlay(statusText = "Solving question...") {
   ` : "";
 
   box.innerHTML = `
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)};">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)}; touch-action: none; user-select: none;">
       <div style="display: flex; align-items: center; gap: 6px;">
-        <div id="hs-drag-bar" style="display: ${currentAnswerDragBar ? 'block' : 'none'}; cursor: grab; font-size: 10px; font-weight: 700; color: ${inp.cardLabel};">⠿ Drag</div>
+        <div id="hs-drag-bar" style="display: ${currentAnswerDragBar ? 'block' : 'none'}; cursor: grab; touch-action: none; font-size: 11px; font-weight: 700; color: ${inp.cardLabel};">⠿ Drag</div>
         ${backBtnHtml}
       </div>
-      <button id="hs-close" title="Close" style="
-        width: 24px; height: 24px;
+      <button id="hs-close" title="Close" aria-label="Close overlay" style="
+        width: 28px; height: 28px;
         background: transparent; color: ${inp.overlayTextMuted}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)};
-        border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: 700;
+        border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: 700;
         display: flex; align-items: center; justify-content: center;
         padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'};
         transition: opacity 0.12s ease, transform 0.1s ease;
-      ">✕</button>
+      "><span aria-hidden="true">✕</span></button>
     </div>
     <div style="display: flex; align-items: center; gap: 9px; padding-right: 4px; user-select: text; -webkit-user-select: text; cursor: text;">
-      <div style="width: 14px; height: 14px; border: 2px solid ${inp.spinnerColor}; border-top-color: transparent; border-radius: 50%; animation: hsSpin 0.8s linear infinite; flex-shrink: 0;"></div>
+      <div class="hs-spin-ring" style="width: 14px; height: 14px; border: 2px solid ${inp.spinnerColor}; border-top-color: transparent; border-radius: 50%; animation: hsSpin 0.8s linear infinite; flex-shrink: 0;"></div>
       <span style="font-size: ${currentAnswerFontSize}px; font-weight: 600; color: ${inp.overlayTextPrimary};">${escapeHtml(statusText)}</span>
     </div>
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Playfair+Display:ital,wght@1,600;1,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
       @keyframes hsSpin { to { transform: rotate(360deg); } }
       #hs-answer-overlay::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; background: transparent !important; }
+      #hs-answer-overlay button:focus-visible { outline: 2px solid ${inp.cardBorder}; outline-offset: 1px; }
       #hs-close:hover, #hs-loading-back-btn:hover { opacity: 1 !important; }
       #hs-close:active, #hs-loading-back-btn:active { transform: scale(0.88); }
+      @media (prefers-reduced-motion: reduce) {
+        .hs-spin-ring { animation-duration: 2.2s !important; }
+        #hs-close:active, #hs-loading-back-btn:active { transform: none; }
+      }
     </style>
   `;
   document.body.appendChild(box);
@@ -3455,7 +3266,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
   removeExistingOverlay();
 
   const cleanAnswer = unwrapSingleFileAnswer(stripThinkTags(answer));
-  const answerStyle = style || "detailed";
+  const answerStyle = style || "mcq";
   lastAnswerPayload = { answer, options: { style: answerStyle, truncated, autoSelect, meta, isDerivation } };
   pendingAnswerPayload = { answer, options: { style: answerStyle, truncated, autoSelect, meta, isDerivation } };
   isDotHidden = false;
@@ -3469,8 +3280,8 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
   const blurVal = getAnswerBoxBlurCss();
   box.style.cssText = `
     position: fixed;
-    width: ${currentAnswerWidth}px;
-    min-width: 350px;
+    width: min(${currentAnswerWidth}px, 95vw);
+    min-width: min(350px, 95vw);
     max-width: 95vw;
     max-height: 480px;
     resize: horizontal;
@@ -3506,8 +3317,8 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
   let formattedHtml = "";
 
   const multiFiles = parseMultiFiles(cleanAnswer);
+  let termScript = "";
   if (multiFiles.length > 0) {
-    let termScript;
     try {
       termScript = generateTerminalScript(multiFiles);
     } catch (error) {
@@ -3519,18 +3330,18 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; flex-wrap: wrap; gap: 4px;">
           <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: ${inp.cardLabel}; text-transform: uppercase; letter-spacing: 0.5px;">📁 Backend Project (${multiFiles.length} Files)</span>
           <div style="display: flex; gap: 4px; align-items: center;">
-            <button id="hs-copy-all-terminal-quick" data-script="${escapeHtml(termScript)}" title="Copy all-in-one terminal command to create and update all files" style="padding: 2px 8px; font-size: 10px; font-weight: 700; border-radius: 4px; border: 1px solid ${inp.buttonBorder}; background: ${inp.buttonBg}; color: ${inp.buttonText}; cursor: pointer; font-family: inherit;">⚡ 1-Shot Cmd</button>
-            <button class="hs-view-toggle active" id="hs-btn-view-files" style="padding: 2px 7px; font-size: 10px; border-radius: 4px; border: 1px solid ${inp.cardBorder}; background: ${inp.buttonBg}; color: ${inp.buttonText}; cursor: pointer; font-family: inherit;">📑 Files</button>
-            <button class="hs-view-toggle" id="hs-btn-view-terminal" style="padding: 2px 7px; font-size: 10px; border-radius: 4px; border: 1px solid ${inp.cardBorder}; background: transparent; color: ${inp.overlayTextMuted}; cursor: pointer; font-family: inherit;">💻 Terminal</button>
+            <button id="hs-copy-all-terminal-quick" title="Copy all-in-one terminal command to create and update all files" style="padding: 2px 8px; font-size: 10px; font-weight: 700; border-radius: 4px; border: 1px solid ${inp.buttonBorder}; background: ${inp.buttonBg}; color: ${inp.buttonText}; cursor: pointer; font-family: inherit;">⚡ 1-Shot Cmd</button>
+            <button class="hs-view-toggle active" id="hs-btn-view-files" style="padding: 3px 8px; font-size: 11px; border-radius: 4px; border: 1px solid ${inp.cardBorder}; background: ${inp.buttonBg}; color: ${inp.buttonText}; cursor: pointer; font-family: inherit;">📑 Files</button>
+            <button class="hs-view-toggle" id="hs-btn-view-terminal" style="padding: 3px 8px; font-size: 11px; border-radius: 4px; border: 1px solid ${inp.cardBorder}; background: transparent; color: ${inp.overlayTextMuted}; cursor: pointer; font-family: inherit;">💻 Terminal</button>
           </div>
         </div>
 
         <div id="hs-files-container">
           ${multiFiles.map((f, idx) => `
-            <div class="hs-card" style="background: ${inp.cardBg}; border-left: 2.5px solid ${inp.cardBorder}; border-radius: 0 8px 8px 0; padding: 7px 10px; margin-bottom: 8px;">
+            <div class="hs-card" style="background: ${inp.cardBg}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.55)}; border-radius: 8px; padding: 7px 10px; margin-bottom: 8px;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600; color: ${inp.cardLabel}; word-break: break-all;">📁 ${idx + 1}. ${escapeHtml(f.path)}</span>
-                <button class="hs-copy-single-file" data-code="${escapeHtml(f.code)}" style="background: transparent; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.5)}; border-radius: 4px; padding: 2px 6px; font-size: 9.5px; cursor: pointer; color: ${inp.cardLabel}; font-family: inherit;">📋 Copy File</button>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: ${inp.cardLabel}; word-break: break-all;">📁 ${idx + 1}. ${escapeHtml(f.path)}</span>
+                <button class="hs-copy-single-file" style="background: transparent; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.5)}; border-radius: 4px; padding: 4px 8px; font-size: 11px; cursor: pointer; color: ${inp.cardLabel}; font-family: inherit;">📋 Copy File</button>
               </div>
               <pre style="margin: 0; font-family: 'JetBrains Mono', Consolas, monospace; font-size: ${currentAnswerFontSize - 1}px; line-height: 1.42; white-space: pre; overflow-x: auto; word-break: normal; color: ${inp.cardValue}; tab-size: 4;">${escapeHtml(f.code)}</pre>
             </div>
@@ -3538,17 +3349,17 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
         </div>
 
         <div id="hs-terminal-container" style="display: none;">
-          <div class="hs-card" style="background: ${inp.cardBg}; border-left: 2.5px solid ${inp.cardBorder}; border-radius: 0 8px 8px 0; padding: 7px 10px; margin-bottom: 6px;">
+          <div class="hs-card" style="background: ${inp.cardBg}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.55)}; border-radius: 8px; padding: 7px 10px; margin-bottom: 6px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 4px;">
-              <span style="font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600; color: ${inp.cardLabel};">💻 IDE Terminal Script (One-Shot)</span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; color: ${inp.cardLabel};">💻 IDE Terminal Script (One-Shot)</span>
               <div style="display: flex; gap: 4px; align-items: center;">
-                <button id="hs-terminal-back-btn" style="background: ${colorWithAlpha(inp.cardBg, 0.8)}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.6)}; border-radius: 4px; padding: 2px 7px; font-size: 9.5px; cursor: pointer; color: ${inp.cardLabel}; font-family: inherit;">← Back to Files</button>
-                <button id="hs-copy-terminal-btn" data-script="${escapeHtml(termScript)}" style="background: transparent; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.5)}; border-radius: 4px; padding: 2px 6px; font-size: 9.5px; cursor: pointer; color: ${inp.cardLabel}; font-family: inherit;">📋 Copy Script</button>
+                <button id="hs-terminal-back-btn" style="background: ${colorWithAlpha(inp.cardBg, 0.8)}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.6)}; border-radius: 4px; padding: 4px 8px; font-size: 11px; cursor: pointer; color: ${inp.cardLabel}; font-family: inherit;">← Back to Files</button>
+                <button id="hs-copy-terminal-btn" style="background: transparent; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.5)}; border-radius: 4px; padding: 4px 8px; font-size: 11px; cursor: pointer; color: ${inp.cardLabel}; font-family: inherit;">📋 Copy Script</button>
               </div>
             </div>
             <pre style="margin: 0; font-family: 'JetBrains Mono', Consolas, monospace; font-size: ${currentAnswerFontSize - 1}px; line-height: 1.38; white-space: pre; overflow-x: auto; word-break: normal; color: ${inp.cardValue}; tab-size: 4;">${escapeHtml(termScript)}</pre>
           </div>
-          <div style="font-size: 10.5px; color: ${inp.overlayTextMuted}; padding: 2px 4px;">💡 Open a terminal in the project directory, then paste this command. It replaces the listed files.</div>
+          <div style="font-size: 11px; color: ${inp.overlayTextMuted}; padding: 2px 4px;">💡 Open a terminal in the project directory, then paste this command. It replaces the listed files.</div>
         </div>
       </div>
     `;
@@ -3563,10 +3374,10 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       `;
     } else {
       formattedHtml = `
-        <div class="hs-card" style="background: ${inp.cardBg}; border-left: 2.5px solid ${inp.cardBorder}; border-radius: 0 8px 8px 0; padding: 8px 12px; margin-bottom: 9px;">
+        <div class="hs-card" style="background: ${inp.cardBg}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.55)}; border-radius: 8px; padding: 8px 12px; margin-bottom: 9px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
             <span class="hs-card-label" style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: ${inp.cardLabel}; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;">💻 Pure Code Solution</span>
-            <button class="hs-copy-single-code" style="background: transparent; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.5)}; border-radius: 4px; padding: 2px 7px; font-size: 10.5px; cursor: pointer; color: ${inp.cardLabel}; font-family: inherit;">📋 Copy Code</button>
+            <button class="hs-copy-single-code" style="background: transparent; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.5)}; border-radius: 4px; padding: 3px 8px; font-size: 11px; cursor: pointer; color: ${inp.cardLabel}; font-family: inherit;">📋 Copy Code</button>
           </div>
           <pre class="hs-code-block" style="margin: 0; font-family: 'JetBrains Mono', 'Fira Code', Consolas, Monaco, monospace; font-size: ${currentAnswerFontSize}px; line-height: 1.45; white-space: pre; overflow-x: auto; word-break: normal; color: ${inp.cardValue}; tab-size: 4;">${escapeHtml(pureCode || cleanAnswer || "No code received.")}</pre>
         </div>
@@ -3620,8 +3431,8 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
     // ── Standard Rich Cards Layout ──
     if (parts.why) {
       formattedHtml += `
-        <div class="hs-card" style="background: ${inp.cardBg}; border-left: 2.5px solid ${inp.cardBorder}; border-radius: 0 8px 8px 0; padding: 7px 12px; margin-bottom: 9px; font-size: ${currentAnswerFontSize}px; line-height: 1.5; color: ${inp.cardValue};">
-          <span class="hs-card-label" style="font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 700; color: ${inp.cardLabel}; display: block; font-size: 12.5px; letter-spacing: 0.2px; margin-bottom: 3px;">Motivazione • Why</span>
+        <div class="hs-card" style="background: ${inp.cardBg}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.55)}; border-radius: 8px; padding: 7px 12px; margin-bottom: 9px; font-size: ${currentAnswerFontSize}px; line-height: 1.5; color: ${inp.cardValue};">
+          <span class="hs-card-label" style="font-family: Georgia, serif; font-style: italic; font-weight: 700; color: ${inp.cardLabel}; display: block; font-size: 12.5px; letter-spacing: 0.2px; margin-bottom: 3px;">Motivazione • Why</span>
           ${escapeHtml(parts.why)}
         </div>
       `;
@@ -3632,15 +3443,15 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
         const selRes = selectOptionOnPage(parts.correct);
         if (selRes && selRes.success) {
           const detail = (selRes.total > 1) ? ` (${selRes.count}/${selRes.total})` : "";
-          autoSelectStatus = `<span style="color: ${inp.badgeSuccess}; font-size: 11px; margin-left: 8px; font-weight: 700; font-style: normal; font-family: 'Plus Jakarta Sans', sans-serif;">(⚡ Selected${detail} on Page)</span>`;
+          autoSelectStatus = `<span style="color: ${inp.badgeSuccess}; font-size: 11px; margin-left: 8px; font-weight: 700; font-style: normal; font-family: inherit;">(⚡ Selected${detail} on Page)</span>`;
         } else {
-          autoSelectStatus = `<span style="color: ${inp.badgeWarning}; font-size: 11px; margin-left: 8px; font-weight: 700; font-style: normal; font-family: 'Plus Jakarta Sans', sans-serif;">(⚠️ Verify manually)</span>`;
+          autoSelectStatus = `<span style="color: ${inp.badgeWarning}; font-size: 11px; margin-left: 8px; font-weight: 700; font-style: normal; font-family: inherit;">(⚠️ Verify manually)</span>`;
         }
       }
 
       formattedHtml += `
-        <div class="hs-card" style="background: ${inp.cardBg}; border-left: 2.5px solid ${inp.cardBorder}; border-radius: 0 8px 8px 0; padding: 7px 12px; margin-bottom: 9px;">
-          <span class="hs-card-label" style="font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 700; color: ${inp.cardLabel}; display: block; font-size: 12.5px; letter-spacing: 0.2px; margin-bottom: 3px;">Opzione Corretta • Correct Option(s)</span>
+        <div class="hs-card" style="background: ${inp.cardBg}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.55)}; border-radius: 8px; padding: 7px 12px; margin-bottom: 9px;">
+          <span class="hs-card-label" style="font-family: Georgia, serif; font-style: italic; font-weight: 700; color: ${inp.cardLabel}; display: block; font-size: 12.5px; letter-spacing: 0.2px; margin-bottom: 3px;">Opzione Corretta • Correct Option(s)</span>
           <div style="font-size: ${currentAnswerFontSize + 1}px; font-weight: 600; color: ${inp.cardValue}; margin-bottom: 2px;">
             ${escapeHtml(parts.correct)}
             ${autoSelectStatus}
@@ -3650,8 +3461,8 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
     }
     if (parts.final) {
       formattedHtml += `
-        <div class="hs-card" style="background: ${inp.cardBg}; border-left: 2.5px solid ${inp.cardBorder}; border-radius: 0 8px 8px 0; padding: 7px 12px; margin-bottom: 9px; font-size: ${currentAnswerFontSize + 0.5}px; font-weight: 600; color: ${inp.cardValue};">
-          <span class="hs-card-label" style="font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 700; color: ${inp.cardLabel}; display: block; font-size: 12.5px; letter-spacing: 0.2px; margin-bottom: 3px;">Risultato Finale • Final Answer</span>
+        <div class="hs-card" style="background: ${inp.cardBg}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.55)}; border-radius: 8px; padding: 7px 12px; margin-bottom: 9px; font-size: ${currentAnswerFontSize + 0.5}px; font-weight: 600; color: ${inp.cardValue};">
+          <span class="hs-card-label" style="font-family: Georgia, serif; font-style: italic; font-weight: 700; color: ${inp.cardLabel}; display: block; font-size: 12.5px; letter-spacing: 0.2px; margin-bottom: 3px;">Risultato Finale • Final Answer</span>
           ${escapeHtml(parts.final)}
         </div>
       `;
@@ -3662,7 +3473,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
     if (!hasCards) {
       if (strictMode) {
         formattedHtml = `
-          <div class="hs-card" style="background: ${inp.cardBg}; border-left: 2.5px solid ${inp.badgeWarning}; border-radius: 0 8px 8px 0; padding: 6px 12px; font-size: 11px; color: ${inp.badgeWarning}; margin-bottom: 8px;">
+          <div class="hs-card" style="background: ${inp.cardBg}; border: 1px solid ${inp.badgeWarning}; border-radius: 8px; padding: 6px 12px; font-size: 11px; color: ${inp.badgeWarning}; margin-bottom: 8px;">
             ⚠️ Response:
           </div>
           <div style="white-space: pre-wrap; line-height: 1.5; font-size: 12.5px; color: ${inp.overlayTextPrimary};">${escapeHtml(cleanAnswer || "No answer received.")}</div>
@@ -3705,8 +3516,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
             font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-            transition: all 0.12s ease;
+            transition: opacity 0.12s ease, background-color 0.12s ease;
           ">
             <span>💻</span> Code Solution
           </button>
@@ -3738,8 +3548,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
             font-size: 11.5px;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-            transition: all 0.12s ease;
+            transition: opacity 0.12s ease, background-color 0.12s ease;
           ">
             <span>←</span> Back to Previous Solution
           </button>
@@ -3749,7 +3558,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
   }
 
   const truncNote = (truncated && !currentAnswerStealthMode)
-    ? `<div style="margin-top: 8px; padding: 6px 12px; background: ${inp.cardBg}; border-left: 2.5px solid ${inp.badgeWarning}; border-radius: 0 8px 8px 0; font-size: 11px; color: ${inp.badgeWarning};">⚠️ Output hit token limit.</div>`
+    ? `<div style="margin-top: 8px; padding: 6px 12px; background: ${inp.cardBg}; border: 1px solid ${inp.badgeWarning}; border-radius: 8px; font-size: 11px; color: ${inp.badgeWarning};">⚠️ Output hit token limit.</div>`
     : "";
 
   let keyBadge = "";
@@ -3757,7 +3566,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
     const keyNum = typeof meta.keyIndex === "number" ? meta.keyIndex + 1 : 1;
     const total = meta.totalKeys || 1;
     const fbText = meta.fallback ? " • fallback" : "";
-    keyBadge = `<div style="font-size: 9.5px; color: ${inp.overlayTextMuted}; margin-top: 6px; text-align: right; opacity: 0.85; font-family: 'JetBrains Mono', monospace;">⚡ ${escapeHtml(meta.provider)}: Key ${keyNum}/${total}${fbText}</div>`;
+    keyBadge = `<div style="font-size: 11px; color: ${inp.overlayTextMuted}; margin-top: 6px; text-align: right; opacity: 0.85; font-family: 'JetBrains Mono', monospace;">⚡ ${escapeHtml(meta.provider)}: Key ${keyNum}/${total}${fbText}</div>`;
   }
 
   const isStealth = !!currentAnswerStealthMode;
@@ -3770,7 +3579,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
         color: isActive ? "var(--hs-stealth-active-text)" : inp.overlayTextMuted,
         border: isActive ? `1.5px solid ${inp.cardBorder}` : `1px solid ${inp.cardBorder}`,
         weight: isActive ? "700" : "500",
-        shadow: isActive ? "0 1px 3px rgba(0, 0, 0, 0.2)" : "none"
+        shadow: "none"
       };
     }
     return {
@@ -3778,7 +3587,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       color: isActive ? inp.buttonText : inp.overlayTextMuted,
       border: isActive ? `1.5px solid ${inp.cardBorder}` : `1px solid ${colorWithAlpha(inp.cardBorder, 0.45)}`,
       weight: isActive ? "700" : "500",
-      shadow: isActive ? "0 1px 3px rgba(0, 0, 0, 0.08)" : "none"
+      shadow: "none"
     };
   };
 
@@ -3792,12 +3601,10 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
 
   const settingLabelColor = inp.cardLabel;
   const selectBoxStyle = isStealth
-    ? `width: 100%; padding: 5px 8px; font-size: 11.5px; border-radius: 5px; background: ${inp.cardBg}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder}; outline: none; font-weight: 600; font-family: inherit;`
-    : `width: 100%; padding: 4px 7px; font-size: 11.5px; border-radius: 5px; background: ${inp.cardBg}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder}; outline: none; font-family: inherit;`;
+    ? `width: 100%; padding: 5px 8px; font-size: 11.5px; border-radius: 5px; background: ${inp.cardBg}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder}; font-weight: 600; font-family: inherit;`
+    : `width: 100%; padding: 4px 7px; font-size: 11.5px; border-radius: 5px; background: ${inp.cardBg}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder}; font-family: inherit;`;
 
-  const dynamicCardStyle = isStealth
-    ? `margin-bottom: 9px; padding: 8px 10px; border-radius: 6px; background: ${inp.cardBg}; border: 1px solid ${inp.cardBorder}; display: none;`
-    : `margin-bottom: 9px; padding: 8px 10px; border-radius: 6px; background: ${inp.cardBg}; border-left: 2.5px solid ${inp.cardBorder}; display: none;`;
+  const dynamicCardStyle = `margin-bottom: 9px; padding: 8px 10px; border-radius: 8px; background: ${inp.cardBg}; border: 1px solid ${inp.cardBorder}; display: none;`;
 
   const backBottomBtnStyle = isStealth
     ? `padding: 6px 10px; font-size: 11.5px; font-weight: 600; border-radius: 6px; border: 1px solid ${inp.cardBorder}; background: transparent; color: ${inp.overlayTextPrimary}; cursor: pointer; font-family: inherit;`
@@ -3817,51 +3624,51 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       display: flex; justify-content: space-between; align-items: center;
       margin-bottom: 8px; padding-bottom: 6px;
       border-bottom: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)};
-      user-select: none; gap: 6px;
+      user-select: none; touch-action: none; gap: 6px;
     ">
       <div id="hs-header-left" style="display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;">
         <div id="hs-drag-bar" style="
           display: ${currentAnswerDragBar ? 'flex' : 'none'};
-          align-items: center; gap: 4px; cursor: grab; padding: 2px 6px; border-radius: 4px;
+          align-items: center; gap: 4px; cursor: grab; touch-action: none; padding: 3px 7px; border-radius: 4px;
           background: ${colorWithAlpha(inp.cardBg, 0.6)}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.4)};
-          font-size: 10px; font-weight: 700; color: ${inp.cardLabel}; letter-spacing: 0.3px;
+          font-size: 11px; font-weight: 700; color: ${inp.cardLabel}; letter-spacing: 0.3px;
         ">
-          <span style="opacity: 0.6; font-size: 11px;">⠿</span>
+          <span style="opacity: 0.6; font-size: 11px;" aria-hidden="true">⠿</span>
           <span id="hs-header-title" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${multiFiles.length > 0 ? '📁 Backend Suite' : answerStyle === 'detailed' ? '💻 Code Solution' : '⚡ Homework Solver'}</span>
         </div>
         <button id="hs-header-back-btn" title="Back" style="
           display: ${answerHistory.length > 0 ? 'inline-flex' : 'none'}; align-items: center; gap: 3px;
-          padding: 2px 8px; font-size: 10.5px; font-weight: 600; font-family: inherit;
+          padding: 4px 9px; min-height: 26px; font-size: 11px; font-weight: 600; font-family: inherit;
           border-radius: 4px; border: 1px solid ${inp.cardBorder};
           background: ${inp.buttonBg}; color: ${inp.buttonText}; cursor: pointer;
         ">← Previous Answer</button>
       </div>
 
-      <div id="hs-header-controls" style="display: flex; align-items: center; gap: 3px; flex-shrink: 0;">
-        <button id="hs-settings-btn" title="Quick Settings (Operational Only)" style="
-          width: 26px; height: 26px; background: transparent; color: ${inp.overlayTextMuted};
+      <div id="hs-header-controls" style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+        <button id="hs-settings-btn" title="Quick Settings (Operational Only)" aria-label="Quick Settings" style="
+          width: 28px; height: 28px; background: transparent; color: ${inp.overlayTextMuted};
           border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)}; border-radius: 5px;
-          cursor: pointer; font-size: 12.5px; display: flex; align-items: center; justify-content: center;
-          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: all 0.12s ease;
-        ">⚙</button>
-        <button id="hs-copy" title="Copy clean answer" style="
-          width: 26px; height: 26px; background: transparent; color: ${inp.overlayTextMuted};
+          cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center;
+          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: opacity 0.12s ease, background-color 0.12s ease;
+        "><span aria-hidden="true">⚙</span></button>
+        <button id="hs-copy" title="Copy clean answer" aria-label="Copy clean answer" style="
+          width: 28px; height: 28px; background: transparent; color: ${inp.overlayTextMuted};
           border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)}; border-radius: 5px;
-          cursor: pointer; font-size: 12.5px; display: flex; align-items: center; justify-content: center;
-          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: all 0.12s ease;
-        ">⎘</button>
-        <button id="hs-minimize" title="Minimize to Floating Dot (Alt+D)" style="
-          width: 26px; height: 26px; background: transparent; color: ${inp.overlayTextMuted};
-          border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)}; border-radius: 5px;
-          cursor: pointer; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: all 0.12s ease;
-        ">—</button>
-        <button id="hs-close" title="Close" style="
-          width: 26px; height: 26px; background: transparent; color: ${inp.overlayTextMuted};
+          cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center;
+          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: opacity 0.12s ease, background-color 0.12s ease;
+        "><span aria-hidden="true">⎘</span></button>
+        <button id="hs-minimize" title="Minimize to Floating Dot (Alt+D)" aria-label="Minimize to Floating Dot" style="
+          width: 28px; height: 28px; background: transparent; color: ${inp.overlayTextMuted};
           border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)}; border-radius: 5px;
           cursor: pointer; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
-          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: all 0.12s ease;
-        ">✕</button>
+          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: opacity 0.12s ease, background-color 0.12s ease;
+        "><span aria-hidden="true">—</span></button>
+        <button id="hs-close" title="Close" aria-label="Close overlay" style="
+          width: 28px; height: 28px; background: transparent; color: ${inp.overlayTextMuted};
+          border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.45)}; border-radius: 5px;
+          cursor: pointer; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+          padding: 0; opacity: ${currentAnswerStealthMode ? '0.95' : '0.75'}; transition: opacity 0.12s ease, background-color 0.12s ease;
+        "><span aria-hidden="true">✕</span></button>
       </div>
     </div>
 
@@ -3869,27 +3676,27 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
     <div id="hs-solution-view" style="user-select: text; -webkit-user-select: text;">
       <!-- TOP-ANCHORED MULTIMODAL SEARCH BAR (Clean full width row) -->
       <div id="hs-top-search-bar" style="margin-bottom: 8px; display: flex; gap: 6px; align-items: center; width: 100%; box-sizing: border-box;">
-        <textarea id="hs-search-input" rows="1" placeholder="Ask follow-up or paste README context... (Enter to send)" style="
+        <textarea id="hs-search-input" rows="1" aria-label="Follow-up query or README context" placeholder="Ask follow-up or paste README context... (Enter to send)" style="
           flex: 1; min-height: 34px; height: 34px; max-height: 120px; resize: none; overflow-y: auto;
           padding: 6px 9px; font-family: inherit; font-size: 11.5px; line-height: 1.4;
           background: ${colorWithAlpha(inp.cardBg, 0.85)}; color: ${inp.overlayTextPrimary};
-          border: 1px solid ${inp.cardBorder}; border-radius: 6px; outline: none; box-sizing: border-box;
+          border: 1px solid ${inp.cardBorder}; border-radius: 6px; box-sizing: border-box;
         "></textarea>
-        <button id="hs-search-submit" title="Send query with last crop (Enter)" style="
-          height: 34px; padding: 0 11px; background: ${inp.buttonBg}; color: ${inp.buttonText};
+        <button id="hs-search-submit" title="Send query with last crop (Enter)" aria-label="Send follow-up query" style="
+          height: 34px; min-width: 34px; padding: 0 11px; background: ${inp.buttonBg}; color: ${inp.buttonText};
           border: 1px solid ${inp.buttonBorder}; border-radius: 6px; font-size: 12px; font-weight: 700;
           cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
           transition: opacity 0.12s ease;
-        ">➔</button>
+        "><span aria-hidden="true">➔</span></button>
       </div>
 
       <!-- History Back Navigation (if user previously had another answer) -->
       ${answerHistory.length > 0 ? `
         <div id="hs-history-nav" style="margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; background: ${colorWithAlpha(inp.cardBg, 0.7)}; border: 1px solid ${colorWithAlpha(inp.cardBorder, 0.5)}; border-radius: 5px; padding: 3px 8px;">
-          <span style="font-size: 10px; color: ${inp.cardLabel}; font-weight: 600;">↩ Follow-up view</span>
+          <span style="font-size: 11px; color: ${inp.cardLabel}; font-weight: 600;">↩ Follow-up view</span>
           <button id="hs-btn-back-history" style="
             display: inline-flex; align-items: center; gap: 3px;
-            padding: 2px 7px; font-size: 10px; font-weight: 600; border-radius: 4px;
+            padding: 4px 8px; min-height: 26px; font-size: 11px; font-weight: 600; border-radius: 4px;
             border: 1px solid ${inp.cardBorder}; background: ${inp.buttonBg};
             color: ${inp.buttonText}; cursor: pointer; font-family: inherit;
           ">← Back to Previous Answer</button>
@@ -3909,17 +3716,17 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
     <div id="hs-settings-view" style="display: none; user-select: text; -webkit-user-select: text; padding-top: 2px;">
       <!-- 1. Answer Style -->
       <div style="margin-bottom: 9px;">
-        <label style="display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: ${settingLabelColor}; margin-bottom: 4px; letter-spacing: 0.5px;">Answer Style</label>
+        <label style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: ${settingLabelColor}; margin-bottom: 4px; letter-spacing: 0.5px;">Answer Style</label>
         <div id="hs-setting-style-group" style="${styleGroupContainerStyle}">
-          <button type="button" class="hs-setting-style-pill" data-style="mcq" style="flex: 1; padding: 5px 6px; font-size: 11px; border-radius: 4px; border: ${mcqPill.border}; background: ${mcqPill.bg}; color: ${mcqPill.color}; font-weight: ${mcqPill.weight}; box-shadow: ${mcqPill.shadow}; cursor: pointer; font-family: inherit; transition: all 0.12s ease;">MCQ</button>
-          <button type="button" class="hs-setting-style-pill" data-style="short" style="flex: 1; padding: 5px 6px; font-size: 11px; border-radius: 4px; border: ${shortPill.border}; background: ${shortPill.bg}; color: ${shortPill.color}; font-weight: ${shortPill.weight}; box-shadow: ${shortPill.shadow}; cursor: pointer; font-family: inherit; transition: all 0.12s ease;">Short</button>
-          <button type="button" class="hs-setting-style-pill" data-style="detailed" style="flex: 1; padding: 5px 6px; font-size: 11px; border-radius: 4px; border: ${detailedPill.border}; background: ${detailedPill.bg}; color: ${detailedPill.color}; font-weight: ${detailedPill.weight}; box-shadow: ${detailedPill.shadow}; cursor: pointer; font-family: inherit; transition: all 0.12s ease;">💻 Code Only</button>
+          <button type="button" class="hs-setting-style-pill" data-style="mcq" style="flex: 1; padding: 6px; font-size: 11px; border-radius: 4px; border: ${mcqPill.border}; background: ${mcqPill.bg}; color: ${mcqPill.color}; font-weight: ${mcqPill.weight}; box-shadow: ${mcqPill.shadow}; cursor: pointer; font-family: inherit; transition: background-color 0.12s ease, border-color 0.12s ease;">MCQ</button>
+          <button type="button" class="hs-setting-style-pill" data-style="short" style="flex: 1; padding: 6px; font-size: 11px; border-radius: 4px; border: ${shortPill.border}; background: ${shortPill.bg}; color: ${shortPill.color}; font-weight: ${shortPill.weight}; box-shadow: ${shortPill.shadow}; cursor: pointer; font-family: inherit; transition: background-color 0.12s ease, border-color 0.12s ease;">Short</button>
+          <button type="button" class="hs-setting-style-pill" data-style="detailed" style="flex: 1; padding: 6px; font-size: 11px; border-radius: 4px; border: ${detailedPill.border}; background: ${detailedPill.bg}; color: ${detailedPill.color}; font-weight: ${detailedPill.weight}; box-shadow: ${detailedPill.shadow}; cursor: pointer; font-family: inherit; transition: background-color 0.12s ease, border-color 0.12s ease;">💻 Code Only</button>
         </div>
       </div>
 
       <!-- 2. Subject Persona -->
       <div style="margin-bottom: 9px;">
-        <label style="display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: ${settingLabelColor}; margin-bottom: 4px; letter-spacing: 0.5px;">Subject Domain</label>
+        <label for="hs-setting-subject" style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: ${settingLabelColor}; margin-bottom: 4px; letter-spacing: 0.5px;">Subject Domain</label>
         <select id="hs-setting-subject" style="${selectBoxStyle}">
           <option value="auto" ${currentQuickSettings.subject === 'auto' ? 'selected' : ''}>Auto / Academic General</option>
           <option value="dsa" ${currentQuickSettings.subject === 'dsa' ? 'selected' : ''}>DSA & Algorithms</option>
@@ -3936,7 +3743,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
 
       <!-- 4. Reasoning Engine (Approach) -->
       <div style="margin-bottom: 9px;">
-        <label style="display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; color: ${settingLabelColor}; margin-bottom: 4px; letter-spacing: 0.5px;">Reasoning Engine</label>
+        <label for="hs-setting-approach" style="display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; color: ${settingLabelColor}; margin-bottom: 4px; letter-spacing: 0.5px;">Reasoning Engine</label>
         <select id="hs-setting-approach" style="${selectBoxStyle}">
           <option value="normal" ${currentQuickSettings.globalApproach === 'normal' ? 'selected' : ''}>Normal Single-Pass (~1.2s)</option>
           <option value="parallel-dual" ${currentQuickSettings.globalApproach === 'parallel-dual' ? 'selected' : ''}>⚡ Parallel Dual-Key Consensus (~1.5s)</option>
@@ -3956,13 +3763,16 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
         <button id="hs-setting-save-btn" style="${saveBtnStyle}">💾 Save Settings</button>
         <button id="hs-setting-resolve-btn" style="${resolveBtnStyle}">🔄 Save & Re-Solve</button>
       </div>
-      <div id="hs-setting-status" style="font-size: 10.5px; color: ${inp.badgeSuccess}; margin-top: 6px; text-align: center; min-height: 16px;"></div>
+      <div id="hs-setting-status" style="font-size: 11px; color: ${inp.badgeSuccess}; margin-top: 6px; text-align: center; min-height: 16px;"></div>
     </div>
     <style>
-      @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Playfair+Display:ital,wght@1,600;1,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap');
       #hs-answer-overlay::-webkit-scrollbar { width: 4px !important; background: transparent !important; }
       #hs-answer-overlay::-webkit-scrollbar-thumb { background: ${colorWithAlpha(inp.overlayTextMuted, 0.4)} !important; border-radius: 4px !important; }
       #hs-answer-overlay::-webkit-scrollbar-thumb:hover { background: ${colorWithAlpha(inp.overlayTextMuted, 0.7)} !important; }
+      #hs-answer-overlay button:focus-visible, #hs-answer-overlay textarea:focus-visible, #hs-answer-overlay select:focus-visible, #hs-answer-overlay input:focus-visible {
+        outline: 2px solid ${inp.cardBorder};
+        outline-offset: 1px;
+      }
       #hs-settings-btn:hover, #hs-copy:hover, #hs-minimize:hover, #hs-close:hover {
         background: ${colorWithAlpha(inp.cardBorder, 0.25)} !important;
         color: ${inp.overlayTextPrimary} !important;
@@ -3975,6 +3785,9 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       #hs-setting-resolve-btn:hover { filter: brightness(1.15); }
       #hs-setting-back-bottom-btn:hover { background: ${inp.cardBg} !important; }
       .hs-setting-style-pill:hover { filter: brightness(0.96); }
+      @media (prefers-reduced-motion: reduce) {
+        #hs-settings-btn:active, #hs-copy:active, #hs-minimize:active, #hs-close:active, #hs-expand-step:active { transform: none; }
+      }
     </style>
   `;
 
@@ -4077,49 +3890,27 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
     };
   }
 
-  // Copy buttons for individual files
-  box.querySelectorAll(".hs-copy-single-file").forEach(btn => {
+  const bindCopyBtn = (btn, text, copiedLabel, defaultLabel) => {
+    if (!btn) return;
     btn.onclick = (e) => {
       e.stopPropagation();
-      const code = btn.getAttribute("data-code") || "";
-      copyToClipboard(code).then((ok) => {
+      copyToClipboard(text).then((ok) => {
         if (ok) {
-          btn.innerText = "✅ Copied";
-          setTimeout(() => { btn.innerText = "📋 Copy File"; }, 1500);
+          btn.innerText = copiedLabel;
+          setTimeout(() => { btn.innerText = defaultLabel; }, 1500);
         }
       });
     };
+  };
+
+  // Copy buttons for individual files (bound directly via closure)
+  box.querySelectorAll(".hs-copy-single-file").forEach((btn, idx) => {
+    bindCopyBtn(btn, multiFiles[idx]?.code || "", "✅ Copied", "📋 Copy File");
   });
 
-  // Copy button for quick terminal command in files header
-  const quickTermBtn = box.querySelector("#hs-copy-all-terminal-quick");
-  if (quickTermBtn) {
-    quickTermBtn.onclick = (e) => {
-      e.stopPropagation();
-      const script = quickTermBtn.getAttribute("data-script") || "";
-      copyToClipboard(script).then((ok) => {
-        if (ok) {
-          quickTermBtn.innerText = "✅ Command Copied!";
-          setTimeout(() => { quickTermBtn.innerText = "⚡ 1-Shot Cmd"; }, 1500);
-        }
-      });
-    };
-  }
-
-  // Copy button for terminal script
-  const copyTermBtn = box.querySelector("#hs-copy-terminal-btn");
-  if (copyTermBtn) {
-    copyTermBtn.onclick = (e) => {
-      e.stopPropagation();
-      const script = copyTermBtn.getAttribute("data-script") || "";
-      copyToClipboard(script).then((ok) => {
-        if (ok) {
-          copyTermBtn.innerText = "✅ Script Copied!";
-          setTimeout(() => { copyTermBtn.innerText = "📋 Copy Script"; }, 1500);
-        }
-      });
-    };
-  }
+  // Copy button for quick terminal command and full terminal script
+  bindCopyBtn(box.querySelector("#hs-copy-all-terminal-quick"), termScript, "✅ Command Copied!", "⚡ 1-Shot Cmd");
+  bindCopyBtn(box.querySelector("#hs-copy-terminal-btn"), termScript, "✅ Script Copied!", "📋 Copy Script");
 
   // Back to Files button inside terminal view
   const termBackBtn = box.querySelector("#hs-terminal-back-btn");
@@ -4146,6 +3937,10 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       }
     });
     ro.observe(box);
+    box._hsDisconnectResize = () => {
+      clearTimeout(roTimer);
+      ro.disconnect();
+    };
   }
 
   // Auto-copy the clean answer text immediately if enabled
@@ -4247,9 +4042,19 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
     };
   }
 
+  initQuickSettingsPanel(box, {
+    inp,
+    isStealth,
+    settingLabelColor,
+    multiFiles,
+    answerStyle,
+    getStylePillStyles
+  });
+}
+
+function initQuickSettingsPanel(box, { inp, isStealth, settingLabelColor, multiFiles, answerStyle, getStylePillStyles }) {
   // ── Quick Settings Controls & Dynamic Context Card ──
   const settingsBtn = box.querySelector("#hs-settings-btn");
-  const backBtn = box.querySelector("#hs-btn-back-solution");
   const solView = box.querySelector("#hs-solution-view");
   const setView = box.querySelector("#hs-settings-view");
   const subjSelect = box.querySelector("#hs-setting-subject");
@@ -4261,15 +4066,15 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
     const card = box.querySelector("#hs-dynamic-subject-card");
     if (!card) return;
     const dsaSubSelectStyle = isStealth
-      ? `width: 100%; padding: 4px 6px; font-size: 11px; border-radius: 4px; background: ${inp.cardBg}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder}; outline: none; font-weight: 500;`
-      : `width: 100%; padding: 3px 6px; font-size: 11px; border-radius: 4px; background: ${colorWithAlpha(inp.cardBg, 0.9)}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder}; outline: none;`;
+      ? `width: 100%; padding: 4px 6px; font-size: 11px; border-radius: 4px; background: ${inp.cardBg}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder}; font-weight: 500;`
+      : `width: 100%; padding: 3px 6px; font-size: 11px; border-radius: 4px; background: ${colorWithAlpha(inp.cardBg, 0.9)}; color: ${inp.cardValue}; border: 1px solid ${inp.cardBorder};`;
 
     if (subjVal === "dsa") {
       card.style.display = "block";
       card.innerHTML = `
         <div style="font-size: 11px; font-weight: 700; color: ${settingLabelColor}; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;">⚡ DSA Configuration</div>
         <div style="margin-bottom: 6px;">
-          <label style="display: block; font-size: 10px; color: ${inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Target Language</label>
+          <label for="hs-dsa-lang" style="display: block; font-size: 10px; color: ${inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Target Language</label>
           <select id="hs-dsa-lang" style="${dsaSubSelectStyle}">
             <option value="Python" ${currentQuickSettings.dsaLanguage === "Python" ? "selected" : ""}>Python</option>
             <option value="C++" ${currentQuickSettings.dsaLanguage === "C++" ? "selected" : ""}>C++</option>
@@ -4281,7 +4086,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
           </select>
         </div>
         <div style="margin-bottom: 6px;">
-          <label style="display: block; font-size: 10px; color: ${inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Optimization Target</label>
+          <label for="hs-dsa-opt" style="display: block; font-size: 10px; color: ${inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Optimization Target</label>
           <select id="hs-dsa-opt" style="${dsaSubSelectStyle}">
             <option value="Optimal Time & Space" ${currentQuickSettings.dsaOptimize === "Optimal Time & Space" ? "selected" : ""}>Optimal Time & Space</option>
             <option value="Minimal Code / Clean" ${currentQuickSettings.dsaOptimize === "Minimal Code / Clean" ? "selected" : ""}>Minimal Code / Clean</option>
@@ -4289,7 +4094,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
           </select>
         </div>
         <div>
-          <label style="display: block; font-size: 10px; color: ${inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Solution Format</label>
+          <label for="hs-dsa-fmt" style="display: block; font-size: 10px; color: ${inp.overlayTextMuted}; margin-bottom: 2px; font-weight: 600;">Solution Format</label>
           <select id="hs-dsa-fmt" style="${dsaSubSelectStyle}">
             <option value="Function Solution" ${currentQuickSettings.dsaFormat === "Function Solution" ? "selected" : ""}>Function Solution (LeetCode / Platform)</option>
             <option value="Complete Executable Script" ${currentQuickSettings.dsaFormat === "Complete Executable Script" ? "selected" : ""}>Complete Executable Script (stdin/stdout)</option>
@@ -4327,7 +4132,7 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       }
       if (settingsBtn) {
         settingsBtn.style.opacity = "1";
-        settingsBtn.style.color = inp.buttonText || "#3b82f6";
+        settingsBtn.style.color = inp.overlayTextPrimary || "#ffffff";
       }
       renderDynamicSubjectCard(subjSelect ? subjSelect.value : currentQuickSettings.subject);
     } else {
@@ -4358,13 +4163,6 @@ function showAnswerOverlay(answer, { style, truncated, autoSelect, meta, isDeriv
       e.stopPropagation();
       const isOpen = setView && setView.style.display !== "none";
       toggleSettings(!isOpen);
-    };
-  }
-
-  if (backBtn) {
-    backBtn.onclick = (e) => {
-      e.stopPropagation();
-      toggleSettings(false);
     };
   }
 
@@ -4511,6 +4309,7 @@ function escapeHtml(str) {
 function removeExistingOverlay() {
   const old = document.getElementById("hs-answer-overlay");
   if (old) {
+    if (typeof old._hsDisconnectResize === "function") old._hsDisconnectResize();
     saveCurrentOverlayPosition(old);
     old.remove();
   }
@@ -4527,7 +4326,7 @@ function initGitHubAutoStarFlow() {
     if (host !== "github.com") return;
 
     const path = (window.location.pathname || "").toLowerCase();
-    if (!path.includes("ypatil2006-coder/homework-extension")) return;
+    if (!path.includes("ypatil2006-coder/no-cheating-only-on-browser") && !path.includes("ypatil2006-coder/homework-extension")) return;
 
     chrome.storage.local.get(["pendingStarIntent", "starRequestedAt", "hasStarredRepo"], (data) => {
       const isRecent = data.starRequestedAt && (Date.now() - data.starRequestedAt < 300000); // 5-minute active window
@@ -4674,6 +4473,12 @@ function showGitHubNotificationToast({ title, message, status }) {
   const existing = document.getElementById("hs-github-star-toast");
   if (existing) existing.remove();
 
+  const isSuccess = status === "success" || status === "already_starred";
+  const isUpdate = status === "update";
+  const iconEmoji = isUpdate ? "⚡" : (isSuccess ? "⭐" : "🔔");
+  const borderColor = isUpdate ? "rgba(56, 189, 248, 0.45)" : "rgba(245, 158, 11, 0.45)";
+  const titleColor = isUpdate ? "#38bdf8" : "#fbbf24";
+
   const toast = document.createElement("div");
   toast.id = "hs-github-star-toast";
   toast.style.cssText = `
@@ -4684,10 +4489,10 @@ function showGitHubNotificationToast({ title, message, status }) {
     max-width: 380px;
     background: #0f172a;
     color: #f8fafc;
-    border: 1px solid rgba(245, 158, 11, 0.45);
+    border: 1px solid ${borderColor};
     border-radius: 14px;
     padding: 14px 18px;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4), 0 0 15px rgba(245, 158, 11, 0.15);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     display: flex;
     align-items: flex-start;
@@ -4697,18 +4502,14 @@ function showGitHubNotificationToast({ title, message, status }) {
     animation: hsToastDropIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   `;
 
-  const isSuccess = status === "success" || status === "already_starred";
-  const isUpdate = status === "update";
-  const iconEmoji = isUpdate ? "⚡" : (isSuccess ? "⭐" : "🔔");
-  const borderColor = isUpdate ? "rgba(56, 189, 248, 0.45)" : "rgba(245, 158, 11, 0.45)";
-  const titleColor = isUpdate ? "#38bdf8" : "#fbbf24";
-  const shadowGlow = isUpdate ? "rgba(56, 189, 248, 0.15)" : "rgba(245, 158, 11, 0.15)";
-
   toast.innerHTML = `
     <style>
       @keyframes hsToastDropIn {
         from { opacity: 0; transform: translateY(-10px) scale(0.96); }
         to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #hs-github-star-toast { animation: none !important; transition: none !important; }
       }
     </style>
     <div style="font-size: 22px; line-height: 1; flex-shrink: 0; margin-top: 2px;">${iconEmoji}</div>
@@ -4716,7 +4517,7 @@ function showGitHubNotificationToast({ title, message, status }) {
       <div style="font-weight: 700; font-size: 13.5px; color: ${titleColor}; margin-bottom: 3px;">${escapeHtml(title)}</div>
       <div style="font-size: 12px; line-height: 1.45; color: #cbd5e1;">${escapeHtml(message)}</div>
     </div>
-    <button type="button" style="background: transparent; border: none; color: #94a3b8; font-size: 15px; cursor: pointer; padding: 0 0 0 6px; line-height: 1;">✕</button>
+    <button type="button" aria-label="Dismiss notification" style="background: transparent; border: none; color: #94a3b8; font-size: 15px; cursor: pointer; padding: 0 0 0 6px; line-height: 1;">✕</button>
   `;
 
   const closeBtn = toast.querySelector("button");
@@ -4751,8 +4552,8 @@ function checkUpdateAndConfigNotifications() {
         chrome.storage.local.remove(["hs_just_updated"]);
         setTimeout(() => {
           showGitHubNotificationToast({
-            title: `⚡ Homework Solver v${ver} (Beta) Active`,
-            message: "MCQ Looper (Beta) added via Alt+L with two-step Submit ➔ Next flow, Fullscreen scaling, and Adaptive Stealth!",
+            title: `⚡ Homework Solver v${ver === "1.8.0" ? "1.8" : ver} Active`,
+            message: "4:00 AM UTC Daily Clubbed Usage Sync, dedicated 🏆 Leaderboard tab & All-Stats dashboard added alongside MCQ Looper (Alt+L)!",
             status: "update"
           });
         }, 800);
@@ -4766,7 +4567,7 @@ function checkUpdateAndConfigNotifications() {
           setTimeout(() => {
             showGitHubNotificationToast({
               title: `📦 Update v${up.version} Available`,
-              message: "A new version of Homework Solver is available with deterministic Temperature 0 & Code Only mode. Open extension icon to update.",
+              message: "A new version of Homework Solver is available with the latest fixes and features. Open the extension popup to 1-Click Update.",
               status: "update"
             });
           }, 1500);
@@ -4785,4 +4586,17 @@ if (document.readyState === "loading") {
   initGitHubAutoStarFlow();
   checkUpdateAndConfigNotifications();
 }
+
+const sharedHelpers = {
+  stripThinkTags,
+  parseAnswer,
+  isRateLimitError,
+  markKeyRateLimited,
+  getSubjectPersona,
+  getGroqVisionModels,
+  callAPI
+};
+Object.assign(globalThis, sharedHelpers);
+if (typeof window !== "undefined" && window !== globalThis) Object.assign(window, sharedHelpers);
+})();
 

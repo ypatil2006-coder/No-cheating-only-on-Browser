@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="100%" role="img" aria-labelledby="hs-graph-title hs-graph-desc">
+  <title id="hs-graph-title">Homework Solver 30-Day Usage &amp; Activity</title>
+  <desc id="hs-graph-desc">KPI summary and 30-day daily requests and new users chart.</desc>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --card: #f6f8fa;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #656d76;
+      --grid: #eaeef2;
+      --manual: #c2591b;
+      --looper: #0969da;
+      --new-users: #1a7f37;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --card: #161b22;
+        --border: #30363d;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --grid: #21262d;
+        --manual: #f59e0b;
+        --looper: #58a6ff;
+        --new-users: #3fb950;
+      }
+    }
+    .bg { fill: var(--bg); stroke: var(--border); stroke-width: 1; }
+    .card { fill: var(--card); stroke: var(--border); stroke-width: 1; }
+    .title { font: 700 17px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--text); }
+    .subtitle { font: 500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--muted); }
+    .kpi-label { font: 600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--muted); }
+    .kpi-value { font: 700 18px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--text); }
+    .kpi-sub { font: 500 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--muted); }
+    .section-title { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--text); }
+    .axis-label { font: 500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--muted); }
+    .grid-line { stroke: var(--grid); stroke-width: 1; }
+    .bar-manual { fill: var(--manual); }
+    .bar-looper { fill: var(--looper); }
+    .trend-new { stroke: var(--new-users); }
+    .dot-new { fill: var(--new-users); }
+    .empty-note { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--muted); }
+  </style>
+  <rect x="0.5" y="0.5" width="899" height="439" rx="12" class="bg"/>
+  <text x="20" y="32" class="title">Homework Solver — 30-Day Usage &amp; Activity</text>
+  <text x="880" y="32" text-anchor="end" class="subtitle">Peak: — · Updated 2026-12-02 UTC</text>
+  <g>
+  <rect x="20.0" y="58" width="162" height="82" rx="10" class="card"/>
+  <text x="32.0" y="79" class="kpi-label">Total Requests</text>
+  <text x="32.0" y="104" class="kpi-value">0</text>
+  <text x="32.0" y="121" class="kpi-sub">Today: 0 · 7d: 0</text>
+</g>
+<g>
+  <rect x="194.5" y="58" width="162" height="82" rx="10" class="card"/>
+  <text x="206.5" y="79" class="kpi-label">Total Users</text>
+  <text x="206.5" y="104" class="kpi-value">0</text>
+  <text x="206.5" y="121" class="kpi-sub">Avg: 0.0 req/user</text>
+</g>
+<g>
+  <rect x="369.0" y="58" width="162" height="82" rx="10" class="card"/>
+  <text x="381.0" y="79" class="kpi-label">New Users (7d/Today)</text>
+  <text x="381.0" y="104" class="kpi-value">+0</text>
+  <text x="381.0" y="121" class="kpi-sub">Today: +0 · 30d: +0</text>
+</g>
+<g>
+  <rect x="543.5" y="58" width="162" height="82" rx="10" class="card"/>
+  <text x="555.5" y="79" class="kpi-label">Active Users (24h/30d)</text>
+  <text x="555.5" y="104" class="kpi-value">0 / 0</text>
+  <text x="555.5" y="121" class="kpi-sub">7d: 0 · 5m: 0</text>
+</g>
+<g>
+  <rect x="718.0" y="58" width="162" height="82" rx="10" class="card"/>
+  <text x="730.0" y="79" class="kpi-label">Manual Snips vs Looper</text>
+  <text x="730.0" y="104" class="kpi-value">0 / 0</text>
+  <text x="730.0" y="121" class="kpi-sub">No snips recorded yet</text>
+  <rect x="730" y="125" width="138" height="5" rx="2.5" class="bar-looper"/><rect x="730" y="125" width="69.0" height="5" rx="2.5" class="bar-manual"/>
+</g>
+  <text x="20" y="168" class="section-title">Daily Requests &amp; New Users (Last 30 UTC Days)</text>
+  <g transform="translate(560, 158)">
+    <rect x="0" y="0" width="10" height="10" rx="2" class="bar-manual"/>
+    <text x="15" y="9" class="axis-label">Manual Snips</text>
+    <rect x="102" y="0" width="10" height="10" rx="2" class="bar-looper"/>
+    <text x="117" y="9" class="axis-label">Looper</text>
+    <line x1="174" y1="5" x2="190" y2="5" stroke-width="2.2" class="trend-new"/>
+    <circle cx="182" cy="5" r="2.8" class="dot-new"/>
+    <text x="195" y="9" class="axis-label">New Users</text>
+  </g>
+  <line x1="58" y1="386.0" x2="870" y2="386.0" class="grid-line"/>
+<text x="50" y="390.0" text-anchor="end" class="axis-label">0</text>
+<line x1="58" y1="335.5" x2="870" y2="335.5" class="grid-line"/>
+<text x="50" y="339.5" text-anchor="end" class="axis-label">3</text>
+<line x1="58" y1="285.0" x2="870" y2="285.0" class="grid-line"/>
+<text x="50" y="289.0" text-anchor="end" class="axis-label">5</text>
+<line x1="58" y1="234.5" x2="870" y2="234.5" class="grid-line"/>
+<text x="50" y="238.5" text-anchor="end" class="axis-label">8</text>
+<line x1="58" y1="184.0" x2="870" y2="184.0" class="grid-line"/>
+<text x="50" y="188.0" text-anchor="end" class="axis-label">10</text>
+  <text x="71.5" y="404" text-anchor="middle" class="axis-label">11-03</text>
+
+
+
+
+<text x="206.9" y="404" text-anchor="middle" class="axis-label">11-08</text>
+
+
+
+
+<text x="342.2" y="404" text-anchor="middle" class="axis-label">11-13</text>
+
+
+
+
+<text x="477.5" y="404" text-anchor="middle" class="axis-label">11-18</text>
+
+
+
+
+<text x="612.9" y="404" text-anchor="middle" class="axis-label">11-23</text>
+
+
+
+
+<text x="748.2" y="404" text-anchor="middle" class="axis-label">11-28</text>
+
+
+
+<text x="856.5" y="404" text-anchor="middle" class="axis-label">12-02</text>
+  <polyline fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="trend-new" points="71.5,386.0 98.6,386.0 125.7,386.0 152.7,386.0 179.8,386.0 206.9,386.0 233.9,386.0 261.0,386.0 288.1,386.0 315.1,386.0 342.2,386.0 369.3,386.0 396.3,386.0 423.4,386.0 450.5,386.0 477.5,386.0 504.6,386.0 531.7,386.0 558.7,386.0 585.8,386.0 612.9,386.0 639.9,386.0 667.0,386.0 694.1,386.0 721.1,386.0 748.2,386.0 775.3,386.0 802.3,386.0 829.4,386.0 856.5,386.0"/><circle cx="71.5" cy="386.0" r="2.8" class="dot-new"><title>2026-11-03: +0 new users</title></circle><circle cx="98.6" cy="386.0" r="2.8" class="dot-new"><title>2026-11-04: +0 new users</title></circle><circle cx="125.7" cy="386.0" r="2.8" class="dot-new"><title>2026-11-05: +0 new users</title></circle><circle cx="152.7" cy="386.0" r="2.8" class="dot-new"><title>2026-11-06: +0 new users</title></circle><circle cx="179.8" cy="386.0" r="2.8" class="dot-new"><title>2026-11-07: +0 new users</title></circle><circle cx="206.9" cy="386.0" r="2.8" class="dot-new"><title>2026-11-08: +0 new users</title></circle><circle cx="233.9" cy="386.0" r="2.8" class="dot-new"><title>2026-11-09: +0 new users</title></circle><circle cx="261.0" cy="386.0" r="2.8" class="dot-new"><title>2026-11-10: +0 new users</title></circle><circle cx="288.1" cy="386.0" r="2.8" class="dot-new"><title>2026-11-11: +0 new users</title></circle><circle cx="315.1" cy="386.0" r="2.8" class="dot-new"><title>2026-11-12: +0 new users</title></circle><circle cx="342.2" cy="386.0" r="2.8" class="dot-new"><title>2026-11-13: +0 new users</title></circle><circle cx="369.3" cy="386.0" r="2.8" class="dot-new"><title>2026-11-14: +0 new users</title></circle><circle cx="396.3" cy="386.0" r="2.8" class="dot-new"><title>2026-11-15: +0 new users</title></circle><circle cx="423.4" cy="386.0" r="2.8" class="dot-new"><title>2026-11-16: +0 new users</title></circle><circle cx="450.5" cy="386.0" r="2.8" class="dot-new"><title>2026-11-17: +0 new users</title></circle><circle cx="477.5" cy="386.0" r="2.8" class="dot-new"><title>2026-11-18: +0 new users</title></circle><circle cx="504.6" cy="386.0" r="2.8" class="dot-new"><title>2026-11-19: +0 new users</title></circle><circle cx="531.7" cy="386.0" r="2.8" class="dot-new"><title>2026-11-20: +0 new users</title></circle><circle cx="558.7" cy="386.0" r="2.8" class="dot-new"><title>2026-11-21: +0 new users</title></circle><circle cx="585.8" cy="386.0" r="2.8" class="dot-new"><title>2026-11-22: +0 new users</title></circle><circle cx="612.9" cy="386.0" r="2.8" class="dot-new"><title>2026-11-23: +0 new users</title></circle><circle cx="639.9" cy="386.0" r="2.8" class="dot-new"><title>2026-11-24: +0 new users</title></circle><circle cx="667.0" cy="386.0" r="2.8" class="dot-new"><title>2026-11-25: +0 new users</title></circle><circle cx="694.1" cy="386.0" r="2.8" class="dot-new"><title>2026-11-26: +0 new users</title></circle><circle cx="721.1" cy="386.0" r="2.8" class="dot-new"><title>2026-11-27: +0 new users</title></circle><circle cx="748.2" cy="386.0" r="2.8" class="dot-new"><title>2026-11-28: +0 new users</title></circle><circle cx="775.3" cy="386.0" r="2.8" class="dot-new"><title>2026-11-29: +0 new users</title></circle><circle cx="802.3" cy="386.0" r="2.8" class="dot-new"><title>2026-11-30: +0 new users</title></circle><circle cx="829.4" cy="386.0" r="2.8" class="dot-new"><title>2026-12-01: +0 new users</title></circle><circle cx="856.5" cy="386.0" r="2.8" class="dot-new"><title>2026-12-02: +0 new users</title></circle>
+  <text x="464" y="285" text-anchor="middle" class="empty-note">Waiting for first 4:00 AM daily sync — zero-state preview</text>
+</svg>

@@ -161,18 +161,14 @@ for (const rawChunk of simulatedSseChunks) {
 assert.strictEqual(streamDone, true, "Failed: SSE reader should set streamDone on [DONE]");
 assert.strictEqual(accumulatedText, "No code to output.", "Failed: SSE reader should not process chunks after [DONE]");
 
-// Test 6: Dot Color Optics & Hex Normalization
-function normalizeHexColor(c) {
-  if (!c || typeof c !== "string") return "#1e293b";
-  let str = c.trim();
-  if (!str.startsWith("#")) {
-    str = `#${str}`;
-  }
-  if (/^#[0-9a-fA-F]{3}$/i.test(str)) {
-    str = `#${str[1]}${str[1]}${str[2]}${str[2]}${str[3]}${str[3]}`;
-  }
-  return /^#[0-9a-fA-F]{6}$/i.test(str) ? str.toLowerCase() : "#1e293b";
-}
+// Test 6: Dot Color Optics & Hex Normalization (loaded from themes.js)
+const fs = require("fs");
+const vm = require("vm");
+const themesCtx = { window: {}, globalThis: {} };
+vm.runInNewContext(fs.readFileSync("themes.js", "utf8"), themesCtx);
+const { normalizeHexColor, colorWithAlpha } = themesCtx;
+assert.strictEqual(typeof colorWithAlpha, "function", "Failed: themes.js must export colorWithAlpha");
+assert.strictEqual(colorWithAlpha("#10b981", 0.5), "rgba(16, 185, 129, 0.5)");
 
 assert.strictEqual(normalizeHexColor("#10b981"), "#10b981", "Failed: Valid hex should be preserved");
 assert.strictEqual(normalizeHexColor("3b82f6"), "#3b82f6", "Failed: Hex without # should be prefixed");

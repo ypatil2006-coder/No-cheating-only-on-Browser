@@ -1,0 +1,28 @@
+name = "homework-solver-usage"
+main = "worker.js"
+compatibility_date = "2026-12-02"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 1
+
+[[d1_databases]]
+binding = "DB"
+database_name = "homework-solver-usage"
+database_id = "aa43d310-cac6-48d8-a0ac-e0c876d9fc41"
+
+# Setup commands:
+# 1. npx wrangler d1 create homework-solver-usage
+# 2. Paste database_id above
+# 3. npx wrangler d1 execute homework-solver-usage --remote --file=schema.sql
+# 4. npx wrangler secret put USAGE_ADMIN_TOKEN
+# 5. npx wrangler deploy

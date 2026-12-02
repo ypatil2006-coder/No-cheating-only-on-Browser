@@ -19,26 +19,64 @@ function initDefaultKeys() {
 
 chrome.runtime.onInstalled.addListener((details) => {
   initDefaultKeys();
+  scheduleDailyUsageAlarm().catch(() => {});
   if (details && details.reason === "update") {
     // Clear update badge on successful upgrade
     if (chrome.action && chrome.action.setBadgeText) {
       chrome.action.setBadgeText({ text: "" });
     }
-    // Flag to show v1.7.0 notification toast on next active page
-    chrome.storage.local.set({ hs_just_updated: "1.7.0", hs_rate_limited_keys: {} });
+    // Flag to show v1.8.0 notification toast on next active page
+    chrome.storage.local.set({ hs_just_updated: "1.8.0", hs_rate_limited_keys: {} });
   }
   // Check for updates on extension installation or refresh
   checkForExtensionUpdates().catch(() => {});
 });
 
+const LOOPER_TAB_STATE_PREFIX = "hs_looper_tab_state_";
+const LOOPER_TAB_STATE_TTL_MS = 10 * 60 * 1000;
+
+async function pruneStaleLooperTabStates() {
+  const all = await chrome.storage.local.get(null);
+  const now = Date.now();
+  const staleKeys = Object.entries(all || {})
+    .filter(([key, val]) => {
+      if (!key.startsWith(LOOPER_TAB_STATE_PREFIX)) return false;
+      if (!val || !val.active) return true;
+      return !val.updatedAt || (now - val.updatedAt > LOOPER_TAB_STATE_TTL_MS);
+    })
+    .map(([key]) => key);
+  if (staleKeys.length > 0) {
+    await chrome.storage.local.remove(staleKeys);
+  }
+}
+
 chrome.runtime.onStartup.addListener(() => {
   initDefaultKeys();
-  retryUsageDeletion().catch(() => {});
+  scheduleDailyUsageAlarm().catch(() => {});
+  pruneStaleLooperTabStates().catch(() => {});
+  flushUsageEvents().catch(() => {});
   checkForExtensionUpdates().catch(() => {});
 });
 
-initDefaultKeys();
-retryUsageDeletion().catch(() => {});
+if (typeof chrome !== "undefined" && chrome.tabs && chrome.tabs.onRemoved) {
+  chrome.tabs.onRemoved.addListener((tabId) => {
+    Promise.resolve(chrome.storage.local.remove([`${LOOPER_TAB_STATE_PREFIX}${tabId}`])).catch(() => {});
+  });
+}
+
+if (typeof chrome !== "undefined" && chrome.alarms && chrome.alarms.onAlarm) {
+  chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm && alarm.name === "hs-usage-daily-sync") {
+      flushUsageEvents({ force: true }).catch(() => {});
+    }
+  });
+}
+
+if (typeof chrome !== "undefined" && chrome.alarms && chrome.alarms.get) {
+  chrome.alarms.get("hs-usage-daily-sync", (existing) => {
+    if (!existing) scheduleDailyUsageAlarm().catch(() => {});
+  });
+}
 
 let keyIndexQueue = Promise.resolve();
 function reserveGroqKeyIndex(total) {
@@ -57,37 +95,86 @@ function reserveGroqKeyIndex(total) {
   return result;
 }
 
+const TAB_ACTIONS = {
+  startSnip: { files: ["themes.js", "content.js"], fallbackEvent: "hs-start-snip" },
+  toggleLooper: { files: ["themes.js", "content.js", "looper.js"], fallbackEvent: "hs-toggle-looper" }
+};
+
+function triggerTabAction(tabId, action, onDone) {
+  const cfg = TAB_ACTIONS[action];
+  if (!cfg || typeof tabId !== "number") {
+    if (onDone) onDone(false);
+    return;
+  }
+  let done = false;
+  const finish = (ok) => {
+    if (!done) {
+      done = true;
+      if (onDone) onDone(ok);
+    }
+  };
+  const dispatchFallback = () => {
+    chrome.scripting.executeScript({
+      target: { tabId },
+      func: (ev) => { window.dispatchEvent(new CustomEvent(ev)); },
+      args: [cfg.fallbackEvent]
+    }).catch(() => {});
+  };
+
+  chrome.tabs.sendMessage(tabId, { action }, (res) => {
+    if (!chrome.runtime.lastError && res && res.ok) {
+      finish(true);
+      return;
+    }
+
+    chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => ({
+        t: !!window.__hsThemesLoaded,
+        c: !!window.__hsContentLoaded,
+        l: !!window.__hsLooperLoaded
+      })
+    }, (results) => {
+      if (chrome.runtime.lastError || !results || !results[0]) {
+        finish(false);
+        return;
+      }
+      const loaded = results[0].result || {};
+      const flagByFile = { "themes.js": loaded.t, "content.js": loaded.c, "looper.js": loaded.l };
+      const missing = cfg.files.filter((f) => !flagByFile[f]);
+      if (missing.length === 0) {
+        dispatchFallback();
+        finish(true);
+        return;
+      }
+      chrome.scripting.executeScript({ target: { tabId }, files: missing }, () => {
+        if (chrome.runtime.lastError) {
+          finish(false);
+          return;
+        }
+        chrome.tabs.sendMessage(tabId, { action }, (retryRes) => {
+          if (chrome.runtime.lastError || !retryRes || !retryRes.ok) {
+            dispatchFallback();
+          }
+          finish(true);
+        });
+      });
+    });
+  });
+}
+
 chrome.commands.onCommand.addListener((command) => {
   if (command === "activate-snip") {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (tabs && tabs[0]) {
-        const tabId = tabs[0].id;
-        chrome.tabs.sendMessage(tabId, { action: "startSnip" }, () => {
-          if (chrome.runtime.lastError) {
-            chrome.scripting.executeScript({
-              target: { tabId },
-              files: ["themes.js", "content.js"]
-            }, () => {
-              if (!chrome.runtime.lastError) {
-                chrome.tabs.sendMessage(tabId, { action: "startSnip" }, () => {
-                  if (chrome.runtime.lastError) {
-                    chrome.scripting.executeScript({
-                      target: { tabId },
-                      func: () => { window.dispatchEvent(new CustomEvent("hs-start-snip")); }
-                    }).catch(() => {});
-                  }
-                });
-              }
-            });
-          }
-        });
+        triggerTabAction(tabs[0].id, "startSnip");
       }
     });
   } else if (command === "close-overlay") {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (tabs && tabs[0]) {
-        chrome.tabs.sendMessage(tabs[0].id, { action: "closeOverlayAndDot" }, () => {
-          if (chrome.runtime.lastError) {
+        chrome.tabs.sendMessage(tabs[0].id, { action: "closeOverlayAndDot" }, (res) => {
+          if (chrome.runtime.lastError || !res || !res.ok) {
             chrome.scripting.executeScript({
               target: { tabId: tabs[0].id },
               func: () => { window.dispatchEvent(new CustomEvent("hs-close-overlay-and-dot")); }
@@ -99,26 +186,7 @@ chrome.commands.onCommand.addListener((command) => {
   } else if (command === "toggle-looper") {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
       if (tabs && tabs[0]) {
-        const tabId = tabs[0].id;
-        chrome.tabs.sendMessage(tabId, { action: "toggleLooper" }, () => {
-          if (chrome.runtime.lastError) {
-            chrome.scripting.executeScript({
-              target: { tabId },
-              files: ["themes.js", "content.js", "looper.js"]
-            }, () => {
-              if (!chrome.runtime.lastError) {
-                chrome.tabs.sendMessage(tabId, { action: "toggleLooper" }, () => {
-                  if (chrome.runtime.lastError) {
-                    chrome.scripting.executeScript({
-                      target: { tabId },
-                      func: () => { window.dispatchEvent(new CustomEvent("hs-toggle-looper")); }
-                    }).catch(() => {});
-                  }
-                });
-              }
-            });
-          }
-        });
+        triggerTabAction(tabs[0].id, "toggleLooper");
       }
     });
   }
@@ -130,19 +198,59 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     return true;
   }
   if (msg.action === "recordUsage") {
-    recordUsage().then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
+    recordUsage(msg.source || "snip").then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
     return true;
   }
-  if (msg.action === "setUsageConsent") {
-    setUsageConsent(msg.enabled === true)
-      .then(() => sendResponse({ ok: true }))
+  if (msg.action === "setUsageDisplayName") {
+    setUsageDisplayName(msg.displayName)
+      .then((res) => sendResponse({ ok: true, displayName: res.displayName, synced: Boolean(res.synced) }))
+      .catch(error => sendResponse({ error: error.message, taken: Boolean(error.taken) }));
+    return true;
+  }
+  if (msg.action === "getUsageSummary") {
+    getUsageSummary()
+      .then((summary) => sendResponse({ ok: true, ...summary }))
       .catch(error => sendResponse({ error: error.message }));
+    return true;
+  }
+  if (msg.action === "syncUsageNow") {
+    syncUsageNow()
+      .then((summary) => sendResponse({ ok: true, ...summary }))
+      .catch(error => sendResponse({ error: error.message }));
+    return true;
+  }
+  if (msg.action === "getUsageLeaderboard") {
+    fetchUsageLeaderboard()
+      .then((data) => sendResponse(data))
+      .catch(error => sendResponse({ ok: false, error: error.message }));
     return true;
   }
   if (msg.action === "reserveGroqKeyIndex") {
     reserveGroqKeyIndex(msg.total)
       .then(index => sendResponse({ index }))
       .catch(error => sendResponse({ error: error.message }));
+    return true;
+  }
+  if (msg.action === "triggerTabAction") {
+    const tabAction = msg.tabAction;
+    if (!TAB_ACTIONS[tabAction]) {
+      sendResponse({ ok: false, error: "Unknown tab action" });
+      return true;
+    }
+    const handleTab = (tabId) => {
+      if (typeof tabId !== "number") {
+        sendResponse({ ok: false });
+        return;
+      }
+      triggerTabAction(tabId, tabAction, (ok) => sendResponse({ ok }));
+    };
+    if (typeof msg.tabId === "number") {
+      handleTab(msg.tabId);
+    } else {
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        handleTab(tabs && tabs[0] ? tabs[0].id : null);
+      });
+    }
     return true;
   }
   if (msg.action === "captureScreen") {
@@ -160,14 +268,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     checkForExtensionUpdates({ force: !!msg.force })
       .then((res) => sendResponse(res))
       .catch((err) => sendResponse({ error: err.message }));
-    return true;
-  }
-  if (msg.action === "clearUpdateBadge") {
-    if (chrome.action && chrome.action.setBadgeText) {
-      chrome.action.setBadgeText({ text: "" });
-    }
-    chrome.storage.local.set({ hs_dismissed_update: msg.version }).catch(() => {});
-    sendResponse({ ok: true });
     return true;
   }
 });

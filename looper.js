@@ -111,7 +111,7 @@
 
   function isElementVisible(el) {
     if (!el || !el.getBoundingClientRect) return false;
-    if (el.closest("#hs-looper-pill") || el.closest("#hs-answer-overlay") || el.closest("#hs-floating-dot")) return false;
+    if (el.closest("#hs-looper-pill") || el.closest("#hs-answer-overlay") || el.closest("#hs-dot-trigger") || el.closest("#hs-github-star-toast")) return false;
     const style = window.getComputedStyle(el);
     if (style.display === "none" || style.visibility === "hidden" || parseFloat(style.opacity || "1") === 0) return false;
     const rect = el.getBoundingClientRect();
@@ -209,17 +209,17 @@
     }
 
     const inp = (themeObj && themeObj.inpage) ? themeObj.inpage : {
-      overlayBg: "rgba(252, 248, 242, 0.96)",
-      overlayBorder: "rgba(184, 158, 134, 0.5)",
-      overlayShadow: "0 8px 24px rgba(0, 0, 0, 0.16)",
-      overlayTextPrimary: "#1f120a",
-      overlayTextSecondary: "#4f382a",
-      overlayTextMuted: "#7a6250",
-      cardBg: "rgba(238, 229, 218, 0.85)",
-      cardBorder: "#9b5329",
+      overlayBg: "#000000",
+      overlayBorder: "rgba(255, 255, 255, 0.22)",
+      overlayShadow: "none",
+      overlayTextPrimary: "#ffffff",
+      overlayTextSecondary: "#d4d4d8",
+      overlayTextMuted: "#a1a1aa",
+      cardBg: "#111111",
+      cardBorder: "rgba(255, 255, 255, 0.3)",
       buttonBg: "#ffffff",
-      buttonBorder: "rgba(184, 158, 134, 0.6)",
-      buttonText: "#83421d"
+      buttonBorder: "#ffffff",
+      buttonText: "#000000"
     };
 
     return { stealth, inp };
@@ -233,8 +233,9 @@
     pill.style.background = stealth ? "transparent" : inp.overlayBg;
     pill.style.border = stealth ? "none" : `1px solid ${inp.overlayBorder}`;
     pill.style.boxShadow = stealth ? "none" : inp.overlayShadow;
-    pill.style.backdropFilter = stealth ? "blur(2px)" : "blur(12px)";
-    pill.style.webkitBackdropFilter = stealth ? "blur(2px)" : "blur(12px)";
+    const pillBlur = stealth ? "blur(2px)" : (inp.overlayShadow === "none" ? "none" : "blur(12px)");
+    pill.style.backdropFilter = pillBlur;
+    pill.style.webkitBackdropFilter = pillBlur;
     pill.style.color = inp.overlayTextPrimary;
 
     const countEl = pill.querySelector("#hs-looper-count");
@@ -253,9 +254,9 @@
     if (detailEl) detailEl.style.color = inp.overlayTextMuted;
 
     if (toggleBtn) {
-      toggleBtn.style.background = stealth ? "transparent" : inp.cardBorder;
-      toggleBtn.style.color = stealth ? inp.overlayTextPrimary : "#ffffff";
-      toggleBtn.style.border = stealth ? "none" : "none";
+      toggleBtn.style.background = stealth ? "transparent" : inp.buttonBg;
+      toggleBtn.style.color = stealth ? inp.overlayTextPrimary : inp.buttonText;
+      toggleBtn.style.border = stealth ? "none" : `1px solid ${inp.buttonBorder}`;
       toggleBtn.style.opacity = stealth ? "0.75" : "1";
     }
     [repickBtn, stopBtn].forEach(btn => {
@@ -355,14 +356,14 @@
       z-index: 2147483646;
       min-width: 260px;
       max-width: 340px;
-      background: rgba(24, 24, 34, 0.94);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 14px;
       padding: 10px 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 12px;
       line-height: 1.4;
@@ -370,20 +371,24 @@
     `;
 
     pill.innerHTML = `
+      <style>
+        #hs-looper-pill button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { #hs-looper-pill * { transition: none !important; } }
+      </style>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
         <div style="display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;">
-          <span>🔁</span>
+          <span aria-hidden="true">🔁</span>
           <span id="hs-looper-title">MCQ Looper</span>
-          <span id="hs-looper-count" style="background:rgba(255,255,255,0.12);padding:1px 7px;border-radius:999px;font-family:monospace;font-size:11px;">0/30</span>
+          <span id="hs-looper-count" style="background:#111111;color:#d4d4d8;border:1px solid rgba(255,255,255,0.22);padding:2px 8px;border-radius:999px;font-family:monospace;font-size:11px;font-variant-numeric:tabular-nums;">0/30</span>
         </div>
-        <div style="display:flex;align-items:center;gap:4px;">
-          <button id="hs-looper-toggle-btn" type="button" title="Pause / Resume / Solve" style="background:#c84e1b;color:#fff;border:none;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:700;cursor:pointer;">⏸ Pause</button>
-          <button id="hs-looper-repick-btn" type="button" title="Re-pick Next button or region" style="background:rgba(255,255,255,0.1);color:#e2e8f0;border:none;border-radius:7px;padding:3px 7px;font-size:11px;cursor:pointer;">🎯</button>
-          <button id="hs-looper-stop-btn" type="button" title="Stop & Close Looper (Alt+L)" style="background:rgba(255,255,255,0.1);color:#fca5a5;border:none;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="hs-looper-toggle-btn" type="button" title="Pause / Resume / Solve" style="background:#ffffff;color:#000000;border:1px solid #ffffff;border-radius:7px;padding:4px 9px;min-height:26px;font-size:11px;font-weight:700;cursor:pointer;">⏸ Pause</button>
+          <button id="hs-looper-repick-btn" type="button" title="Re-pick Next button or region" aria-label="Re-pick Next button or region" style="background:#ffffff;color:#000000;border:1px solid #ffffff;border-radius:7px;min-width:26px;min-height:26px;padding:4px 8px;font-size:12px;cursor:pointer;"><span aria-hidden="true">🎯</span></button>
+          <button id="hs-looper-stop-btn" type="button" title="Stop & Close Looper (Alt+L)" aria-label="Stop and Close Looper" style="background:#ffffff;color:#000000;border:1px solid #ffffff;border-radius:7px;min-width:26px;min-height:26px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer;"><span aria-hidden="true">✕</span></button>
         </div>
       </div>
-      <div id="hs-looper-status" style="color:#cbd5e1;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ready</div>
-      <div id="hs-looper-detail" style="color:#94a3b8;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+      <div id="hs-looper-status" style="color:#d4d4d8;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Ready</div>
+      <div id="hs-looper-detail" style="color:#a1a1aa;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
     `;
 
     document.body.appendChild(pill);
@@ -480,12 +485,12 @@
   function pickSnipRegion() {
     return new Promise((resolve) => {
       const overlay = document.createElement("div");
-      overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.22);z-index:2147483645;cursor:crosshair;";
+      overlay.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:2147483645;cursor:crosshair;touch-action:none;";
       const hint = document.createElement("div");
       hint.textContent = "Looper: Drag around Question + Options • Right-click or Esc to cancel";
-      hint.style.cssText = "position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#181822;color:#f8fafc;padding:8px 16px;border-radius:999px;font:600 12px/1.3 sans-serif;z-index:2147483647;pointer-events:none;border:1px solid rgba(255,255,255,0.2);";
+      hint.style.cssText = "position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#000000;color:#ffffff;padding:8px 16px;border-radius:999px;font:600 12px/1.3 sans-serif;z-index:2147483647;pointer-events:none;border:1px solid rgba(255,255,255,0.25);box-shadow:none;";
       const box = document.createElement("div");
-      box.style.cssText = "position:fixed;border:2px dashed #38bdf8;background:rgba(56,189,248,0.12);z-index:2147483646;pointer-events:none;display:none;";
+      box.style.cssText = "position:fixed;border:2px dashed #ffffff;background:rgba(255,255,255,0.08);box-shadow:0 0 0 1px rgba(0,0,0,0.65);z-index:2147483646;pointer-events:none;display:none;";
 
       document.body.appendChild(overlay);
       document.body.appendChild(hint);
@@ -494,19 +499,24 @@
       let sx = null, sy = null;
       const done = (rect) => {
         window.removeEventListener("keydown", onKey, true);
+        window.removeEventListener("blur", onCancel);
         overlay.remove();
         hint.remove();
         box.remove();
         resolve(rect);
       };
+      const onCancel = () => { sx = null; done(null); };
       const onKey = (e) => {
-        if (e.key === "Escape") { e.preventDefault(); done(null); }
+        if (e.key === "Escape") { e.preventDefault(); onCancel(); }
       };
       window.addEventListener("keydown", onKey, true);
+      window.addEventListener("blur", onCancel);
 
-      overlay.addEventListener("contextmenu", (e) => { e.preventDefault(); done(null); });
-      overlay.addEventListener("mousedown", (e) => {
-        if (e.button !== 0) return;
+      overlay.addEventListener("contextmenu", (e) => { e.preventDefault(); onCancel(); });
+      overlay.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.preventDefault();
+        try { overlay.setPointerCapture?.(e.pointerId); } catch (_) {}
         sx = e.clientX;
         sy = e.clientY;
         box.style.left = `${sx}px`;
@@ -515,7 +525,7 @@
         box.style.height = "0px";
         box.style.display = "block";
       });
-      overlay.addEventListener("mousemove", (e) => {
+      overlay.addEventListener("pointermove", (e) => {
         if (sx === null) return;
         const x = Math.min(sx, e.clientX);
         const y = Math.min(sy, e.clientY);
@@ -526,7 +536,7 @@
         box.style.width = `${w}px`;
         box.style.height = `${h}px`;
       });
-      overlay.addEventListener("mouseup", (e) => {
+      overlay.addEventListener("pointerup", (e) => {
         if (sx === null) return;
         const x = Math.min(sx, e.clientX);
         const y = Math.min(sy, e.clientY);
@@ -539,6 +549,7 @@
         }
         done({ x, y, w, h });
       });
+      overlay.addEventListener("pointercancel", onCancel);
     });
   }
 
@@ -572,17 +583,17 @@
     return new Promise((resolve) => {
       const hint = document.createElement("div");
       hint.textContent = promptText || "Looper: Click the 'Next' or 'Submit' button once to bind it • Esc to cancel";
-      hint.style.cssText = "position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#181822;color:#f8fafc;padding:8px 16px;border-radius:999px;font:600 12px/1.3 sans-serif;z-index:2147483647;pointer-events:none;border:1px solid rgba(56,189,248,0.5);box-shadow:0 6px 20px rgba(0,0,0,0.35);";
+      hint.style.cssText = "position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#000000;color:#ffffff;padding:8px 16px;border-radius:999px;font:600 12px/1.3 sans-serif;z-index:2147483647;pointer-events:none;border:1px solid rgba(255,255,255,0.25);box-shadow:none;";
 
       const ring = document.createElement("div");
-      ring.style.cssText = "position:fixed;border:2px solid #38bdf8;background:rgba(56,189,248,0.12);border-radius:6px;z-index:2147483646;pointer-events:none;display:none;";
+      ring.style.cssText = "position:fixed;border:2px solid #ffffff;background:rgba(255,255,255,0.08);box-shadow:0 0 0 1px rgba(0,0,0,0.65);border-radius:6px;z-index:2147483646;pointer-events:none;display:none;";
 
       document.body.appendChild(hint);
       document.body.appendChild(ring);
 
       let lastTarget = null;
       const cleanup = (res) => {
-        window.removeEventListener("mousemove", onMove, true);
+        window.removeEventListener("pointermove", onMove, true);
         window.removeEventListener("click", onClick, true);
         window.removeEventListener("keydown", onKey, true);
         hint.remove();
@@ -628,7 +639,7 @@
         cleanup({ selector: buildSelectorForElement(el), text });
       };
 
-      window.addEventListener("mousemove", onMove, true);
+      window.addEventListener("pointermove", onMove, true);
       window.addEventListener("click", onClick, true);
       window.addEventListener("keydown", onKey, true);
     });
@@ -636,7 +647,7 @@
 
   // ── Native Quality Capture (Zero Downscaling, Zero Quality Downgrade) ──
   async function hideExtensionOverlaysForCapture() {
-    const ids = ["hs-looper-pill", "hs-answer-overlay", "hs-floating-dot"];
+    const ids = ["hs-looper-pill", "hs-answer-overlay", "hs-dot-trigger", "hs-github-star-toast"];
     const restored = [];
     for (const id of ids) {
       const el = document.getElementById(id);
@@ -1544,6 +1555,7 @@ Correct Option(s): <Option Letter(s)> — <full option text(s)> (For multi-selec
       }
 
       state.solvedCount += 1;
+      chrome.runtime.sendMessage({ action: "recordUsage", source: "looper" }, () => void chrome.runtime.lastError);
       state.lastSignature = currentSig;
 
       const pickedSummary = sel.fallbackForced
@@ -1718,11 +1730,7 @@ Correct Option(s): <Option Letter(s)> — <full option text(s)> (For multi-selec
 
   async function toggleLooper() {
     if (state.active) {
-      if (state.mode === "semi-auto" && !state.busy) {
-        await stopLooper();
-      } else {
-        await stopLooper();
-      }
+      await stopLooper();
       return;
     }
     await startLooper();
@@ -1777,9 +1785,10 @@ Correct Option(s): <Option Letter(s)> — <full option text(s)> (For multi-selec
   window.addEventListener("hs-toggle-looper", () => toggleLooper());
 
   if (typeof chrome !== "undefined" && chrome.runtime?.onMessage) {
-    chrome.runtime.onMessage.addListener((msg) => {
+    chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (msg && msg.action === "toggleLooper") {
         toggleLooper();
+        sendResponse({ ok: true });
       }
     });
   }

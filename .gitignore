@@ -19,3 +19,9 @@ node_modules/
 dist/
 build/
 *.zip
+
+# Local Wrangler / audit artifacts
+.wrangler/
+usage-server/.wrangler/
+.impeccable/
+.superpowers/

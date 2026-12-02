@@ -1,3 +1,28 @@
+### 🚀 Homework Solver v1.8 — Finest Core Release & 4:00 AM UTC Cloud Leaderboard (Looper Beta)
+
+> **v1.8 is our finest, most reliable release yet for all core snipping, AI failover, Pure Monochrome UI, MCQ default mode, and 4:00 AM UTC cloud leaderboard features (while MCQ Looper remains in Beta) — patching script-injection/TDZ startup crashes, XSS/unsafe-attribute/CSS-cursor holes, ResizeObserver/listener/SSE-stream leaks, Groq 429 & decommissioned-model failover gaps, theme AA-contrast & a11y bugs, popup/storage/offline-sync/conflict races, and D1 unauthenticated-delete & full-scan ranking bottlenecks.**
+
+> ⚠️ **Disclaimer:**
+> This extension is built for personal productivity and learning purposes only.
+> I do **not** endorse, promote, or condone the use of this tool during exams,
+> assessments, or any academic evaluation. If you're using it to cheat — that's
+> on you, not me.
+
+---
+
+### ⚡ Highlights & Patched Bugs in v1.8
+
+- **✨ Core UI, Safety & Reliability Hardening (`content.js`, `themes.js`, `options.*`, `popup.*`, `background.js`, `updater.js`):**
+  - Default **Pure Monochrome** black-background / white-button UI, **MCQ** default Answer Style, idempotent injection guards & `#leaderboard` TDZ boot fix, XSS-safe closures/escaping/cursor CSS sanitization, ResizeObserver/timer & drag-resize corner cleanup, SSE disconnect abort & Groq 429/decommissioned-model failover fixes, AA contrast + reduced-motion + keyboard a11y fixes, popup commit-before-Looper guard, and strict allowlisted backup restore.
+- **🕓 Cloud-Synced 4:00 AM UTC Usage & Dedicated Leaderboard (`usage.js`, `options.html`, `options.js`):**
+  - Anonymous counting syncs to the Cloudflare Worker clock at **4:00 AM UTC** (`X-Server-Time` offset protection against device clock skew), fixes `setUsageDisplayName` timestamp/conflict/offline `Sync Now` status bugs, prevents stale day counters, guards out-of-order fetches, replaces manual Refresh with the daily update notice, and keeps the mini panel minimal.
+- **☁️ Hardened Cloudflare Workers + D1 Backend & GitHub Graph (`usage-server/`, `scripts/render-usage-graph.js`):**
+  - Removed unauthenticated `DELETE /event` + count races, added partial covering D1 index (`idx_users_public_lifetime`) + cached O(1)/O(log N) rank resolution, kept self-hosted `server.js` `GET /leaderboard` read-only, and automated 4-window Top-10 README tables + Light/Dark SVG graph.
+- **🔁 MCQ Looper (Still in Beta — `Alt+L`):**
+  - Remains clearly badged **Beta** in Settings & Popup with persisted `429` cooldowns, readable overlay capture hiding, and Two-Step `Submit ➔ Next` flows. Please report portal-specific Looper edge cases at [GitHub Issues](https://github.com/ypatil2006-coder/No-cheating-only-on-Browser/issues).
+
+---
+
 ### 🚀 Homework Solver v1.7.0 (Beta) — MCQ Looper, Two-Step Submit Flow & Adaptive Stealth
 
 > 🧪 **Beta Release Notice:** This update introduces the new **MCQ Looper** automation engine in **Beta** as a normal update alongside stability, adaptive stealth, and privacy improvements. Standard `Alt+C` snipping and `Alt+D` overlays remain completely isolated and unchanged. Please report any bugs or portal-specific edge cases at [GitHub Issues](https://github.com/ypatil2006-coder/No-cheating-only-on-Browser/issues).
