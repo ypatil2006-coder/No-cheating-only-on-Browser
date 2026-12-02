@@ -127,6 +127,17 @@ function normalizeStats(raw = {}, nowMs = Date.now()) {
   };
 }
 
+function niceAxisMax(rawMax, intervals = 4) {
+  const safeMax = Number.isFinite(rawMax) && rawMax > 0 ? rawMax : 0;
+  const neededStep = Math.max(1, safeMax / intervals);
+  const exp = Math.floor(Math.log10(neededStep));
+  const mag = 10 ** exp;
+  const norm = neededStep / mag;
+  const candidates = exp === 0 ? [1, 2, 3, 5, 10] : [1, 2, 2.5, 5, 10];
+  const mult = candidates.find((c) => norm <= c) || 10;
+  return Math.round(mult * mag) * intervals;
+}
+
 function renderSvg(statsInput, nowMs = Date.now()) {
   const s = statsInput && Array.isArray(statsInput.daily) && statsInput.daily.length === 30
     ? statsInput
@@ -195,21 +206,25 @@ function renderSvg(statsInput, nowMs = Date.now()) {
   }).join("\n");
 
   // Chart area
-  const chartX = 58;
-  const chartY = 184;
-  const chartW = 812;
-  const chartH = 202;
-  const maxReq = Math.max(10, ...s.daily.map((d) => Math.max(d.requests, d.snipRequests + d.looperRequests)));
-  const maxNew = Math.max(4, ...s.daily.map((d) => d.newUsers));
+  const chartX = 62;
+  const chartY = 198;
+  const chartW = 776;
+  const chartH = 190;
+  const rawMaxReq = Math.max(0, ...s.daily.map((d) => Math.max(d.requests, d.snipRequests + d.looperRequests)));
+  const rawMaxNew = Math.max(0, ...s.daily.map((d) => d.newUsers));
+  const maxReq = niceAxisMax(rawMaxReq, 4);
+  const maxNew = niceAxisMax(rawMaxNew, 4);
   const hasAnyData = s.daily.some((d) => d.requests > 0 || d.newUsers > 0);
 
-  // Horizontal grid lines (4 intervals)
+  // Horizontal grid lines (4 uniform integer intervals; dual left/right Y-axes)
   const gridLines = [0, 0.25, 0.5, 0.75, 1].map((ratio) => {
     const y = chartY + chartH - ratio * chartH;
-    const val = Math.round(maxReq * ratio);
+    const reqVal = Math.round(maxReq * ratio);
+    const newVal = Math.round(maxNew * ratio);
     return [
       `<line x1="${chartX}" y1="${y.toFixed(1)}" x2="${chartX + chartW}" y2="${y.toFixed(1)}" class="grid-line"/>`,
-      `<text x="${chartX - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="axis-label">${escapeXml(formatNum(val))}</text>`
+      `<text x="${chartX - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" class="axis-label">${escapeXml(formatNum(reqVal))}</text>`,
+      `<text x="${chartX + chartW + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" class="axis-label-new">${escapeXml(formatNum(newVal))}</text>`
     ].join("\n");
   }).join("\n");
 
@@ -231,7 +246,7 @@ function renderSvg(statsInput, nowMs = Date.now()) {
     const yManual = chartY + chartH - manualH;
     const yLooper = yManual - looperH;
 
-    const ny = chartY + chartH - (d.newUsers / maxNew) * (chartH * 0.85);
+    const ny = chartY + chartH - (d.newUsers / maxNew) * chartH;
     newUserPoints.push(`${cx.toFixed(1)},${ny.toFixed(1)}`);
 
     const parts = [];
@@ -298,6 +313,9 @@ function renderSvg(statsInput, nowMs = Date.now()) {
     .kpi-sub { font: 500 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--muted); }
     .section-title { font: 600 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--text); }
     .axis-label { font: 500 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--muted); }
+    .axis-label-new { font: 600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--new-users); }
+    .axis-caption { font: 600 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--muted); }
+    .axis-caption-new { font: 600 9.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: var(--new-users); }
     .grid-line { stroke: var(--grid); stroke-width: 1; }
     .bar-manual { fill: var(--manual); }
     .bar-looper { fill: var(--looper); }
@@ -309,8 +327,8 @@ function renderSvg(statsInput, nowMs = Date.now()) {
   <text x="20" y="32" class="title">Homework Solver — 30-Day Usage &amp; Activity</text>
   <text x="${W - 20}" y="32" text-anchor="end" class="subtitle">${escapeXml(peakText)} · Updated ${escapeXml(updatedStr)}</text>
   ${cardsSvg}
-  <text x="20" y="168" class="section-title">Daily Requests &amp; New Users (Last 30 UTC Days)</text>
-  <g transform="translate(560, 158)">
+  <text x="20" y="166" class="section-title">Daily Requests &amp; New Users (Last 30 UTC Days)</text>
+  <g transform="translate(556, 156)">
     <rect x="0" y="0" width="10" height="10" rx="2" class="bar-manual"/>
     <text x="15" y="9" class="axis-label">Manual Snips</text>
     <rect x="102" y="0" width="10" height="10" rx="2" class="bar-looper"/>
@@ -319,6 +337,8 @@ function renderSvg(statsInput, nowMs = Date.now()) {
     <circle cx="182" cy="5" r="2.8" class="dot-new"/>
     <text x="195" y="9" class="axis-label">New Users</text>
   </g>
+  <text x="${chartX - 8}" y="${chartY - 14}" text-anchor="end" class="axis-caption">Requests</text>
+  <text x="${W - 20}" y="${chartY - 14}" text-anchor="end" class="axis-caption-new">New Users</text>
   ${gridLines}
   ${barsSvg}
   ${trendLineSvg}
@@ -452,6 +472,7 @@ if (require.main === module) {
 }
 
 module.exports = {
+  niceAxisMax,
   normalizeStats,
   renderSvg,
   renderMarkdownStats,

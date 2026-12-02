@@ -6,6 +6,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const {
+  niceAxisMax,
   normalizeStats,
   renderSvg,
   renderMarkdownStats,
@@ -202,4 +203,47 @@ test("CLI --input generates SVG and updates README markers end-to-end", (t) => {
   assert.match(svg, /42/);
   assert.match(readme, /\| 🥇 1 \| Alice \|/);
   assert.match(readme, /^## ⚠️ Disclaimer/);
+});
+
+test("niceAxisMax and dual Y-axes start at 0-4, scale dynamically, and align dots to gridlines", () => {
+  assert.equal(niceAxisMax(0), 4);
+  assert.equal(niceAxisMax(1), 4);
+  assert.equal(niceAxisMax(4), 4);
+  assert.equal(niceAxisMax(5), 8);
+  assert.equal(niceAxisMax(10), 12);
+  assert.equal(niceAxisMax(14), 20);
+  assert.equal(niceAxisMax(35), 40);
+  assert.equal(niceAxisMax(88), 100);
+  assert.equal(niceAxisMax(250), 400);
+
+  // Low-volume case matching +1 New User with 0 Requests
+  const nowMs = Date.UTC(2026, 11, 2, 12, 0, 0);
+  const lowSvg = renderSvg(normalizeStats({
+    totalUsers: 1,
+    newUsersToday: 1,
+    newUsersLast7d: 1,
+    newUsersLast30d: 1,
+    daily: [{ date: "2026-12-02", requests: 0, snipRequests: 0, looperRequests: 0, newUsers: 1, activeUsers: 1 }]
+  }, nowMs), nowMs);
+
+  // Left & right Y-axes should both show uniform 0, 1, 2, 3, 4 (never 0, 3, 5, 8, 10)
+  const leftTicks = [...lowSvg.matchAll(/text-anchor="end" class="axis-label">([^<]+)</g)].map((m) => m[1]);
+  const rightTicks = [...lowSvg.matchAll(/class="axis-label-new">([^<]+)</g)].map((m) => m[1]);
+  assert.deepEqual(leftTicks, ["0", "1", "2", "3", "4"]);
+  assert.deepEqual(rightTicks, ["0", "1", "2", "3", "4"]);
+
+  // New User +1 dot must land on exact y coordinate of the "1" gridline (388 - 190 * 0.25 = 340.5)
+  const dotMatch = lowSvg.match(/<circle[^>]*cy="([^"]+)"[^>]*class="dot-new"><title>2026-12-02: \+1 new users<\/title>/);
+  assert.ok(dotMatch, "2026-12-02 dot must exist");
+  assert.equal(Number(dotMatch[1]), 340.5);
+
+  // High-volume case scales Requests and New Users axes independently
+  const highSvg = renderSvg(normalizeStats({
+    totalRequests: 88,
+    daily: [{ date: "2026-12-02", requests: 88, snipRequests: 88, looperRequests: 0, newUsers: 6, activeUsers: 10 }]
+  }, nowMs), nowMs);
+  const highLeftTicks = [...highSvg.matchAll(/text-anchor="end" class="axis-label">([^<]+)</g)].map((m) => m[1]);
+  const highRightTicks = [...highSvg.matchAll(/class="axis-label-new">([^<]+)</g)].map((m) => m[1]);
+  assert.deepEqual(highLeftTicks, ["0", "25", "50", "75", "100"]);
+  assert.deepEqual(highRightTicks, ["0", "2", "4", "6", "8"]);
 });
