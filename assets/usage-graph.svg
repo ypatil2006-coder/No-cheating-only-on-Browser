@@ -51,33 +51,33 @@
   <g>
   <rect x="20.0" y="58" width="162" height="82" rx="10" class="card"/>
   <text x="32.0" y="79" class="kpi-label">Total Requests</text>
-  <text x="32.0" y="104" class="kpi-value">40</text>
-  <text x="32.0" y="121" class="kpi-sub">Today: 0 · 7d: 40</text>
+  <text x="32.0" y="104" class="kpi-value">41</text>
+  <text x="32.0" y="121" class="kpi-sub">Today: 1 · 7d: 41</text>
 </g>
 <g>
   <rect x="194.5" y="58" width="162" height="82" rx="10" class="card"/>
   <text x="206.5" y="79" class="kpi-label">Total Users</text>
-  <text x="206.5" y="104" class="kpi-value">2</text>
-  <text x="206.5" y="121" class="kpi-sub">Avg: 20.0 req/user</text>
+  <text x="206.5" y="104" class="kpi-value">3</text>
+  <text x="206.5" y="121" class="kpi-sub">Avg: 13.7 req/user</text>
 </g>
 <g>
   <rect x="369.0" y="58" width="162" height="82" rx="10" class="card"/>
   <text x="381.0" y="79" class="kpi-label">New Users (7d/Today)</text>
-  <text x="381.0" y="104" class="kpi-value">+2</text>
-  <text x="381.0" y="121" class="kpi-sub">Today: +0 · 30d: +2</text>
+  <text x="381.0" y="104" class="kpi-value">+3</text>
+  <text x="381.0" y="121" class="kpi-sub">Today: +1 · 30d: +3</text>
 </g>
 <g>
   <rect x="543.5" y="58" width="162" height="82" rx="10" class="card"/>
   <text x="555.5" y="79" class="kpi-label">Active Users (24h/30d)</text>
-  <text x="555.5" y="104" class="kpi-value">1 / 2</text>
-  <text x="555.5" y="121" class="kpi-sub">7d: 2 · 5m: 0</text>
+  <text x="555.5" y="104" class="kpi-value">2 / 3</text>
+  <text x="555.5" y="121" class="kpi-sub">7d: 3 · 5m: 0</text>
 </g>
 <g>
   <rect x="718.0" y="58" width="162" height="82" rx="10" class="card"/>
   <text x="730.0" y="79" class="kpi-label">Manual Snips vs Looper</text>
-  <text x="730.0" y="104" class="kpi-value">8 / 32</text>
-  <text x="730.0" y="121" class="kpi-sub">20% Manual · 80% Looper</text>
-  <rect x="730" y="125" width="138" height="5" rx="2.5" class="bar-looper"/><rect x="730" y="125" width="27.6" height="5" rx="2.5" class="bar-manual"/>
+  <text x="730.0" y="104" class="kpi-value">9 / 32</text>
+  <text x="730.0" y="121" class="kpi-sub">22% Manual · 78% Looper</text>
+  <rect x="730" y="125" width="138" height="5" rx="2.5" class="bar-looper"/><rect x="730" y="125" width="30.4" height="5" rx="2.5" class="bar-manual"/>
 </g>
   <text x="20" y="166" class="section-title">Daily Requests &amp; New Users (Last 30 UTC Days)</text>
   <g transform="translate(556, 156)">
@@ -136,7 +136,8 @@
 <rect x="765.3" y="354.8" width="16.0" height="33.3" rx="2" class="bar-manual"><title>2026-12-02: 39 requests (7 manual, 32 looper), +2 new users</title></rect>
 <rect x="765.3" y="202.8" width="16.0" height="152.0" rx="2" class="bar-looper"><title>2026-12-02: 32 looper requests</title></rect>
 <rect x="791.2" y="383.3" width="16.0" height="4.8" rx="2" class="bar-manual"><title>2026-12-03: 1 requests (1 manual, 0 looper), +0 new users</title></rect>
+<rect x="817.0" y="383.3" width="16.0" height="4.8" rx="2" class="bar-manual"><title>2026-12-04: 1 requests (1 manual, 0 looper), +1 new users</title></rect>
 <text x="825.1" y="406" text-anchor="middle" class="axis-label">12-04</text>
-  <polyline fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="trend-new" points="74.9,388.0 100.8,388.0 126.7,388.0 152.5,388.0 178.4,388.0 204.3,388.0 230.1,388.0 256.0,388.0 281.9,388.0 307.7,388.0 333.6,388.0 359.5,388.0 385.3,388.0 411.2,388.0 437.1,388.0 462.9,388.0 488.8,388.0 514.7,388.0 540.5,388.0 566.4,388.0 592.3,388.0 618.1,388.0 644.0,388.0 669.9,388.0 695.7,388.0 721.6,388.0 747.5,388.0 773.3,293.0 799.2,388.0 825.1,388.0"/><circle cx="74.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-05: +0 new users</title></circle><circle cx="100.8" cy="388.0" r="2.8" class="dot-new"><title>2026-11-06: +0 new users</title></circle><circle cx="126.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-07: +0 new users</title></circle><circle cx="152.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-08: +0 new users</title></circle><circle cx="178.4" cy="388.0" r="2.8" class="dot-new"><title>2026-11-09: +0 new users</title></circle><circle cx="204.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-10: +0 new users</title></circle><circle cx="230.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-11: +0 new users</title></circle><circle cx="256.0" cy="388.0" r="2.8" class="dot-new"><title>2026-11-12: +0 new users</title></circle><circle cx="281.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-13: +0 new users</title></circle><circle cx="307.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-14: +0 new users</title></circle><circle cx="333.6" cy="388.0" r="2.8" class="dot-new"><title>2026-11-15: +0 new users</title></circle><circle cx="359.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-16: +0 new users</title></circle><circle cx="385.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-17: +0 new users</title></circle><circle cx="411.2" cy="388.0" r="2.8" class="dot-new"><title>2026-11-18: +0 new users</title></circle><circle cx="437.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-19: +0 new users</title></circle><circle cx="462.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-20: +0 new users</title></circle><circle cx="488.8" cy="388.0" r="2.8" class="dot-new"><title>2026-11-21: +0 new users</title></circle><circle cx="514.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-22: +0 new users</title></circle><circle cx="540.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-23: +0 new users</title></circle><circle cx="566.4" cy="388.0" r="2.8" class="dot-new"><title>2026-11-24: +0 new users</title></circle><circle cx="592.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-25: +0 new users</title></circle><circle cx="618.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-26: +0 new users</title></circle><circle cx="644.0" cy="388.0" r="2.8" class="dot-new"><title>2026-11-27: +0 new users</title></circle><circle cx="669.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-28: +0 new users</title></circle><circle cx="695.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-29: +0 new users</title></circle><circle cx="721.6" cy="388.0" r="2.8" class="dot-new"><title>2026-11-30: +0 new users</title></circle><circle cx="747.5" cy="388.0" r="2.8" class="dot-new"><title>2026-12-01: +0 new users</title></circle><circle cx="773.3" cy="293.0" r="2.8" class="dot-new"><title>2026-12-02: +2 new users</title></circle><circle cx="799.2" cy="388.0" r="2.8" class="dot-new"><title>2026-12-03: +0 new users</title></circle><circle cx="825.1" cy="388.0" r="2.8" class="dot-new"><title>2026-12-04: +0 new users</title></circle>
+  <polyline fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="trend-new" points="74.9,388.0 100.8,388.0 126.7,388.0 152.5,388.0 178.4,388.0 204.3,388.0 230.1,388.0 256.0,388.0 281.9,388.0 307.7,388.0 333.6,388.0 359.5,388.0 385.3,388.0 411.2,388.0 437.1,388.0 462.9,388.0 488.8,388.0 514.7,388.0 540.5,388.0 566.4,388.0 592.3,388.0 618.1,388.0 644.0,388.0 669.9,388.0 695.7,388.0 721.6,388.0 747.5,388.0 773.3,293.0 799.2,388.0 825.1,340.5"/><circle cx="74.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-05: +0 new users</title></circle><circle cx="100.8" cy="388.0" r="2.8" class="dot-new"><title>2026-11-06: +0 new users</title></circle><circle cx="126.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-07: +0 new users</title></circle><circle cx="152.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-08: +0 new users</title></circle><circle cx="178.4" cy="388.0" r="2.8" class="dot-new"><title>2026-11-09: +0 new users</title></circle><circle cx="204.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-10: +0 new users</title></circle><circle cx="230.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-11: +0 new users</title></circle><circle cx="256.0" cy="388.0" r="2.8" class="dot-new"><title>2026-11-12: +0 new users</title></circle><circle cx="281.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-13: +0 new users</title></circle><circle cx="307.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-14: +0 new users</title></circle><circle cx="333.6" cy="388.0" r="2.8" class="dot-new"><title>2026-11-15: +0 new users</title></circle><circle cx="359.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-16: +0 new users</title></circle><circle cx="385.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-17: +0 new users</title></circle><circle cx="411.2" cy="388.0" r="2.8" class="dot-new"><title>2026-11-18: +0 new users</title></circle><circle cx="437.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-19: +0 new users</title></circle><circle cx="462.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-20: +0 new users</title></circle><circle cx="488.8" cy="388.0" r="2.8" class="dot-new"><title>2026-11-21: +0 new users</title></circle><circle cx="514.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-22: +0 new users</title></circle><circle cx="540.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-23: +0 new users</title></circle><circle cx="566.4" cy="388.0" r="2.8" class="dot-new"><title>2026-11-24: +0 new users</title></circle><circle cx="592.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-25: +0 new users</title></circle><circle cx="618.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-26: +0 new users</title></circle><circle cx="644.0" cy="388.0" r="2.8" class="dot-new"><title>2026-11-27: +0 new users</title></circle><circle cx="669.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-28: +0 new users</title></circle><circle cx="695.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-29: +0 new users</title></circle><circle cx="721.6" cy="388.0" r="2.8" class="dot-new"><title>2026-11-30: +0 new users</title></circle><circle cx="747.5" cy="388.0" r="2.8" class="dot-new"><title>2026-12-01: +0 new users</title></circle><circle cx="773.3" cy="293.0" r="2.8" class="dot-new"><title>2026-12-02: +2 new users</title></circle><circle cx="799.2" cy="388.0" r="2.8" class="dot-new"><title>2026-12-03: +0 new users</title></circle><circle cx="825.1" cy="340.5" r="2.8" class="dot-new"><title>2026-12-04: +1 new users</title></circle>
   
 </svg>
