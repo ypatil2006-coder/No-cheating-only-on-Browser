@@ -131,11 +131,11 @@ homework-extension/
 ![Daily Usage & Request Graph](assets/usage-graph.svg)
 
 <!-- USAGE_STATS_START -->
-**Live Summary** *(Updated 2026-12-03 UTC)*
+**Live Summary** *(Updated 2026-12-04 UTC)*
 
 | Total Requests | Manual Snips | Looper Solves | Total Users | Active (24h / 7d / 30d) | Avg / User | Peak Day |
 | ---: | ---: | ---: | ---: | :---: | ---: | :---: |
-| 39 | 7 | 32 | 2 | 2 / 2 / 2 | 19.5 | 39 (2026\-12\-02) |
+| 40 | 8 | 32 | 2 | 1 / 2 / 2 | 20.0 | 39 (2026\-12\-02) |
 
 ### 🏆 Top-10 Snip Leaderboard
 
@@ -145,8 +145,7 @@ homework-extension/
 
 | Rank | Display Name | Total Snips | Manual | Looper |
 | :---: | :--- | ---: | ---: | ---: |
-| 🥇 1 | LowSkillBigMeatt | 21 | 7 | 14 |
-| 🥈 2 | Aand bhatt | 18 | 0 | 18 |
+| 🥇 1 | Aand bhatt | 1 | 1 | 0 |
 
 #### 📅 Last 7 Days (1 Week)
 
@@ -165,7 +164,7 @@ homework-extension/
 | Rank | Display Name | Total Snips | Manual | Looper |
 | :---: | :--- | ---: | ---: | ---: |
 | 🥇 1 | LowSkillBigMeatt | 21 | 7 | 14 |
-| 🥈 2 | Aand bhatt | 18 | 0 | 18 |
+| 🥈 2 | Aand bhatt | 19 | 1 | 18 |
 <!-- USAGE_STATS_END -->
 
 ---
