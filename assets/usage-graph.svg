@@ -47,7 +47,7 @@
   </style>
   <rect x="0.5" y="0.5" width="899" height="439" rx="12" class="bg"/>
   <text x="20" y="32" class="title">Homework Solver — 30-Day Usage &amp; Activity</text>
-  <text x="880" y="32" text-anchor="end" class="subtitle">Peak: 39 (2026-12-02) · Updated 2026-12-07 UTC</text>
+  <text x="880" y="32" text-anchor="end" class="subtitle">Peak: 39 (2026-12-02) · Updated 2026-12-08 UTC</text>
   <g>
   <rect x="20.0" y="58" width="162" height="82" rx="10" class="card"/>
   <text x="32.0" y="79" class="kpi-label">Total Requests</text>
@@ -106,38 +106,38 @@
 <line x1="62" y1="198.0" x2="838" y2="198.0" class="grid-line"/>
 <text x="54" y="202.0" text-anchor="end" class="axis-label">40</text>
 <text x="846" y="202.0" text-anchor="start" class="axis-label-new">4</text>
-  <text x="74.9" y="406" text-anchor="middle" class="axis-label">11-08</text>
+  <text x="74.9" y="406" text-anchor="middle" class="axis-label">11-09</text>
 
 
 
 
-<text x="204.3" y="406" text-anchor="middle" class="axis-label">11-13</text>
+<text x="204.3" y="406" text-anchor="middle" class="axis-label">11-14</text>
 
 
 
 
-<text x="333.6" y="406" text-anchor="middle" class="axis-label">11-18</text>
+<text x="333.6" y="406" text-anchor="middle" class="axis-label">11-19</text>
 
 
 
 
-<text x="462.9" y="406" text-anchor="middle" class="axis-label">11-23</text>
+<text x="462.9" y="406" text-anchor="middle" class="axis-label">11-24</text>
 
 
 
 
-<text x="592.3" y="406" text-anchor="middle" class="axis-label">11-28</text>
+<text x="592.3" y="406" text-anchor="middle" class="axis-label">11-29</text>
+
+
+<rect x="661.8" y="354.8" width="16.0" height="33.3" rx="2" class="bar-manual"><title>2026-12-02: 39 requests (7 manual, 32 looper), +2 new users</title></rect>
+<rect x="661.8" y="202.8" width="16.0" height="152.0" rx="2" class="bar-looper"><title>2026-12-02: 32 looper requests</title></rect>
+<rect x="687.7" y="383.3" width="16.0" height="4.8" rx="2" class="bar-manual"><title>2026-12-03: 1 requests (1 manual, 0 looper), +0 new users</title></rect>
+<rect x="713.6" y="316.8" width="16.0" height="71.3" rx="2" class="bar-manual"><title>2026-12-04: 15 requests (15 manual, 0 looper), +1 new users</title></rect>
+<text x="721.6" y="406" text-anchor="middle" class="axis-label">12-04</text>
 
 
 
-<rect x="687.7" y="354.8" width="16.0" height="33.3" rx="2" class="bar-manual"><title>2026-12-02: 39 requests (7 manual, 32 looper), +2 new users</title></rect>
-<rect x="687.7" y="202.8" width="16.0" height="152.0" rx="2" class="bar-looper"><title>2026-12-02: 32 looper requests</title></rect>
-<rect x="713.6" y="383.3" width="16.0" height="4.8" rx="2" class="bar-manual"><title>2026-12-03: 1 requests (1 manual, 0 looper), +0 new users</title></rect>
-<text x="721.6" y="406" text-anchor="middle" class="axis-label">12-03</text>
-<rect x="739.4" y="316.8" width="16.0" height="71.3" rx="2" class="bar-manual"><title>2026-12-04: 15 requests (15 manual, 0 looper), +1 new users</title></rect>
-
-
-<text x="825.1" y="406" text-anchor="middle" class="axis-label">12-07</text>
-  <polyline fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="trend-new" points="74.9,388.0 100.8,388.0 126.7,388.0 152.5,388.0 178.4,388.0 204.3,388.0 230.1,388.0 256.0,388.0 281.9,388.0 307.7,388.0 333.6,388.0 359.5,388.0 385.3,388.0 411.2,388.0 437.1,388.0 462.9,388.0 488.8,388.0 514.7,388.0 540.5,388.0 566.4,388.0 592.3,388.0 618.1,388.0 644.0,388.0 669.9,388.0 695.7,293.0 721.6,388.0 747.5,340.5 773.3,340.5 799.2,388.0 825.1,388.0"/><circle cx="74.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-08: +0 new users</title></circle><circle cx="100.8" cy="388.0" r="2.8" class="dot-new"><title>2026-11-09: +0 new users</title></circle><circle cx="126.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-10: +0 new users</title></circle><circle cx="152.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-11: +0 new users</title></circle><circle cx="178.4" cy="388.0" r="2.8" class="dot-new"><title>2026-11-12: +0 new users</title></circle><circle cx="204.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-13: +0 new users</title></circle><circle cx="230.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-14: +0 new users</title></circle><circle cx="256.0" cy="388.0" r="2.8" class="dot-new"><title>2026-11-15: +0 new users</title></circle><circle cx="281.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-16: +0 new users</title></circle><circle cx="307.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-17: +0 new users</title></circle><circle cx="333.6" cy="388.0" r="2.8" class="dot-new"><title>2026-11-18: +0 new users</title></circle><circle cx="359.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-19: +0 new users</title></circle><circle cx="385.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-20: +0 new users</title></circle><circle cx="411.2" cy="388.0" r="2.8" class="dot-new"><title>2026-11-21: +0 new users</title></circle><circle cx="437.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-22: +0 new users</title></circle><circle cx="462.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-23: +0 new users</title></circle><circle cx="488.8" cy="388.0" r="2.8" class="dot-new"><title>2026-11-24: +0 new users</title></circle><circle cx="514.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-25: +0 new users</title></circle><circle cx="540.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-26: +0 new users</title></circle><circle cx="566.4" cy="388.0" r="2.8" class="dot-new"><title>2026-11-27: +0 new users</title></circle><circle cx="592.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-28: +0 new users</title></circle><circle cx="618.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-29: +0 new users</title></circle><circle cx="644.0" cy="388.0" r="2.8" class="dot-new"><title>2026-11-30: +0 new users</title></circle><circle cx="669.9" cy="388.0" r="2.8" class="dot-new"><title>2026-12-01: +0 new users</title></circle><circle cx="695.7" cy="293.0" r="2.8" class="dot-new"><title>2026-12-02: +2 new users</title></circle><circle cx="721.6" cy="388.0" r="2.8" class="dot-new"><title>2026-12-03: +0 new users</title></circle><circle cx="747.5" cy="340.5" r="2.8" class="dot-new"><title>2026-12-04: +1 new users</title></circle><circle cx="773.3" cy="340.5" r="2.8" class="dot-new"><title>2026-12-05: +1 new users</title></circle><circle cx="799.2" cy="388.0" r="2.8" class="dot-new"><title>2026-12-06: +0 new users</title></circle><circle cx="825.1" cy="388.0" r="2.8" class="dot-new"><title>2026-12-07: +0 new users</title></circle>
+<text x="825.1" y="406" text-anchor="middle" class="axis-label">12-08</text>
+  <polyline fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="trend-new" points="74.9,388.0 100.8,388.0 126.7,388.0 152.5,388.0 178.4,388.0 204.3,388.0 230.1,388.0 256.0,388.0 281.9,388.0 307.7,388.0 333.6,388.0 359.5,388.0 385.3,388.0 411.2,388.0 437.1,388.0 462.9,388.0 488.8,388.0 514.7,388.0 540.5,388.0 566.4,388.0 592.3,388.0 618.1,388.0 644.0,388.0 669.9,293.0 695.7,388.0 721.6,340.5 747.5,340.5 773.3,388.0 799.2,388.0 825.1,388.0"/><circle cx="74.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-09: +0 new users</title></circle><circle cx="100.8" cy="388.0" r="2.8" class="dot-new"><title>2026-11-10: +0 new users</title></circle><circle cx="126.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-11: +0 new users</title></circle><circle cx="152.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-12: +0 new users</title></circle><circle cx="178.4" cy="388.0" r="2.8" class="dot-new"><title>2026-11-13: +0 new users</title></circle><circle cx="204.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-14: +0 new users</title></circle><circle cx="230.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-15: +0 new users</title></circle><circle cx="256.0" cy="388.0" r="2.8" class="dot-new"><title>2026-11-16: +0 new users</title></circle><circle cx="281.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-17: +0 new users</title></circle><circle cx="307.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-18: +0 new users</title></circle><circle cx="333.6" cy="388.0" r="2.8" class="dot-new"><title>2026-11-19: +0 new users</title></circle><circle cx="359.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-20: +0 new users</title></circle><circle cx="385.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-21: +0 new users</title></circle><circle cx="411.2" cy="388.0" r="2.8" class="dot-new"><title>2026-11-22: +0 new users</title></circle><circle cx="437.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-23: +0 new users</title></circle><circle cx="462.9" cy="388.0" r="2.8" class="dot-new"><title>2026-11-24: +0 new users</title></circle><circle cx="488.8" cy="388.0" r="2.8" class="dot-new"><title>2026-11-25: +0 new users</title></circle><circle cx="514.7" cy="388.0" r="2.8" class="dot-new"><title>2026-11-26: +0 new users</title></circle><circle cx="540.5" cy="388.0" r="2.8" class="dot-new"><title>2026-11-27: +0 new users</title></circle><circle cx="566.4" cy="388.0" r="2.8" class="dot-new"><title>2026-11-28: +0 new users</title></circle><circle cx="592.3" cy="388.0" r="2.8" class="dot-new"><title>2026-11-29: +0 new users</title></circle><circle cx="618.1" cy="388.0" r="2.8" class="dot-new"><title>2026-11-30: +0 new users</title></circle><circle cx="644.0" cy="388.0" r="2.8" class="dot-new"><title>2026-12-01: +0 new users</title></circle><circle cx="669.9" cy="293.0" r="2.8" class="dot-new"><title>2026-12-02: +2 new users</title></circle><circle cx="695.7" cy="388.0" r="2.8" class="dot-new"><title>2026-12-03: +0 new users</title></circle><circle cx="721.6" cy="340.5" r="2.8" class="dot-new"><title>2026-12-04: +1 new users</title></circle><circle cx="747.5" cy="340.5" r="2.8" class="dot-new"><title>2026-12-05: +1 new users</title></circle><circle cx="773.3" cy="388.0" r="2.8" class="dot-new"><title>2026-12-06: +0 new users</title></circle><circle cx="799.2" cy="388.0" r="2.8" class="dot-new"><title>2026-12-07: +0 new users</title></circle><circle cx="825.1" cy="388.0" r="2.8" class="dot-new"><title>2026-12-08: +0 new users</title></circle>
   
 </svg>
