@@ -70,7 +70,7 @@
   <rect x="543.5" y="58" width="162" height="82" rx="10" class="card"/>
   <text x="555.5" y="79" class="kpi-label">Active Users (24h/30d)</text>
   <text x="555.5" y="104" class="kpi-value">0 / 4</text>
-  <text x="555.5" y="121" class="kpi-sub">7d: 4 · 5m: 0</text>
+  <text x="555.5" y="121" class="kpi-sub">7d: 3 · 5m: 0</text>
 </g>
 <g>
   <rect x="718.0" y="58" width="162" height="82" rx="10" class="card"/>
