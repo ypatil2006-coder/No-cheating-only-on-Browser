@@ -131,7 +131,7 @@ homework-extension/
 ![Daily Usage & Request Graph](assets/usage-graph.svg)
 
 <!-- USAGE_STATS_START -->
-**Live Summary** *(Updated 2026-12-08 UTC)*
+**Live Summary** *(Updated 2026-12-09 UTC)*
 
 | Total Requests | Manual Snips | Looper Solves | Total Users | Active (24h / 7d / 30d) | Avg / User | Peak Day |
 | ---: | ---: | ---: | ---: | :---: | ---: | :---: |
@@ -149,7 +149,7 @@ _No players with a display name in this window yet._
 
 | Rank | Display Name | Total Snips | Manual | Looper |
 | :---: | :--- | ---: | ---: | ---: |
-| 🥇 1 | LowSkillBigMeatt | 21 | 7 | 14 |
+| 🥇 1 | Aand bhatt | 1 | 1 | 0 |
 
 #### 🗓️ Last 30 Days
 
