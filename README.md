@@ -131,7 +131,7 @@ homework-extension/
 ![Daily Usage & Request Graph](assets/usage-graph.svg)
 
 <!-- USAGE_STATS_START -->
-**Live Summary** *(Updated 2026-12-09 UTC)*
+**Live Summary** *(Updated 2026-12-10 UTC)*
 
 | Total Requests | Manual Snips | Looper Solves | Total Users | Active (24h / 7d / 30d) | Avg / User | Peak Day |
 | ---: | ---: | ---: | ---: | :---: | ---: | :---: |
@@ -147,9 +147,7 @@ _No players with a display name in this window yet._
 
 #### 📅 Last 7 Days (1 Week)
 
-| Rank | Display Name | Total Snips | Manual | Looper |
-| :---: | :--- | ---: | ---: | ---: |
-| 🥇 1 | Aand bhatt | 1 | 1 | 0 |
+_No players with a display name in this window yet._
 
 #### 🗓️ Last 30 Days
 
