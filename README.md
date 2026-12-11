@@ -131,11 +131,11 @@ homework-extension/
 ![Daily Usage & Request Graph](assets/usage-graph.svg)
 
 <!-- USAGE_STATS_START -->
-**Live Summary** *(Updated 2026-12-10 UTC)*
+**Live Summary** *(Updated 2026-12-11 UTC)*
 
 | Total Requests | Manual Snips | Looper Solves | Total Users | Active (24h / 7d / 30d) | Avg / User | Peak Day |
 | ---: | ---: | ---: | ---: | :---: | ---: | :---: |
-| 55 | 23 | 32 | 4 | 0 / 3 / 4 | 13.8 | 39 (2026\-12\-02) |
+| 55 | 23 | 32 | 4 | 0 / 2 / 4 | 13.8 | 39 (2026\-12\-02) |
 
 ### 🏆 Top-10 Snip Leaderboard
 
