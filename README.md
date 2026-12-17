@@ -135,7 +135,7 @@ homework-extension/
 
 | Total Requests | Manual Snips | Looper Solves | Total Users | Active (24h / 7d / 30d) | Avg / User | Peak Day |
 | ---: | ---: | ---: | ---: | :---: | ---: | :---: |
-| 55 | 23 | 32 | 4 | 0 / 0 / 4 | 13.8 | 39 (2026\-12\-02) |
+| 80 | 48 | 32 | 4 | 1 / 1 / 4 | 20.0 | 39 (2026\-12\-02) |
 
 ### 🏆 Top-10 Snip Leaderboard
 
@@ -143,23 +143,27 @@ homework-extension/
 
 #### ⚡ Last 24 Hours
 
-_No players with a display name in this window yet._
+| Rank | Display Name | Total Snips | Manual | Looper |
+| :---: | :--- | ---: | ---: | ---: |
+| 🥇 1 | LowSkillBigMeatt | 25 | 25 | 0 |
 
 #### 📅 Last 7 Days (1 Week)
 
-_No players with a display name in this window yet._
+| Rank | Display Name | Total Snips | Manual | Looper |
+| :---: | :--- | ---: | ---: | ---: |
+| 🥇 1 | LowSkillBigMeatt | 25 | 25 | 0 |
 
 #### 🗓️ Last 30 Days
 
 | Rank | Display Name | Total Snips | Manual | Looper |
 | :---: | :--- | ---: | ---: | ---: |
-| 🥇 1 | LowSkillBigMeatt | 21 | 7 | 14 |
+| 🥇 1 | LowSkillBigMeatt | 46 | 32 | 14 |
 
 #### 🏆 Lifetime
 
 | Rank | Display Name | Total Snips | Manual | Looper |
 | :---: | :--- | ---: | ---: | ---: |
-| 🥇 1 | LowSkillBigMeatt | 21 | 7 | 14 |
+| 🥇 1 | LowSkillBigMeatt | 46 | 32 | 14 |
 | 🥈 2 | Aand bhatt | 19 | 1 | 18 |
 <!-- USAGE_STATS_END -->
 
