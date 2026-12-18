@@ -135,7 +135,7 @@ homework-extension/
 
 | Total Requests | Manual Snips | Looper Solves | Total Users | Active (24h / 7d / 30d) | Avg / User | Peak Day |
 | ---: | ---: | ---: | ---: | :---: | ---: | :---: |
-| 81 | 49 | 32 | 5 | 2 / 2 / 5 | 16.2 | 39 (2026\-12\-02) |
+| 81 | 49 | 32 | 5 | 1 / 2 / 5 | 16.2 | 39 (2026\-12\-02) |
 
 ### 🏆 Top-10 Snip Leaderboard
 
@@ -143,9 +143,7 @@ homework-extension/
 
 #### ⚡ Last 24 Hours
 
-| Rank | Display Name | Total Snips | Manual | Looper |
-| :---: | :--- | ---: | ---: | ---: |
-| 🥇 1 | LowSkillBigMeatt | 25 | 25 | 0 |
+_No players with a display name in this window yet._
 
 #### 📅 Last 7 Days (1 Week)
 
