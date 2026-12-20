@@ -9,6 +9,10 @@ on you, not me.
 
 # 📚 Homework Solver — AI-Powered Problem Solving Chrome Extension
 
+[![Watch the Homework Solver v1.8 launch video](assets/launch-poster.jpg)](assets/homework-solver-v18-launch.mp4)
+
+> **▶ [Watch the Homework Solver v1.8 Launch Video (`0:45` · `2K 60fps`)](assets/homework-solver-v18-launch.mp4)**
+
 [![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)](https://developer.chrome.com/docs/extensions/mv3/)
 [![Powered by Groq](https://img.shields.io/badge/Powered%20By-Groq%20LPU-f55036?logo=groq&logoColor=white)](https://groq.com)
 [![Model: Qwen 3.8 27B](https://img.shields.io/badge/Model-Qwen%203.8%2027B-8b5cf6)](https://console.groq.com)
