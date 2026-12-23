@@ -133,11 +133,11 @@ homework-extension/
 ![Daily Usage & Request Graph](assets/usage-graph.svg)
 
 <!-- USAGE_STATS_START -->
-**Live Summary** *(Updated 2026-12-22 UTC)*
+**Live Summary** *(Updated 2026-12-23 UTC)*
 
 | Total Requests | Manual Snips | Looper Solves | Total Users | Active (24h / 7d / 30d) | Avg / User | Peak Day |
 | ---: | ---: | ---: | ---: | :---: | ---: | :---: |
-| 81 | 49 | 32 | 5 | 0 / 2 / 5 | 16.2 | 39 (2026\-12\-02) |
+| 141 | 109 | 32 | 5 | 1 / 3 / 5 | 28.2 | 60 (2026\-12\-20) |
 
 ### 🏆 Top-10 Snip Leaderboard
 
@@ -151,7 +151,8 @@ _No players with a display name in this window yet._
 
 | Rank | Display Name | Total Snips | Manual | Looper |
 | :---: | :--- | ---: | ---: | ---: |
-| 🥇 1 | LowSkillBigMeatt | 25 | 25 | 0 |
+| 🥇 1 | Aand bhatt | 60 | 60 | 0 |
+| 🥈 2 | LowSkillBigMeatt | 25 | 25 | 0 |
 
 #### 🗓️ Last 30 Days
 
@@ -163,8 +164,8 @@ _No players with a display name in this window yet._
 
 | Rank | Display Name | Total Snips | Manual | Looper |
 | :---: | :--- | ---: | ---: | ---: |
-| 🥇 1 | LowSkillBigMeatt | 46 | 32 | 14 |
-| 🥈 2 | Aand bhatt | 19 | 1 | 18 |
+| 🥇 1 | Aand bhatt | 79 | 61 | 18 |
+| 🥈 2 | LowSkillBigMeatt | 46 | 32 | 14 |
 <!-- USAGE_STATS_END -->
 
 ---
