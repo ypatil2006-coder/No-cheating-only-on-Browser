@@ -137,7 +137,7 @@ homework-extension/
 
 | Total Requests | Manual Snips | Looper Solves | Total Users | Active (24h / 7d / 30d) | Avg / User | Peak Day |
 | ---: | ---: | ---: | ---: | :---: | ---: | :---: |
-| 267 | 235 | 32 | 5 | 1 / 3 / 5 | 53.4 | 110 (2026\-12\-26) |
+| 430 | 398 | 32 | 5 | 2 / 4 / 5 | 86.0 | 163 (2026\-12\-18) |
 
 ### 🏆 Top-10 Snip Leaderboard
 

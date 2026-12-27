@@ -47,18 +47,18 @@
   </style>
   <rect x="0.5" y="0.5" width="899" height="439" rx="12" class="bg"/>
   <text x="20" y="32" class="title">Homework Solver — 30-Day Usage &amp; Activity</text>
-  <text x="880" y="32" text-anchor="end" class="subtitle">Peak: 110 (2026-12-26) · Updated 2026-12-27 UTC</text>
+  <text x="880" y="32" text-anchor="end" class="subtitle">Peak: 163 (2026-12-18) · Updated 2026-12-27 UTC</text>
   <g>
   <rect x="20.0" y="58" width="162" height="82" rx="10" class="card"/>
   <text x="32.0" y="79" class="kpi-label">Total Requests</text>
-  <text x="32.0" y="104" class="kpi-value">267</text>
+  <text x="32.0" y="104" class="kpi-value">430</text>
   <text x="32.0" y="121" class="kpi-sub">Today: 0 · 7d: 110</text>
 </g>
 <g>
   <rect x="194.5" y="58" width="162" height="82" rx="10" class="card"/>
   <text x="206.5" y="79" class="kpi-label">Total Users</text>
   <text x="206.5" y="104" class="kpi-value">5</text>
-  <text x="206.5" y="121" class="kpi-sub">Avg: 53.4 req/user</text>
+  <text x="206.5" y="121" class="kpi-sub">Avg: 86.0 req/user</text>
 </g>
 <g>
   <rect x="369.0" y="58" width="162" height="82" rx="10" class="card"/>
@@ -69,15 +69,15 @@
 <g>
   <rect x="543.5" y="58" width="162" height="82" rx="10" class="card"/>
   <text x="555.5" y="79" class="kpi-label">Active Users (24h/30d)</text>
-  <text x="555.5" y="104" class="kpi-value">1 / 5</text>
-  <text x="555.5" y="121" class="kpi-sub">7d: 3 · 5m: 0</text>
+  <text x="555.5" y="104" class="kpi-value">2 / 5</text>
+  <text x="555.5" y="121" class="kpi-sub">7d: 4 · 5m: 0</text>
 </g>
 <g>
   <rect x="718.0" y="58" width="162" height="82" rx="10" class="card"/>
   <text x="730.0" y="79" class="kpi-label">Manual Snips vs Looper</text>
-  <text x="730.0" y="104" class="kpi-value">235 / 32</text>
-  <text x="730.0" y="121" class="kpi-sub">88% Manual · 12% Looper</text>
-  <rect x="730" y="125" width="138" height="5" rx="2.5" class="bar-looper"/><rect x="730" y="125" width="121.4" height="5" rx="2.5" class="bar-manual"/>
+  <text x="730.0" y="104" class="kpi-value">398 / 32</text>
+  <text x="730.0" y="121" class="kpi-sub">93% Manual · 7% Looper</text>
+  <rect x="730" y="125" width="138" height="5" rx="2.5" class="bar-looper"/><rect x="730" y="125" width="128.3" height="5" rx="2.5" class="bar-manual"/>
 </g>
   <text x="20" y="166" class="section-title">Daily Requests &amp; New Users (Last 30 UTC Days)</text>
   <g transform="translate(556, 156)">
@@ -128,6 +128,7 @@
 
 
 <rect x="558.4" y="363.3" width="16.0" height="24.7" rx="2" class="bar-manual"><title>2026-12-17: 26 requests (26 manual, 0 looper), +1 new users</title></rect>
+<rect x="584.2" y="233.2" width="16.0" height="154.8" rx="2" class="bar-manual"><title>2026-12-18: 163 requests (163 manual, 0 looper), +0 new users</title></rect>
 <text x="592.3" y="406" text-anchor="middle" class="axis-label">12-18</text>
 
 <rect x="636.0" y="315.8" width="16.0" height="72.2" rx="2" class="bar-manual"><title>2026-12-20: 76 requests (76 manual, 0 looper), +0 new users</title></rect>
