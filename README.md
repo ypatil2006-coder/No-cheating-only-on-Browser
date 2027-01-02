@@ -133,7 +133,7 @@ homework-extension/
 ![Daily Usage & Request Graph](assets/usage-graph.svg)
 
 <!-- USAGE_STATS_START -->
-**Live Summary** *(Updated 2027-01-01 UTC)*
+**Live Summary** *(Updated 2027-01-02 UTC)*
 
 | Total Requests | Manual Snips | Looper Solves | Total Users | Active (24h / 7d / 30d) | Avg / User | Peak Day |
 | ---: | ---: | ---: | ---: | :---: | ---: | :---: |
@@ -151,14 +151,14 @@ _No players with a display name in this window yet._
 
 | Rank | Display Name | Total Snips | Manual | Looper |
 | :---: | :--- | ---: | ---: | ---: |
-| 🥇 1 | LowSkillBigMeatt | 195 | 195 | 0 |
+| 🥇 1 | LowSkillBigMeatt | 85 | 85 | 0 |
 
 #### 🗓️ Last 30 Days
 
 | Rank | Display Name | Total Snips | Manual | Looper |
 | :---: | :--- | ---: | ---: | ---: |
 | 🥇 1 | LowSkillBigMeatt | 220 | 220 | 0 |
-| 🥈 2 | Aand bhatt | 61 | 61 | 0 |
+| 🥈 2 | Aand bhatt | 60 | 60 | 0 |
 
 #### 🏆 Lifetime
 
